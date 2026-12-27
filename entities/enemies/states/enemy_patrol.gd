@@ -29,7 +29,7 @@ func physics_update(delta: float) -> void:
 				force_aggro = true
 
 	if enemy.frustrated_cooldown <= 0 or force_aggro:
-		if enemy.vision_component.can_see_target(enemy.player):
+		if enemy.vision_component.has_noticed(enemy.player):
 			transitioned.emit(self, GameConstants.STATE_CHASE)
 			return
 	
@@ -87,6 +87,9 @@ func _set_random_patrol_target() -> void:
 		var candidate = box_center + random_offset
 		var nav_map = enemy.nav_agent.get_navigation_map()
 		var valid_point = NavigationServer3D.map_get_closest_point(nav_map, candidate)
+		# Ближайшая точка навигации может оказаться за стеной — вне своей области не гуляем
+		if use_box_area and (absf(valid_point.x - box_center.x) > extents.x or absf(valid_point.z - box_center.z) > extents.z):
+			continue
 		if valid_point.distance_squared_to(enemy.global_position) > 0.25:
 			enemy.nav_agent.target_position = valid_point
 			return

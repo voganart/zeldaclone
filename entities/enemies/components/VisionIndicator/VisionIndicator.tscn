@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/components/VisionIndicator/vision_indicator.gd" id="1"]
+[ext_resource type="Shader" path="res://entities/enemies/components/VisionIndicator/vision_indicator.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Mat"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2")
+
+[node name="VisionIndicator" type="MeshInstance3D"]
+material_override = SubResource("Mat")
+cast_shadow = 0
+script = ExtResource("1")

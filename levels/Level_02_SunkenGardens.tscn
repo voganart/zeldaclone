@@ -84,6 +84,8 @@
 [ext_resource type="PackedScene" path="res://entities/interactive/Chest_1/Chest_1.tscn" id="82_jn4ir"]
 [ext_resource type="Script" path="res://entities/interactive/Chest_1/chest_loot_entry.gd" id="83_p5jan"]
 [ext_resource type="PackedScene" path="res://entities/PickupItems/VaboPickup/VaboPickup.tscn" id="84_1tfd0"]
+[ext_resource type="PackedScene" path="res://levels/components/EnemyZone/EnemyZone.tscn" id="90_zone"]
+[ext_resource type="PackedScene" path="res://levels/components/PiranhaWater/PiranhaWater.tscn" id="91_piranha"]
 
 [sub_resource type="MultiMesh" id="MultiMesh_663f5"]
 transform_format = 1
@@ -1103,10 +1105,11 @@ item_index = 1
 script = ExtResource("83_p5jan")
 item_index = 1
 
-[node name="Level02_SunkenGardens" type="Node3D" unique_id=1794117679 node_paths=PackedStringArray("water_area", "splash", "player_start", "phantom_camera", "hud")]
+[node name="Level02_SunkenGardens" type="Node3D" unique_id=1794117679 node_paths=PackedStringArray("water_area", "splash", "piranhas", "player_start", "phantom_camera", "hud")]
 script = ExtResource("1_qtl4c")
 water_area = NodePath("Water/WaterArea")
 splash = NodePath("Water/Splash")
+piranhas = NodePath("Water/PiranhaWater")
 player_scene = ExtResource("2_rswhg")
 player_start = NodePath("PlayerStart")
 phantom_camera = NodePath("PhantomCamera3D")
@@ -1901,15 +1904,18 @@ transform = Transform3D(0.7743459, 0, -0.63276255, 0, 1, 0, 0.63276255, 0, 0.774
 
 [node name="LilyPad4" parent="LilyPads" unique_id=1125510778 instance=ExtResource("47_2t1ae")]
 transform = Transform3D(-0.8844465, 0, -0.46664172, 0, 1, 0, 0.46664172, 0, -0.8844465, -28.119438, 0.45, -44.58511)
+is_false = true
 
 [node name="LilyPad5" parent="LilyPads" unique_id=1434479100 instance=ExtResource("47_2t1ae")]
 transform = Transform3D(-0.6019355, 0, -0.79854476, 0, 1, 0, 0.79854476, 0, -0.6019355, -22.16527, 0.45, -64.126175)
+is_false = true
 
 [node name="LilyPad6" parent="LilyPads" unique_id=738306256 instance=ExtResource("46_jdhlb")]
 transform = Transform3D(0.99986506, 0, -0.016426604, 0, 1, 0, 0.016426604, 0, 0.99986506, -17.95356, 0.45, -67.20091)
 
 [node name="LilyPad7" parent="LilyPads" unique_id=1564136946 instance=ExtResource("47_2t1ae")]
 transform = Transform3D(-0.9581405, 0, 0.2862982, 0, 1, 0, -0.2862982, 0, -0.9581405, -12.8081875, 0.45, -68.06413)
+is_false = true
 
 [node name="LilyPad8" parent="LilyPads" unique_id=164529125 instance=ExtResource("45_gfnc3")]
 transform = Transform3D(0.96948904, 0, -0.24513465, 0, 1, 0, 0.24513465, 0, 0.96948904, 14.261035, 0.45, -80.43347)
@@ -2861,6 +2867,8 @@ explosiveness = 0.95
 process_material = SubResource("ParticleProcessMaterial_50uco")
 draw_pass_1 = SubResource("SphereMesh_do45g")
 
+[node name="PiranhaWater" parent="Water" instance=ExtResource("91_piranha")]
+
 [node name="AutosaveZones" type="Node3D" parent="." unique_id=1800009994]
 
 [node name="GreenhouseEntry" parent="AutosaveZones" unique_id=1467452557 instance=ExtResource("81_ehfia")]
@@ -2996,6 +3004,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.492639, 1.676906, -52.0926
 
 [node name="VaboPickup31" parent="Collectables" unique_id=966888664 instance=ExtResource("84_1tfd0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.092639, 1.6203053, -47.69265)
+
+[node name="EnemyZones" type="Node3D" parent="."]
+
+[node name="Planters" parent="EnemyZones" node_paths=PackedStringArray("enemies", "memory_node") instance=ExtResource("90_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.7, 0.5, -26.1)
+size = Vector3(26, 5, 26)
+enemies = [NodePath("../../Enemies/Enemy_Planters"), NodePath("../../Enemies/Enemy_Planters2")]
+memory_node = NodePath("../../MemoryNodes/AfterPlanters")
+
+[node name="Greenhouse" parent="EnemyZones" node_paths=PackedStringArray("enemies") instance=ExtResource("90_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 0.5, -61)
+size = Vector3(14, 5, 20)
+enemies = [NodePath("../../Enemies/Enemy_Greenhouse"), NodePath("../../Enemies/Enemy_Greenhouse2")]
+
+[node name="Colonnade" parent="EnemyZones" node_paths=PackedStringArray("enemies", "memory_node") instance=ExtResource("90_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.5, -74)
+size = Vector3(26, 5, 22)
+enemies = [NodePath("../../Enemies/Enemy_Columns"), NodePath("../../Enemies/Enemy_Columns2")]
+memory_node = NodePath("../../MemoryNodes/Colonnade")
 
 [editable path="Zone_Arena/BattleArena"]
 [editable path="EnvironmentSystem"]

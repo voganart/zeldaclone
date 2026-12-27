@@ -6,6 +6,10 @@ extends Node3D
 @export var lost_sight_range: float = 15.0
 @export_range(0, 360) var sight_angle: float = 120.0
 @export var proximity_detection_range: float = 3.0
+@export var quiet_hear_range: float = 1.2 ## Слышит со спины, если игрок стоит или идёт шагом
+@export var notice_time: float = 0.55 ## Сколько секунд надо быть на виду, чтобы враг заметил
+@export var lose_notice_time: float = 1.2 ## За сколько успокаивается, потеряв из виду
+@export var show_indicator: bool = true ## Показывать обзор на земле
 @export var eye_height_offset: float = 1.0
 @export var player_height_offset: float = 0.5
 @export var scan_interval: float = 0.2
@@ -16,9 +20,13 @@ var _debug_sight_mesh: MeshInstance3D
 var _debug_proximity_mesh: MeshInstance3D
 var _debug_container: Node3D
 
+const INDICATOR := preload("res://entities/enemies/components/VisionIndicator/VisionIndicator.tscn")
+
+var awareness: float = 0.0 ## 0 — спокоен, 1 — заметил игрока
 var _can_see_player: bool = false
 var _scan_timer: Timer
 var player_target: Node3D 
+var watch_area: Area3D ## Пока игрок вне этой области, враг его не замечает
 
 @onready var actor: Node3D = _find_actor()
 
@@ -40,16 +48,45 @@ func _ready() -> void:
 	
 	player_target = get_tree().get_first_node_in_group("player")
 	
+	if show_indicator and actor is Enemy:
+		var indicator: VisionIndicator = INDICATOR.instantiate()
+		indicator.vision = self
+		indicator.enemy = actor
+		add_child(indicator)
+	
 	if debug_vision:
 		_setup_debug_meshes()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_awareness(delta)
 	if debug_vision:
 		if not _debug_container:
 			_setup_debug_meshes()
 		_update_debug_meshes()
 	elif _debug_container:
 		_debug_container.visible = false
+
+# Вплотную враг понимает, что происходит, вдвое быстрее
+func _update_awareness(delta: float) -> void:
+	if not _can_see_player or not is_instance_valid(player_target):
+		awareness = move_toward(awareness, 0.0, delta / lose_notice_time)
+		return
+	var close := actor.global_position.distance_to(player_target.global_position) <= proximity_detection_range
+	awareness = move_toward(awareness, 1.0, delta / (notice_time * (0.5 if close else 1.0)))
+
+## Игрок был на виду достаточно долго, чтобы спокойный враг его заметил
+func has_noticed(target: Node3D) -> bool:
+	return awareness >= 1.0 and can_see_target(target)
+
+## Бег слышно дальше, чем шаг. В бою враг слышит в полную силу
+func get_hear_range() -> float:
+	if actor is Enemy and not actor.is_unaware():
+		return proximity_detection_range
+	if not is_instance_valid(player_target) or not player_target is Player:
+		return quiet_hear_range
+	var speed := Vector2(player_target.velocity.x, player_target.velocity.z).length()
+	var noise := smoothstep(player_target.base_speed * 1.1, player_target.run_speed * 0.95, speed)
+	return lerpf(quiet_hear_range, proximity_detection_range, noise)
 
 func can_see_target(target: Node3D) -> bool:
 	if not is_instance_valid(target): return false
@@ -66,6 +103,9 @@ func _perform_scan() -> void:
 func _check_vision_logic(target: Node3D) -> bool:
 	if not is_instance_valid(target): return false
 	
+	if watch_area and not actor.is_in_combat() and not watch_area.overlaps_body(target):
+		return false
+
 	var owner_pos = actor.global_position
 	var dist = owner_pos.distance_to(target.global_position)
 	
@@ -74,7 +114,7 @@ func _check_vision_logic(target: Node3D) -> bool:
 	
 	# 2. Проверка "Ближней зоны" (Proximity)
 	# Если враг очень близко (даже со спины), считаем, что он "слышит" или "чувствует"
-	var in_proximity = dist <= proximity_detection_range
+	var in_proximity = dist <= get_hear_range()
 	
 	# 3. Если НЕ в ближней зоне, проверяем угол обзора (Конус зрения)
 	if not in_proximity:

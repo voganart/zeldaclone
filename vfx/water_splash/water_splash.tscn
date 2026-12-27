@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[sub_resource type="Curve" id="Curve_drop"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="Tex_drop"]
+curve = SubResource("Curve_drop")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_drop"]
+lifetime_randomness = 0.3
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.03
+emission_ring_radius = 0.2
+emission_ring_inner_radius = 0.05
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 26.0
+initial_velocity_min = 1.4
+initial_velocity_max = 3.6
+gravity = Vector3(0, -12, 0)
+scale_min = 0.4
+scale_max = 1.0
+scale_curve = SubResource("Tex_drop")
+
+[sub_resource type="StandardMaterial3D" id="Mat_drop"]
+shading_mode = 0
+albedo_color = Color(0.85, 1, 0.95, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_drop"]
+material = SubResource("Mat_drop")
+radius = 0.075
+height = 0.15
+radial_segments = 6
+rings = 3
+
+[node name="WaterSplash" type="Node3D"]
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+process_material = SubResource("Process_drop")
+draw_pass_1 = SubResource("Mesh_drop")

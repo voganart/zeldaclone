@@ -13,9 +13,11 @@
 [ext_resource type="PackedScene" path="res://vfx/dash_burst/dash_burst.tscn" id="11_dash_burst"]
 [ext_resource type="PackedScene" path="res://vfx/perfect_dodge/perfect_dodge.tscn" id="12_perfect_dodge"]
 [ext_resource type="PackedScene" path="res://entities/enemies/spawners/EnemyPortal.tscn" id="13_enemy_portal"]
+[ext_resource type="PackedScene" path="res://vfx/stone_crumble/stone_crumble.tscn" id="14_stone_crumble"]
+[ext_resource type="PackedScene" path="res://vfx/water_splash/water_splash.tscn" id="15_water_splash"]
 
 [node name="VfxPooll" type="Node" groups=["vfx_pool"]]
 script = ExtResource("1_8cm2a")
-effect_scenes = Array[PackedScene]([ExtResource("2_mpjbu"), ExtResource("3_ooko2"), ExtResource("4_17fw4"), ExtResource("5_mpjbu"), ExtResource("6_ooko2"), ExtResource("7_17fw4"), ExtResource("8_hit_impact"), ExtResource("9_hit_impact_heavy"), ExtResource("10_roll_dust"), ExtResource("11_dash_burst"), ExtResource("12_perfect_dodge"), ExtResource("13_enemy_portal")])
-pool_sizes = PackedInt32Array(6, 0, 2, 4, 4, 6, 8, 4, 3, 2, 2, 0)
-effect_lifetimes = PackedFloat32Array(0.8, 4, 2.5, 2.5, 2.5, 0.8, 0.5, 0.7, 0.7, 0.6, 0.8, 1.0)
+effect_scenes = Array[PackedScene]([ExtResource("2_mpjbu"), ExtResource("3_ooko2"), ExtResource("4_17fw4"), ExtResource("5_mpjbu"), ExtResource("6_ooko2"), ExtResource("7_17fw4"), ExtResource("8_hit_impact"), ExtResource("9_hit_impact_heavy"), ExtResource("10_roll_dust"), ExtResource("11_dash_burst"), ExtResource("12_perfect_dodge"), ExtResource("13_enemy_portal"), ExtResource("14_stone_crumble"), ExtResource("15_water_splash")])
+pool_sizes = PackedInt32Array(6, 0, 2, 4, 4, 6, 8, 4, 3, 2, 2, 0, 4, 12)
+effect_lifetimes = PackedFloat32Array(0.8, 4, 2.5, 2.5, 2.5, 0.8, 0.5, 0.7, 0.7, 0.6, 0.8, 1.0, 1.4, 0.8)

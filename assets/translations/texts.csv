@@ -36,6 +36,7 @@ ability_air_dash_hint,"Dash in mid-air, then jump once more","Рывок в по
 ability_3_hit_combo,"Triple Strike","Тройной удар"
 ability_3_hit_combo_hint,"Three blows in a row: the last one knocks enemies down","Три удара подряд: последний сбивает врага с ног"
 memory_anchor_prompt,"Save and heal","Сохраниться и вылечиться"
+memory_locked_prompt,"Defeat the enemies nearby first","Сначала победите врагов рядом"
 level_path_opened,"The path is open","Путь открыт"
 seal_prompt,"Double jump, then strike the seal","Двойной прыжок и удар: пробудить печать"
 air_dash_prompt,"Dash across the void in mid-air","Рывок в полёте: перелететь пропасть"

@@ -281,6 +281,17 @@ func _on_visible_on_screen_notifier_3d_screen_exited():
 # ============================================================================
 # MOVEMENT HELPERS
 # ============================================================================
+## Игрок рядом по прямой, но идти к нему в обход: между нами стена
+func is_player_walled_off(detour_ratio: float = 1.6) -> bool:
+	if not is_instance_valid(player):
+		return false
+	var path := NavigationServer3D.map_get_path(
+		nav_agent.get_navigation_map(), global_position, player.global_position, true)
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += path[i - 1].distance_to(path[i])
+	return length > global_position.distance_to(player.global_position) * detour_ratio + 1.0
+
 func move_toward_path() -> void:
 	if nav_agent.is_navigation_finished():
 		nav_agent.set_velocity(Vector3.ZERO)
@@ -639,6 +650,12 @@ func set_combat_music(value: bool) -> void:
 		return
 	_in_combat_music = value
 	MusicBrain.set_combat_state(value)
+
+## Спокоен и не заметил игрока: на такого действует удар исподтишка
+func is_unaware() -> bool:
+	if is_dead() or _in_combat_music or not state_machine.current_state:
+		return false
+	return state_machine.current_state.name.to_lower() in ["idle", "patrol"]
 
 func is_in_combat() -> bool:
 	return _in_combat_music

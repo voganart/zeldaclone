@@ -56,49 +56,121 @@ Design:
 
 ## Next
 
-### Current Plan (2026-12-27)
+### Current Plan (2026-12-27, вторая половина дня)
 
-Several steps may run in parallel up to a checkpoint, then the user playtests
-(orchestration mode in `AGENTS.md`). The older lists below stay as the detailed
-backlog.
+Идём блоками. После каждого блока — проверка в игре и правки, потом следующий.
+Числа ниже — стартовые, подгоняются после игры.
 
-1. Control feel and combat. Second pass done, waiting for the user playtest:
-   punches at 1.05 speed (contact ~0.2 s), jump distance from take-off speed
-   (standing 0, walking 2.45 m, running 3.9 m), older hurt voice, effects
-   prewarmed also when a level starts directly from the editor. Open: free vs
-   fixed camera.
-2. Moving platforms. Done: shared clock, `travel_time` + `phase` keep
-   neighbours in step, path dots, dip before departure.
-3. Enemies. Done: Gogo Runt is a hopping one-eyed biter; Ancient Guardian
-   boss (3 phases) is the last wave of the Level_01 arena. Open: balance by
-   hand, mud spit.
-4. Level_02 Sunken Gardens. First playable version done (8 islands, lily
-   pads, arena, exit). `LevelExit.next_level_path` links the levels. Open:
-   its own boss (`Zone_Arena/BossSpawn`), its own mechanic, balance.
-5. UI. Done: title, loading, game over, HUD kit, theme (ComfyUI sources in
-   `tools/comfyui`), pause menu (`PauseMenu` autoload, action `pause`) and
-   Settings (`GameSettings` autoload, `user://settings.cfg`: volumes, camera
-   sensitivity, language). Open: HUD scale at 1440p, invert Y, graphics preset
-   in Settings.
-6. Generated tiling materials in `assets/materials/generated` are not
-   assigned yet: pick where they replace the old ones.
-7. Performance. Done: lighter HIGH, ULTRA, leaf LOD, pooled falling leaves.
-   Open: cloud count, leaf overdraw near the camera, sky shader using TIME.
-8. Mechanics: Slam stones (Spring, Drill), then the heavy club; the hub with
-   the Keeper of Memory.
-9. Project cleanup: tracked `.tmp` / `.blend1` / `.depren` files, `UI/` vs
-   `res://ui/`, split `player.gd` and `enemy.gd` by responsibility.
-10. Level_01 loop "an ability opens the way" is assembled, waiting for the
-    user playtest: Roll -> Double Jump -> platforms -> arena -> Ground Slam from
-    the Guardian -> `SlamSeal` raises the stones -> Air Dash on the ledge ->
-    gap wider than a double jump -> `LevelGate` -> Level_02. New abilities are
-    announced by `ui/ability_banner`. A fall returns to the last island and
-    never takes the last heart; death by enemies returns to the checkpoint.
-11. Hang on level reload: a Vulkan device created by ProtonScatter Relax
-    (`use_computeshader`, now off in Level_01) deadlocked with overlay layers
-    (RivaTuner, OBS, Steam). Keep that option off in every new scatter.
-12. Decide: Vabo chests close again after a load (only ability chests are
-    remembered), while the rule below says opened chests are permanent.
+**Сделано перед планом:** враги обходят стены и пролезают в низкие проходы
+(навигация Level_01 перепечена со стенами); `EnemyZone` — враги не замечают
+игрока, пока он не вошёл в их область; алтарь спит, пока живы враги области.
+
+#### Блок 1. Опасная вода и ложные платформы — сделано, ждёт проверки в игре
+
+Сцены: `PiranhaWater`, `MovingPlatform` (`is_fragile`, `stand_time`), `LilyPad` (`is_false`).
+На уровнях: Level_01 `FragilePath`, Level_02 `Water/PiranhaWater`, кувшинки 4, 5, 7.
+
+1. Пираньи: в воде Level_02 время от времени выпрыгивают стайки по 2–3 рыбки
+   («ам-ам») и ныряют обратно. Это только предупреждение, урона нет.
+2. Падение в воду: Тико барахтается в анимации падения, стая из 6–8 рыбок
+   окружает и кусает около 1,2 с → затемнение → предыдущий остров, −1 сердце.
+   Последнее сердце вода не забирает (правило Level_01).
+3. Ложная платформа: встал → через 1 с мигает и дрожит 0,6 с → рассыпается на
+   камешки → через 4 с собирается обратно. Основа — `moving_platform.gd`
+   (хрупкие камни `CollapseRun` уже так умеют).
+   Первые две — в Zone05 на Level_01: по замыслу там «Хрупкий путь» к арене,
+   сейчас платформы только движутся.
+4. Ложная кувшинка: то же, но «бульк» — сжимается и уходит под воду, потом
+   выныривает с отскоком. Отличается цветом (желтеющий край), чтобы игрок
+   учился её узнавать.
+
+#### Блок 2. Скрытность — сделано, ждёт проверки в игре
+
+`VisionIndicator` создаёт `VisionComponent`; время до обнаружения — `notice_time`,
+слух со спины — `quiet_hear_range`, урон исподтишка — `sneak_damage_multiplier`.
+
+1. На земле вокруг спокойного врага — мягкий сектор обзора (реальные
+   `sight_range` и `sight_angle`) и малый круг «слышит вплотную». Виден, когда
+   игрок ближе ~14 м; обрезается стенами.
+2. Цвет: спокоен — бледный, заметил — заливается за ~0,5 с, бой — исчезает.
+   За эти 0,5 с можно успеть уйти из сектора.
+3. Удар в спину незамеченному врагу — двойной урон.
+4. Не каждый враг на пути обязателен: алтарь требует победы, проход дальше — нет.
+5. Враги арены замечают игрока сразу: сейчас часть волны стоит спиной.
+
+#### Блок 3. Оружие
+
+| | Кулаки | Меч | Булава |
+| --- | --- | --- | --- |
+| Темп | самый быстрый | быстрый | медленный |
+| Цели | одна | все в дуге перед собой | все в малом круге удара |
+| Урон 1-2-3 | 1-1-2 | 1-1-2 каждому | 2-2-4 |
+| Особенность | сбивает атаку врага | режет кусты | ломает броню, роняет |
+
+1. Каркас: `WeaponData` (темп, урон, форма удара, модель, анимации), слот в
+   руке, смена оружия кнопкой, иконка в HUD, запись в сохранение.
+2. Модели в Blender: меч с кристаллом Вабо, деревянная булава с камнем.
+3. Анимации: по 3 удара на оружие, стойка и бег с ним; ключи только по краям и
+   на пиках, чтобы можно было править руками.
+4. Булава двуручная: правая рука держит кость оружия, левая притягивается к
+   рукояти через IK. Первым делом — проба IK на скелете Тико.
+5. Где взять: меч — в сундуке Level_02 перед Колоннадой, булава — в магазине.
+
+#### Блок 4. Level_02 заново: сложность, головоломки, высота
+
+Принцип: остров учит одному, следующий смешивает это со старым. Врагов
+становится больше после тройного удара и ещё больше после меча.
+
+| Остров | Сейчас | Станет |
+| --- | --- | --- |
+| Старт | пусто | вид на уровень, пираньи показывают себя |
+| Грядки | 2 врага | первый Бубулаец + 3 слизня; можно обойти по краю за вазонами |
+| Кувшинки | ровные прыжки | первая ложная кувшинка на безопасном месте, потом цепочка из 5 |
+| Теплица | 2 врага | скрытность: 3 спящих слизня + Бубулаец; головоломка: удар с воздуха по 3 плитам открывает дверь |
+| Боковая скала | Вабо | подъём ~12 м: уступы, ложные платформы, рывок; наверху четверть сердца |
+| Остров лотоса | Вабо | головоломка: повернуть 3 лотоса, чтобы луч дошёл до кристалла; сундук |
+| Колоннада | 2 врага | сундук с мечом, сразу 6 слизней — почувствовать удар по толпе, за ними Бубулаец, в котором меч застревает; верхний путь по колоннам без боя |
+| Ворота | прыжок | вертикальная шахта: движущиеся + ложные платформы, рывок между стенами |
+| Арена | волны | 3 волны: 5 слизней → 3 Бубулайца → смешанная с гоголайцем, который кидает грязь; затем босс |
+
+- Главный враг уровня — **Бубулаец** (новая модель): липкий плевок замедляет,
+  после смерти делится на 2–3 мелких «Бубульков», меч может застрять и
+  выдёргивается серией нажатий. Кулаки против него надёжнее.
+- Гоголаец получает бросок грязью (замедляет) и звуки: чихает, рыгает,
+  извиняется. Гоголаец в броне: её ломает булава или удар с воздуха.
+- Награда уровня — двойной Air Dash, потом портал в Хаб.
+- Босс Тиде-Клешнец — отдельной задачей после проверки уровня.
+- Level_01 остаётся учебным: только +2 врага после тройного удара.
+
+#### Блок 5. Хаб и магазин
+
+1. Осколок Дома: маленький остров, Хранитель Памяти, алтарь, порталы на уровни.
+   Попадаем после Level_01 и после каждого уровня.
+2. Магазин за Вабо (на уровне лежит ~30, плюс враги и ящики):
+   сердце 40 / 80 / 120…, сила удара 60 / 120, булава 100, дальность рывка 80,
+   комбо 3 → 4 → 5 ударов 100 / 150. Позже: камни Ткакамча, лечение вне боя.
+   Оружия в магазине Notion не было, добавлено по решению от 2026-12-27.
+   Мост к следующему уровню достраивается светом после босса.
+3. Заряды переката не продаём (правило GDD).
+
+#### Блок 6. Общий баланс
+
+Проход Level_01 → хаб → Level_02 с таблицей: сколько врагов, урона и Вабо на
+остров. Цель: Level_01 проходится почти без смертей, Level_02 — за 2–4 попытки.
+
+#### Хвосты прошлого плана
+
+- Свободная или фиксированная камера — решить после игры.
+- Музыка: лейтмотив и короткие сигналы (сундук, загадка, тайна) по списку в GDD.
+- Жужулаец (ворует выпавшее Вабо) — враг Level_03.
+- HUD на 1440p, инверсия Y и качество графики в настройках.
+- Материалы `assets/materials/generated` не назначены.
+- Производительность: облака, листва у камеры, шейдер неба.
+- Камни Ткакамча (Пружина, Сверло) — после оружия.
+- Чистка: `.tmp` / `.blend1` / `.depren`, `UI/` и `res://ui/`, деление
+  `player.gd` и `enemy.gd`.
+- Сундуки с Вабо после загрузки снова закрыты, хотя по правилу открыты навсегда.
+- ProtonScatter: `use_computeshader` держать выключенным (зависание с оверлеями).
 
 ### Finish Level_01
 

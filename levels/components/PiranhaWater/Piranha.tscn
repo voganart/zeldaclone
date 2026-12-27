@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/PiranhaWater/piranha.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/piranha/Piranha.glb" id="2"]
+[ext_resource type="Material" path="res://levels/components/PiranhaWater/Mat_piranha.tres" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water/chomp_01.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water/chomp_02.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water/chomp_03.wav" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water/splash_01.wav" id="7"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water/splash_02.wav" id="8"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water/splash_03.wav" id="9"]
+
+[node name="Piranha" type="Node3D"]
+script = ExtResource("1")
+chomp_sounds = Array[AudioStream]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+splash_sounds = Array[AudioStream]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+
+[node name="Body" parent="Model" index="0"]
+material_override = ExtResource("3")
+
+[node name="Jaw" parent="Model" index="1"]
+material_override = ExtResource("3")
+
+[editable path="Model"]

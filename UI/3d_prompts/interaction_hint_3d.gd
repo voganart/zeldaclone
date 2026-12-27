@@ -32,7 +32,7 @@ func _on_device_changed(_device, _id):
 	_update_icon()
 
 func _update_icon():
-	var tex = InputHelper.get_icon(current_action)
+	var tex = InputHelper.get_icon(current_action) if not current_action.is_empty() else null
 	if tex:
 		icon.texture = tex
 		icon.visible = true

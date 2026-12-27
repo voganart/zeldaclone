@@ -28,7 +28,7 @@ func enter() -> void:
 func physics_update(delta: float) -> void:
 	timer -= delta
 	
-	if enemy.frustrated_cooldown <= 0 and enemy.vision_component.can_see_target(enemy.player):
+	if enemy.frustrated_cooldown <= 0 and enemy.vision_component.has_noticed(enemy.player):
 		transitioned.emit(self, GameConstants.STATE_CHASE)
 		return
 	

@@ -109,6 +109,9 @@ func _on_enemy_spawned_from_portal(enemy):
 	# Босс вступает в бой сразу, на каком бы краю арены ни появился
 	if enemy.has_method("start_fight"):
 		enemy.start_fight()
+	elif enemy.has_method("hear_alert"):
+		# На арене враг знает об игроке сразу, а не стоит к нему спиной
+		enemy.hear_alert(get_tree().get_first_node_in_group(GameConstants.GROUP_PLAYER))
 	# Подписываемся на смерть врага
 	if enemy.has_signal("died"):
 		enemy.died.connect(_on_enemy_died)

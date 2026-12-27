@@ -73,6 +73,7 @@ var current_attack_damage: float = 1.0
 # === НОВОЕ: Максимальное количество ударов в серии (по дефолту 2) ===
 var max_combo_hits: int = 2 
 var max_targets_per_attack: int = 1
+@export var sneak_damage_multiplier: float = 2.0 ## Урон по врагу, который ещё не заметил игрока
 
 # Параметры текущего удара
 var current_knockback_strength: float = 0.0 
@@ -254,6 +255,11 @@ func _apply_hit(body: Node3D, is_prop: bool, contact: Vector3) -> void:
 				damage *= float(actor.get("perfect_charge_damage_multiplier"))
 				is_finisher = true
 		
+		if not empowered and faction == Faction.PLAYER and body.has_method("is_unaware") and body.is_unaware():
+			damage *= sneak_damage_multiplier
+			is_finisher = true
+			empowered = true
+
 		var is_heavy: bool = is_finisher
 		var knockback_vec = Vector3.ZERO
 		if current_attack_knockback_enabled:

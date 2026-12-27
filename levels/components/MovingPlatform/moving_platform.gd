@@ -34,11 +34,23 @@ extends Node3D
 
 @export_category("Destruction")
 @export var is_fragile: bool = false
-@export var collapse_delay: float = 1.0
+@export var stand_time: float = 0.0 ## Сколько можно простоять до предупреждения. 0 — сразу
+@export var collapse_delay: float = 1.0 ## Сколько мигает и дрожит перед падением
 @export var respawn_time: float = 3.0
 
 var _body: AnimatableBody3D
 var _trigger: Area3D
+var _rider: Node3D
+var _stood: float = 0.0
+var _visuals: MeshInstance3D
+var _visuals_rest: Vector3
+var _blink: StandardMaterial3D
+
+const RATTLE_SOUND := preload("res://assets/audio/sfx/water/stone_rattle.wav")
+const CRUMBLE_SOUND := preload("res://assets/audio/sfx/water/stone_crumble.wav")
+const CRACKS_MATERIAL := preload("res://levels/components/MovingPlatform/Mat_platform_cracks.tres")
+const CRUMBLE_VFX := 12
+const BLINKS := 4
 
 # Дебаг
 var debug_mesh_instance: MeshInstance3D
@@ -81,12 +93,8 @@ func _ready() -> void:
 		# ВАЖНО: Включаем sync_to_physics, чтобы CharacterBody3D корректно ездил на платформе
 		_body.sync_to_physics = true
 	
-	if is_fragile:
-		if not _trigger and _body:
-			_trigger = _body.get_node_or_null("TriggerArea")
-		if _trigger:
-			if not _trigger.body_entered.is_connected(_on_player_stepped):
-				_trigger.body_entered.connect(_on_player_stepped)
+	if is_fragile and _body:
+		_setup_fragile()
 	
 	if enabled and not move_offset.is_zero_approx():
 		_apply_schedule()
@@ -112,6 +120,8 @@ func _physics_process(delta: float) -> void:
 	if _clock_frame != Engine.get_physics_frames():
 		_clock_frame = Engine.get_physics_frames()
 		_clock += delta
+	if is_fragile:
+		_update_fragile(delta)
 	if enabled and not is_collapsing:
 		_apply_schedule()
 	
@@ -194,38 +204,83 @@ func _update_platform_position():
 
 # --- РАЗРУШЕНИЕ ---
 func _on_player_stepped(body: Node3D) -> void:
-	if not is_fragile or is_collapsing: return
 	if body.is_in_group("player"):
-		_start_collapse()
+		_rider = body
 
+func _on_player_left(body: Node3D) -> void:
+	if body == _rider:
+		_rider = null
+
+func _update_fragile(delta: float) -> void:
+	if is_collapsing: return
+	if _rider:
+		_stood += delta
+		if _stood >= stand_time:
+			_start_collapse()
+	else:
+		_stood = maxf(_stood - delta, 0.0)
+
+# Мигает и дрожит, потом рассыпается на камни и через respawn_time собирается обратно
 func _start_collapse() -> void:
 	is_collapsing = true
-	
-	var shake_tween = create_tween()
-	var shake_count = 10
-	var shake_duration = collapse_delay / float(shake_count)
-	for i in range(shake_count):
-		var offset = Vector3(randf_range(-0.1, 0.1), 0, randf_range(-0.1, 0.1))
-		shake_tween.tween_property(_body, "position", _body.position + offset, shake_duration)
-		shake_tween.tween_property(_body, "position", _body.position - offset, shake_duration)
-	await shake_tween.finished
-	
+	AudioManager.play_sfx_3d(RATTLE_SOUND, _body.global_position)
+	var shake := create_tween()
+	for i in BLINKS:
+		var step := collapse_delay / BLINKS
+		var offset := Vector3(randf_range(-0.07, 0.07), 0, randf_range(-0.07, 0.07))
+		shake.tween_property(_blink, "albedo_color:a", 0.7, step * 0.4)
+		shake.parallel().tween_property(_visuals, "position", _visuals_rest + offset, step * 0.4)
+		shake.tween_property(_blink, "albedo_color:a", 0.0, step * 0.6)
+		shake.parallel().tween_property(_visuals, "position", _visuals_rest - offset, step * 0.6)
+	await shake.finished
+
 	_set_collision(false)
-	var fall_tween = create_tween()
-	fall_tween.tween_property(_body, "position:y", _body.position.y - 10.0, 0.5)\
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall_tween.parallel().tween_property(_body, "scale", Vector3.ZERO, 0.5)
-	await fall_tween.finished
-	
+	_visuals.hide()
+	AudioManager.play_sfx_3d(CRUMBLE_SOUND, _body.global_position)
+	VfxPool.spawn_effect(CRUMBLE_VFX, _body.global_position + Vector3.UP * 0.25, _body.global_rotation)
+
 	if respawn_time > 0:
 		await get_tree().create_timer(respawn_time).timeout
 		_reset_platform()
 
 func _reset_platform() -> void:
-	_body.position = start_pos
-	_body.scale = Vector3.ONE
+	_visuals.position = _visuals_rest
+	_visuals.scale = Vector3.ONE * 0.05
+	_visuals.show()
+	create_tween().tween_property(_visuals, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_set_collision(true)
+	_stood = 0.0
 	is_collapsing = false
+
+func _setup_fragile() -> void:
+	_visuals = _body.get_node("Visuals")
+	_visuals_rest = _visuals.position
+	_blink = StandardMaterial3D.new()
+	_blink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_blink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_blink.albedo_color = Color(1.0, 0.6, 0.3, 0.0)
+	_visuals.material_overlay = _blink
+
+	_trigger = _body.get_node("TriggerArea")
+	_trigger.body_entered.connect(_on_player_stepped)
+	_trigger.body_exited.connect(_on_player_left)
+	# Датчик накрывает всю верхнюю грань: край платформы — тоже платформа
+	var solid: CollisionShape3D = _body.get_node("CollisionShape3D")
+	var top := BoxShape3D.new()
+	top.size = Vector3(solid.shape.size.x, 0.4, solid.shape.size.z)
+	var sensor: CollisionShape3D = _trigger.get_node("CollisionShape3D")
+	sensor.shape = top
+	sensor.position = solid.position + Vector3.UP * (solid.shape.size.y * 0.5 + 0.2)
+
+	# Трещины сверху: ложную платформу видно заранее
+	var cracks := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(solid.shape.size.x, solid.shape.size.z) * 0.92
+	plane.material = CRACKS_MATERIAL
+	cracks.mesh = plane
+	cracks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cracks.position = solid.position + Vector3.UP * (solid.shape.size.y * 0.5 + 0.02) - _visuals_rest
+	_visuals.add_child(cracks)
 
 func _set_collision(is_active: bool) -> void:
 	if not _body: return

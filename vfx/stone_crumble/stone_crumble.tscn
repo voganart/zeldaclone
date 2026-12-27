@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/Mat_concrete_wall_10_1k.tres" id="1"]
+
+[sub_resource type="Curve" id="Curve_chunk"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.65, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="Tex_chunk"]
+curve = SubResource("Curve_chunk")
+
+[sub_resource type="BoxMesh" id="Mesh_chunk"]
+material = ExtResource("1")
+size = Vector3(0.34, 0.24, 0.28)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_chunk"]
+particle_flag_rotate_y = true
+lifetime_randomness = 0.3
+emission_shape = 3
+emission_box_extents = Vector3(1.4, 0.12, 0.7)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 0.6
+initial_velocity_max = 2.6
+gravity = Vector3(0, -13, 0)
+scale_min = 0.35
+scale_max = 1.25
+scale_curve = SubResource("Tex_chunk")
+
+[sub_resource type="Curve" id="Curve_puff"]
+_data = [Vector2(0, 0.4), 0.0, 3.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="Tex_puff"]
+curve = SubResource("Curve_puff")
+
+[sub_resource type="StandardMaterial3D" id="Mat_puff"]
+diffuse_mode = 1
+specular_mode = 2
+albedo_color = Color(0.8, 0.78, 0.74, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_puff"]
+material = SubResource("Mat_puff")
+radius = 0.2
+height = 0.4
+radial_segments = 8
+rings = 4
+
+[sub_resource type="ParticleProcessMaterial" id="Process_puff"]
+lifetime_randomness = 0.35
+emission_shape = 3
+emission_box_extents = Vector3(1.4, 0.1, 0.7)
+direction = Vector3(0, 1, 0)
+spread = 85.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+gravity = Vector3(0, -0.8, 0)
+damping_min = 1.5
+damping_max = 3.0
+scale_min = 0.6
+scale_max = 1.5
+scale_curve = SubResource("Tex_puff")
+
+[node name="StoneCrumble" type="Node3D"]
+
+[node name="Chunks" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 26
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.92
+visibility_aabb = AABB(-4, -9, -4, 8, 12, 8)
+process_material = SubResource("Process_chunk")
+draw_pass_1 = SubResource("Mesh_chunk")
+
+[node name="Puffs" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-4, -3, -4, 8, 6, 8)
+process_material = SubResource("Process_puff")
+draw_pass_1 = SubResource("Mesh_puff")

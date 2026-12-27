@@ -5,7 +5,8 @@ signal prewarm_finished
 const PREWARM_FRAMES := 3
 
 ## Индексы сцен — публичный контракт: 0 blood, 1 crate, 2 slam, 3 heal, 4 vabo, 5 jump_dust,
-## 6 hit_impact, 7 hit_impact_heavy, 8 roll_dust, 9 dash_burst, 10 perfect_dodge.
+## 6 hit_impact, 7 hit_impact_heavy, 8 roll_dust, 9 dash_burst, 10 perfect_dodge,
+## 11 enemy_portal, 12 stone_crumble, 13 water_splash.
 @export var effect_scenes: Array[PackedScene] = []
 ## Максимум экземпляров на индекс. 0 — не пулить (инстанс + queue_free).
 @export var pool_sizes: PackedInt32Array = PackedInt32Array()

@@ -122,6 +122,9 @@ var _charge_expire_timer: SceneTreeTimer
 var current_knockback_timer: float = 0.0
 var is_knockbacked: bool = false
 var is_knockback_stun: bool = false
+var is_in_water: bool = false ## Упал в воду, барахтается на поверхности
+var _water_y: float = 0.0
+var _water_time: float = 0.0
 var is_respawning: bool = false 
 
 var current_movement_blend: float = 0.0
@@ -382,6 +385,10 @@ func _physics_process(delta: float) -> void:
 		_debug_flight_physics(delta)
 		return
 
+	if is_in_water:
+		_float_in_water(delta)
+		return
+
 	if is_respawning: 
 		# === ЛОГИКА "ПРИЛИПАНИЯ" ПРИ РЕСПАВНЕ ===
 		# Если мы висим над движущейся платформой, обновляем позицию, чтобы не отставать
@@ -605,7 +612,44 @@ func _handle_wall_pushback(delta: float) -> void:
 	
 	velocity += current_wall_push_velocity
 
-func _handle_fall_respawn() -> void:
+# Барахтается на поверхности в позе падения, пока его кусают, затем обычный возврат на остров
+func fall_into_water(surface_y: float, duration: float) -> void:
+	if is_respawning or is_in_water: return
+	state_machine.change_state(GameConstants.STATE_AIR)
+	state_machine.set_physics_process(false)
+	state_machine.set_process(false)
+	is_in_water = true
+	_water_y = surface_y
+	_water_time = 0.0
+	velocity = Vector3.ZERO
+	anim_controller.set_state("alive")
+	anim_controller.set_air_state("air")
+	anim_controller.set_jump_state("Mid")
+
+	var bites := 3
+	for i in bites:
+		await get_tree().create_timer(duration / bites * (0.6 if i == 0 else 1.0)).timeout
+		if i == 0:
+			_take_fall_damage()
+			is_invincible = true
+		$HitFlash.flash()
+		sfx_hurt.play_random()
+		GameEvents.camera_shake_requested.emit(0.25, 0.12)
+	_handle_fall_respawn(false)
+
+func _float_in_water(delta: float) -> void:
+	_water_time += delta
+	var target_y := _water_y - 0.75 + sin(_water_time * 9.0) * 0.12
+	global_position.y = lerpf(global_position.y, target_y, 1.0 - exp(-9.0 * delta))
+	rotation.y += sin(_water_time * 6.0) * 1.6 * delta
+
+# Падение отнимает сердце, но последнее оставляет: к точке сохранения отбрасывает только смерть в бою
+func _take_fall_damage() -> void:
+	var damage := minf(fall_damage, health_component.current_health - 1.0)
+	if damage > 0.0:
+		take_damage(damage, Vector3.ZERO, false, true)
+
+func _handle_fall_respawn(with_damage: bool = true) -> void:
 	if is_respawning: return
 	is_respawning = true
 	
@@ -613,10 +657,11 @@ func _handle_fall_respawn() -> void:
 		SceneManager.fade_screen_to_black(respawn_fade_duration)
 		await get_tree().create_timer(respawn_fade_duration * 0.8).timeout
 	
-	# Падение отнимает сердце, но последнее оставляет: к точке сохранения отбрасывает только смерть в бою
-	var damage := minf(fall_damage, health_component.current_health - 1.0)
-	if damage > 0.0:
-		take_damage(damage, Vector3.ZERO, false, true)
+	if with_damage:
+		_take_fall_damage()
+	is_in_water = false
+	state_machine.set_physics_process(true)
+	state_machine.set_process(true)
 
 	if ground_slam_ability:
 		ground_slam_ability.reset_state()

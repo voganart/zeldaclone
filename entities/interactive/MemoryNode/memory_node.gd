@@ -2,6 +2,9 @@ class_name MemoryNode
 extends Node3D
 
 const CRYSTAL_HEIGHT := 1.5
+const LOCKED_DROP := -0.55 # Спящий кристалл лежит в лепестках
+const PROMPT_KEY := "memory_anchor_prompt"
+const LOCKED_PROMPT_KEY := "memory_locked_prompt"
 
 @export var checkpoint_id: StringName
 @export var activation_sound: AudioStream
@@ -23,6 +26,7 @@ const CRYSTAL_HEIGHT := 1.5
 @onready var wave: GPUParticles3D = $Wave
 
 var _active := false
+var _locked := false
 var _tween: Tween
 var _time := randf() * TAU
 var _power := 0.0 # 0 - спит, 1 - текущая точка сохранения
@@ -47,7 +51,24 @@ func _process(delta: float) -> void:
 	shards.rotate_y(-(0.15 + 0.6 * _power + _spin * 0.7) * delta)
 
 
+## Пока рядом живы враги, алтарь спит и не сохраняет
+func set_locked(value: bool) -> void:
+	if _locked == value:
+		return
+	_locked = value
+	interaction_area.set_prompt("" if value else "interact", LOCKED_PROMPT_KEY if value else PROMPT_KEY)
+	motes.emitting = not value
+	light.visible = not value
+	if value:
+		_lift = LOCKED_DROP
+		_set_power(-0.2)
+	else:
+		_play_wake()
+
+
 func _on_interact() -> void:
+	if _locked:
+		return
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		activate(player)
@@ -131,6 +152,18 @@ func _restart_tween() -> void:
 	_set_fill(1.0)
 	_set_wave(-1.0)
 	_set_flash(0.0)
+
+
+# Кристалл всплывает из лепестков, по рунам пробегает волна
+func _play_wake() -> void:
+	AudioManager.play_sfx_3d(activation_sound, global_position, false)
+	_restart_tween()
+	_lift = LOCKED_DROP
+	wave.restart()
+	_tween.tween_property(self, "_lift", 0.0, 0.9).set_trans(Tween.TRANS_BACK)
+	_tween.tween_method(_set_power, -0.2, 0.0, 0.9)
+	_tween.tween_method(_set_wave, -0.1, 1.4, 1.0)
+	_tween.tween_method(_set_flash, 0.7, 0.0, 0.8)
 
 
 # Руны загораются по кругу и по лепесткам, кристалл взлетает и раскручивается, столб вспыхивает

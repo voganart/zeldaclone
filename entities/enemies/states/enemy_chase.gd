@@ -73,7 +73,7 @@ func physics_update(delta: float) -> void:
 		unreachable_timer = 0.0
 
 	var dist = enemy.global_position.distance_to(enemy.player.global_position)
-	if dist <= AIDirector.SLOT_DISTANCE + 1.5:
+	if dist <= AIDirector.SLOT_DISTANCE + 1.5 and not enemy.is_player_walled_off():
 		transitioned.emit(self, GameConstants.STATE_COMBAT_STANCE)
 		return
 

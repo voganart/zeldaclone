@@ -59,6 +59,12 @@ func _show_hint():
 	# Передаем tr(action_label_key) для перевода
 	_hint_instance.setup(input_action, tr(action_label_key))
 
+func set_prompt(new_action: String, new_label_key: String) -> void:
+	input_action = new_action
+	action_label_key = new_label_key
+	if is_instance_valid(_hint_instance):
+		_hint_instance.setup(input_action, tr(action_label_key))
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(_hint_instance):
 		_hint_instance.setup(input_action, tr(action_label_key))
