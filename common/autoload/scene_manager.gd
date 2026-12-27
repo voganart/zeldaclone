@@ -28,6 +28,12 @@ func _ready():
 
 # ... (Остальные функции смены сцен оставляем без изменений) ...
 
+func is_transitioning() -> bool:
+	return _loading or color_rect.color.a > 0.0
+
+func is_screen_black() -> bool:
+	return color_rect.color.a >= 1.0
+
 func change_scene_simple(scene_path: String):
 	await _fade_in()
 	get_tree().paused = false
@@ -40,6 +46,7 @@ func change_scene_with_loading(scene_path: String):
 	await _fade_in()
 	_target_scene_path = scene_path
 	get_tree().change_scene_to_file(LOADING_SCREEN_PATH)
+	get_tree().paused = false
 	await get_tree().process_frame
 	ResourceLoader.load_threaded_request(_target_scene_path)
 	_loading = true
@@ -85,6 +92,15 @@ func _process(_delta):
 	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		printerr("SceneManager: Ошибка загрузки сцены ", _target_scene_path)
 		_loading = false
+
+## Уровень запущен напрямую из редактора, без экрана загрузки: греем эффекты под чёрным экраном,
+## иначе первый слэм или удар подвисает на компиляции шейдеров.
+func prewarm_direct_start() -> void:
+	if color_rect.color.a > 0.0 or _target_scene_path == get_tree().current_scene.scene_file_path:
+		return
+	color_rect.color.a = 1.0
+	await VfxPool.prewarm_all_effects()
+	_fade_out()
 
 func _prewarm_interaction_hint() -> void:
 	var target_scene = get_tree().current_scene

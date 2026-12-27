@@ -68,8 +68,8 @@ func _process(delta: float):
 		var dist_sq = enemy.global_position.distance_squared_to(player_pos)
 		
 		# --- ИЗМЕНЕНИЕ: Используем переменные вместо констант ---
-		# LOD 0: Близко.
-		if dist_sq < anim_lod_dists_sq[0]:
+		# LOD 0: Близко или в бою (бой выходит за радиус LOD 0, рывки там заметны).
+		if dist_sq < anim_lod_dists_sq[0] or enemy.is_in_combat():
 			enemy.set_animation_process_mode(false)
 		
 		# LOD 1: Средняя дистанция.
@@ -172,7 +172,7 @@ func _distance_to_nearest_occupied(index: int) -> float:
 func _refresh_slots() -> void:
 	_slot_positions.resize(SLOT_COUNT)
 	_slot_valid.resize(SLOT_COUNT)
-	if not is_instance_valid(player_ref):
+	if not is_instance_valid(player_ref) or not player_ref.is_inside_tree():
 		_slot_valid.fill(false)
 		return
 	var world := player_ref.get_world_3d()

@@ -6,6 +6,7 @@ extends Control
 @onready var panel = $MarginContainer/PanelContainer
 
 var current_action_name: String = ""
+var current_text_key: String = ""
 var tween: Tween
 
 func _ready() -> void:
@@ -18,6 +19,7 @@ func _ready() -> void:
 
 func show_prompt(action: String, text_key: String) -> void:
 	current_action_name = action
+	current_text_key = text_key
 	
 	# 1. Получаем данные через InputHelper
 	var icon = InputHelper.get_icon(action)
@@ -38,6 +40,11 @@ func hide_prompt() -> void:
 	if tween: tween.kill()
 	tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.5).set_trans(Tween.TRANS_CUBIC)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and current_text_key != "":
+		if row.has_method("update_display"):
+			row.update_display(InputHelper.get_icon(current_action_name), tr(current_text_key))
 
 # Автоматическое обновление иконки при смене геймпада/клавиатуры
 func _on_device_changed(_device, _id):

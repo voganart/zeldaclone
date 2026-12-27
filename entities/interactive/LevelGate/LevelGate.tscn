@@ -1,0 +1,297 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/interactive/LevelGate/level_gate.gd" id="script"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Gate_Platform.res" id="platform"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Gate_Ring.res" id="ring"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Gate_Frag_1.res" id="frag1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Gate_Frag_2.res" id="frag2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Gate_Frag_3.res" id="frag3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Gate_Frag_4.res" id="frag4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Shard.res" id="shard"]
+[ext_resource type="PackedScene" path="res://vfx/beacon/Beacon.tscn" id="beacon"]
+[ext_resource type="Material" path="res://assets/materials/keeper_props/Mat_portal_gate.tres" id="portal"]
+[ext_resource type="Material" path="res://assets/materials/keeper_props/Mat_mote.tres" id="mote"]
+[ext_resource type="Texture2D" path="res://assets/materials/keeper_props/Ramp_mote.tres" id="ramp"]
+[ext_resource type="Shader" path="res://vfx/shared/burst_ring.gdshader" id="wave"]
+[ext_resource type="AudioStream" path="res://assets/audio/Bluezone_BC0297_stone_impact_hammer_015.wav" id="sfx_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_ability_unlocked.wav" id="sfx_ignite"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/dash_01.wav" id="sfx_enter"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_platform"]
+points = PackedVector3Array(5.9, -0.6, 0, 5.451, -0.6, 2.258, 4.172, -0.6, 4.172, 2.258, -0.6, 5.451, 0, -0.6, 5.9, -2.258, -0.6, 5.451, -4.172, -0.6, 4.172, -5.451, -0.6, 2.258, -5.9, -0.6, 0, -5.451, -0.6, -2.258, -4.172, -0.6, -4.172, -2.258, -0.6, -5.451, -0, -0.6, -5.9, 2.258, -0.6, -5.451, 4.172, -0.6, -4.172, 5.451, -0.6, -2.258, 4.75, 0, 0, 4.388, 0, 1.818, 3.359, 0, 3.359, 1.818, 0, 4.388, 0, 0, 4.75, -1.818, 0, 4.388, -3.359, 0, 3.359, -4.388, 0, 1.818, -4.75, 0, 0, -4.388, 0, -1.818, -3.359, 0, -3.359, -1.818, 0, -4.388, -0, 0, -4.75, 1.818, 0, -4.388, 3.359, 0, -3.359, 4.388, 0, -1.818, 3.3, 0.6, 0, 3.049, 0.6, 1.263, 2.333, 0.6, 2.333, 1.263, 0.6, 3.049, 0, 0.6, 3.3, -1.263, 0.6, 3.049, -2.333, 0.6, 2.333, -3.049, 0.6, 1.263, -3.3, 0.6, 0, -3.049, 0.6, -1.263, -2.333, 0.6, -2.333, -1.263, 0.6, -3.049, -0, 0.6, -3.3, 1.263, 0.6, -3.049, 2.333, 0.6, -2.333, 3.049, 0.6, -1.263)
+
+[sub_resource type="BoxShape3D" id="Shape_foot"]
+size = Vector3(2, 1.2, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_side"]
+size = Vector3(1.3, 3.6, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_obelisk"]
+size = Vector3(0.8, 2.2, 0.8)
+
+[sub_resource type="QuadMesh" id="Mesh_portal"]
+material = ExtResource("portal")
+size = Vector2(6.76, 6.76)
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.3), 0.0, 3.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="QuadMesh" id="Mesh_mote"]
+material = ExtResource("mote")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="Gradient" id="Gradient_cyan_gold"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.7)
+colors = PackedColorArray(0.35, 0.95, 1, 1, 1, 0.8, 0.35, 1)
+
+[sub_resource type="GradientTexture1D" id="Texture_cyan_gold"]
+gradient = SubResource("Gradient_cyan_gold")
+width = 32
+
+[sub_resource type="ParticleProcessMaterial" id="Process_motes"]
+lifetime_randomness = 0.4
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.6
+emission_ring_radius = 4.6
+emission_ring_inner_radius = 1.5
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 0.35
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0.05, 0)
+scale_min = 0.4
+scale_max = 1.0
+scale_curve = SubResource("CurveTexture_grow")
+color_ramp = ExtResource("ramp")
+color_initial_ramp = SubResource("Texture_cyan_gold")
+
+[sub_resource type="QuadMesh" id="Mesh_spark"]
+material = ExtResource("mote")
+size = Vector2(0.14, 0.5)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_sparks"]
+lifetime_randomness = 0.4
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.5
+emission_ring_radius = 2.8
+emission_ring_inner_radius = 2.3
+direction = Vector3(0, 0, 1)
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.4
+orbit_velocity_min = 0.0
+orbit_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
+radial_accel_min = -1.2
+radial_accel_max = -0.6
+tangential_accel_min = 1.2
+tangential_accel_max = 2.2
+scale_min = 0.4
+scale_max = 0.9
+scale_curve = SubResource("CurveTexture_grow")
+color_ramp = ExtResource("ramp")
+color_initial_ramp = SubResource("Texture_cyan_gold")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_burst"]
+lifetime_randomness = 0.4
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.2
+emission_ring_radius = 2.4
+emission_ring_inner_radius = 0.6
+direction = Vector3(0, 0.25, 0)
+spread = 180.0
+initial_velocity_min = 1.5
+initial_velocity_max = 4.0
+radial_velocity_min = 2.0
+radial_velocity_max = 6.0
+gravity = Vector3(0, -1, 0)
+damping_min = 2.0
+damping_max = 4.0
+scale_min = 0.6
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_grow")
+color_ramp = ExtResource("ramp")
+color_initial_ramp = SubResource("Texture_cyan_gold")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_still"]
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Material_wave"]
+render_priority = 1
+shader = ExtResource("wave")
+shader_parameter/inner_color = Color(0.07, 0.75, 1.2, 1)
+shader_parameter/outer_color = Color(0.55, 1.2, 1.3, 1)
+shader_parameter/start_scale = 0.35
+shader_parameter/thickness = 0.12
+
+[sub_resource type="QuadMesh" id="Mesh_wave"]
+material = SubResource("Material_wave")
+size = Vector2(13, 13)
+
+[node name="LevelGate" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("script")
+open_sound = ExtResource("sfx_open")
+ignite_sound = ExtResource("sfx_ignite")
+enter_sound = ExtResource("sfx_enter")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Platform" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_platform")
+
+[node name="FootR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.45, 1.2, 0)
+shape = SubResource("Shape_foot")
+
+[node name="SideR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.05, 3.4, 0)
+shape = SubResource("Shape_side")
+
+[node name="FootL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.45, 1.2, 0)
+shape = SubResource("Shape_foot")
+
+[node name="SideL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.05, 3.4, 0)
+shape = SubResource("Shape_side")
+
+[node name="Obelisk1" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 2.56, 1.1, 2.56)
+shape = SubResource("Shape_obelisk")
+
+[node name="Obelisk2" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, -2.56, 1.1, 2.56)
+shape = SubResource("Shape_obelisk")
+
+[node name="Obelisk3" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, -2.56, 1.1, -2.56)
+shape = SubResource("Shape_obelisk")
+
+[node name="Obelisk4" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 2.56, 1.1, -2.56)
+shape = SubResource("Shape_obelisk")
+
+[node name="Platform" type="MeshInstance3D" parent="."]
+mesh = ExtResource("platform")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+mesh = ExtResource("ring")
+
+[node name="Fragments" type="Node3D" parent="."]
+
+[node name="Frag1" type="MeshInstance3D" parent="Fragments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8379, 4.446, 0)
+mesh = ExtResource("frag1")
+
+[node name="Frag2" type="MeshInstance3D" parent="Fragments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4038, 5.0895, 0)
+mesh = ExtResource("frag2")
+
+[node name="Frag3" type="MeshInstance3D" parent="Fragments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8268, 5.609, 0)
+mesh = ExtResource("frag3")
+
+[node name="Frag4" type="MeshInstance3D" parent="Fragments"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1414, 5.9735, 0)
+mesh = ExtResource("frag4")
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_portal")
+
+[node name="Shards" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+
+[node name="Shard1" type="MeshInstance3D" parent="Shards"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 4.792, 0.6, 1.744)
+mesh = ExtResource("shard")
+
+[node name="Shard2" type="MeshInstance3D" parent="Shards"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -1.986, -0.7, 4.26)
+mesh = ExtResource("shard")
+
+[node name="Shard3" type="MeshInstance3D" parent="Shards"]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -4.98, 1.6, -1.813)
+mesh = ExtResource("shard")
+
+[node name="Shard4" type="MeshInstance3D" parent="Shards"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 1.642, 0.1, -4.511)
+mesh = ExtResource("shard")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+light_color = Color(0.45, 0.93, 1, 1)
+light_specular = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+omni_range = 9.0
+
+[node name="Beacon" parent="." instance=ExtResource("beacon")]
+transform = Transform3D(4.5, 0, 0, 0, 60, 0, 0, 0, 4.5, 0, 3, 0)
+color = Color(0.4, 0.93, 1, 1)
+height = 60.0
+width = 4.5
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+amount = 40
+lifetime = 6.0
+preprocess = 5.0
+visibility_aabb = AABB(-6, -1, -6, 12, 10, 12)
+transform_align = 1
+process_material = SubResource("Process_motes")
+draw_pass_1 = SubResource("Mesh_mote")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.8
+visibility_aabb = AABB(-4.5, -4.5, -4.5, 9, 9, 9)
+transform_align = 3
+process_material = SubResource("Process_sparks")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+cast_shadow = 0
+emitting = false
+amount = 60
+lifetime = 1.2
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-8, -8, -8, 16, 16, 16)
+transform_align = 3
+process_material = SubResource("Process_burst")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Wave" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+visibility_aabb = AABB(-7, -7, -1, 14, 14, 2)
+process_material = SubResource("Process_still")
+draw_pass_1 = SubResource("Mesh_wave")
+
+[node name="ExitPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/GH_Rib.res" id="1_mkw88"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/GH_Frame_Broken.res" id="2_3ta5f"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/GH_Glass_Broken.res" id="3_m87re"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g65uc"]
+height = 2.6
+radius = 0.22
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_5eas3"]
+height = 2.6
+radius = 0.22
+
+[node name="Body" type="StaticBody3D" unique_id=817150600]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Rib" type="MeshInstance3D" parent="." unique_id=1507684167]
+mesh = ExtResource("1_mkw88")
+
+[node name="Frame" type="MeshInstance3D" parent="." unique_id=526483088]
+mesh = ExtResource("2_3ta5f")
+
+[node name="Glass" type="MeshInstance3D" parent="." unique_id=634508809]
+cast_shadow = 0
+mesh = ExtResource("3_m87re")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1925993665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.3, 0)
+shape = SubResource("CylinderShape3D_g65uc")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1625344218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.3, 0)
+shape = SubResource("CylinderShape3D_5eas3")

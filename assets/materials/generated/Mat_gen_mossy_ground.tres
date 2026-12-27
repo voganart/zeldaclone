@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/environment/generated/mossy_ground.png" id="1"]
+
+[resource]
+resource_name = "Mat_gen_mossy_ground"
+albedo_texture = ExtResource("1")
+roughness = 1.0
+metallic_specular = 0.3

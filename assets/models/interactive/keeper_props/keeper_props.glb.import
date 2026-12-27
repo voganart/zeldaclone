@@ -1,0 +1,174 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://df01pnqlp1216"
+path="res://.godot/imported/keeper_props.glb-7b7746681bb0478f7aa2bcce446cb6b4.scn"
+
+[deps]
+
+source_file="res://assets/models/interactive/keeper_props/keeper_props.glb"
+dest_files=["res://.godot/imported/keeper_props.glb-7b7746681bb0478f7aa2bcce446cb6b4.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=false
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"KeeperCrystal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/keeper_props/Mat_keeper_crystal.tres",
+"use_external/path": "res://assets/materials/keeper_props/Mat_keeper_crystal.tres"
+},
+"KeeperRune": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/keeper_props/Mat_keeper_rune.tres",
+"use_external/path": "res://assets/materials/keeper_props/Mat_keeper_rune.tres"
+},
+"KeeperStone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/keeper_props/Mat_keeper_stone.tres",
+"use_external/path": "res://assets/materials/keeper_props/Mat_keeper_stone.tres"
+}
+},
+"meshes": {
+"keeper_props_Gate_Frag_1": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Gate_Frag_1.res",
+"save_to_file/path": "uid://cg3gon1rqcjye"
+},
+"keeper_props_Gate_Frag_2": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Gate_Frag_2.res",
+"save_to_file/path": "uid://tiq8idwrgqos"
+},
+"keeper_props_Gate_Frag_3": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Gate_Frag_3.res",
+"save_to_file/path": "uid://di4xtn4vmy8cu"
+},
+"keeper_props_Gate_Frag_4": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Gate_Frag_4.res",
+"save_to_file/path": "uid://ci01lqikglpmc"
+},
+"keeper_props_Gate_Platform": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Gate_Platform.res",
+"save_to_file/path": "uid://drvn06e675dsc"
+},
+"keeper_props_Gate_Ring": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Gate_Ring.res",
+"save_to_file/path": "uid://6rvcy18ufbvg"
+},
+"keeper_props_Rune_Circle": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Rune_Circle.res",
+"save_to_file/path": "uid://cwmnqsx0dv1eq"
+},
+"keeper_props_Seal_Frame": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Seal_Frame.res",
+"save_to_file/path": "uid://dehhfm785e36x"
+},
+"keeper_props_Seal_Plate": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Seal_Plate.res",
+"save_to_file/path": "uid://cte3e1fa5l1rc"
+},
+"keeper_props_Shard": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Shard.res",
+"save_to_file/path": "uid://65102nmy3b1k"
+},
+"keeper_props_Shrine_Base": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Shrine_Base.res",
+"save_to_file/path": "uid://cin3i2iosuc48"
+},
+"keeper_props_Shrine_Crystal": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/interactive/keeper_props/meshes/Shrine_Crystal.res",
+"save_to_file/path": "uid://neqfnkfljvsq"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

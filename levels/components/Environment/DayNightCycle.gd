@@ -45,6 +45,9 @@ extends Node3D
 # Кэшированная ссылка на материал обводки (тот самый, что в глубине)
 var _cached_outline_mat: StandardMaterial3D
 
+# 64 шага по 0.02 из cloud_volumetric.tres
+const CLOUD_RAY_LENGTH = 1.28
+
 func _ready():
 	if not sun_light:
 		sun_light = get_node_or_null("DirectionalLight3D")
@@ -61,8 +64,22 @@ func _ready():
 	_find_outline_material()
 
 	if not Engine.is_editor_hint() and has_node("/root/GraphicsManager"):
+		# Сам пресет GraphicsManager применяет при смене сцены
 		var graphics_manager = get_node("/root/GraphicsManager")
-		graphics_manager.call_deferred("apply_preset", graphics_manager.current_quality)
+		graphics_manager.quality_changed.connect(_on_quality_changed)
+	if not Engine.is_editor_hint():
+		_hide_dark_lights()
+
+func _on_quality_changed(settings: Dictionary) -> void:
+	if not cloud_material: return
+	# steps * step_size постоянно: длина луча внутри облака не меняется
+	cloud_material.set_shader_parameter("steps", settings["cloud_steps"])
+	cloud_material.set_shader_parameter("step_size", CLOUD_RAY_LENGTH / settings["cloud_steps"])
+
+# Источник с нулевой энергией всё равно считается для каждого пикселя
+func _hide_dark_lights() -> void:
+	if sun_light: sun_light.visible = sun_light.light_energy > 0.0
+	if moon_light: moon_light.visible = moon_light.light_energy > 0.0
 
 func _process(delta):
 	if not Engine.is_editor_hint():
@@ -128,6 +145,9 @@ func update_environment():
 		if moon_energy: 
 			moon_light.light_energy = moon_energy.sample(sample_pos)
 			moon_light.shadow_enabled = moon_light.light_energy > 0.05
+
+	if not Engine.is_editor_hint():
+		_hide_dark_lights()
 
 	# 3. Небо
 	if world_env and world_env.environment and world_env.environment.sky:

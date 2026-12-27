@@ -1,0 +1,82 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="n"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09, 0.19, 0.26, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+
+[sub_resource type="StyleBoxFlat" id="h"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.3, 0.39, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+
+[sub_resource type="StyleBoxFlat" id="p"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.12, 0.17, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+
+[sub_resource type="StyleBoxFlat" id="f"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.89, 0.95, 1)
+
+[sub_resource type="StyleBoxFlat" id="bg"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.04, 0.09, 0.13, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+
+[resource]
+Button/colors/font_color = Color(0.93, 0.97, 0.98, 1)
+Button/colors/font_focus_color = Color(0.93, 0.97, 0.98, 1)
+Button/colors/font_hover_color = Color(0.93, 0.97, 0.98, 1)
+Button/colors/font_pressed_color = Color(0.93, 0.97, 0.98, 1)
+Button/colors/font_hover_pressed_color = Color(0.93, 0.97, 0.98, 1)
+Button/colors/font_disabled_color = Color(0.93, 0.97, 0.98, 0.4)
+Button/font_sizes/font_size = 16
+Button/styles/disabled = SubResource("p")
+Button/styles/focus = SubResource("f")
+Button/styles/hover = SubResource("h")
+Button/styles/normal = SubResource("n")
+Button/styles/pressed = SubResource("p")
+Panel/styles/panel = SubResource("bg")
+PanelContainer/styles/panel = SubResource("bg")

@@ -1,0 +1,356 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/boss/ancient_guardian.gd" id="boss"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/AncientGuardian.glb" id="glb"]
+[ext_resource type="Material" path="res://assets/_master/MasterPalette.tres" id="pal"]
+[ext_resource type="Material" path="res://entities/enemies/boss/guardian_core.tres" id="core"]
+[ext_resource type="PackedScene" path="res://entities/enemies/components/AlertIndicator/alert_indicator.tscn" id="alert"]
+[ext_resource type="PackedScene" path="res://ui/health_component/HealthComponent.tscn" id="hp"]
+[ext_resource type="PackedScene" path="res://vfx/hit_flash/HitFlash.tscn" id="flash"]
+[ext_resource type="PackedScene" path="res://entities/enemies/boss/boss_health_bar.tscn" id="bar"]
+[ext_resource type="Shader" path="res://entities/enemies/boss/slam_marker.gdshader" id="marker"]
+[ext_resource type="Shader" path="res://assets/shaders/GrassCollisionSphere.gdshader" id="grass"]
+[ext_resource type="Script" path="res://common/components/combat_component.gd" id="combat"]
+[ext_resource type="Script" path="res://common/components/animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://common/components/movement_component.gd" id="move"]
+[ext_resource type="Script" path="res://entities/enemies/components/vision_component.gd" id="vision"]
+[ext_resource type="Script" path="res://entities/enemies/components/enemy_attack_component.gd" id="eatk"]
+[ext_resource type="Script" path="res://common/fsm/state_machine.gd" id="fsm"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_dead.gd" id="dead"]
+[ext_resource type="Script" path="res://common/utils/random_audio_player_3d.gd" id="rnd"]
+[ext_resource type="Script" path="res://entities/enemies/boss/states/guardian_idle.gd" id="st_idle"]
+[ext_resource type="Script" path="res://entities/enemies/boss/states/guardian_roar.gd" id="st_roar"]
+[ext_resource type="Script" path="res://entities/enemies/boss/states/guardian_stagger.gd" id="st_stagger"]
+[ext_resource type="Script" path="res://entities/enemies/boss/states/guardian_chase.gd" id="st_chase"]
+[ext_resource type="Script" path="res://entities/enemies/boss/states/guardian_attack.gd" id="st_attack"]
+[ext_resource type="AudioStream" path="res://assets/audio/mixkit-fantasy-monster-grunt-1977.mp3" id="snd_grunt"]
+[ext_resource type="AudioStream" path="res://assets/audio/mixkit-giant-monster-roar-1972.wav" id="snd_roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_01.wav" id="snd_hit1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_02.wav" id="snd_hit2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_03.wav" id="snd_hit3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_04.wav" id="snd_hit4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_01.wav" id="snd_hit5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_01.wav" id="snd_heavy1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_02.wav" id="snd_heavy2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_03.wav" id="snd_heavy3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_04.wav" id="snd_heavy4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/slam_impact_01.wav" id="snd_slam1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/slam_impact_02.wav" id="snd_slam2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/slam_impact_03.wav" id="snd_slam3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_stone_01.wav" id="snd_step1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_stone_02.wav" id="snd_step2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_stone_03.wav" id="snd_step3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_stone_04.wav" id="snd_step4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_stone_05.wav" id="snd_step5"]
+
+[sub_resource type="AnimationNodeAnimation" id="A_idle"]
+animation = &"Monstr_attack_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="A_walk"]
+animation = &"Monstr_walk"
+
+[sub_resource type="AnimationNodeAnimation" id="A_slam"]
+animation = &"Boss_slam"
+
+[sub_resource type="AnimationNodeAnimation" id="A_sweep"]
+animation = &"Boss_sweep"
+
+[sub_resource type="AnimationNodeAnimation" id="A_death"]
+animation = &"Monstr_death"
+
+[sub_resource type="AnimationNodeAnimation" id="A_roar"]
+animation = &"Boss_roar"
+
+[sub_resource type="AnimationNodeAnimation" id="A_stagger"]
+animation = &"Boss_stagger"
+
+[sub_resource type="AnimationNodeTransition" id="T_attack"]
+xfade_time = 0.15
+input_0/name = "Attack1"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Attack2"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+
+[sub_resource type="AnimationNodeTransition" id="T_state"]
+xfade_time = 0.18
+input_0/name = "alive"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "dead"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "roar"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "stagger"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+
+[sub_resource type="AnimationNodeOneShot" id="Shot"]
+fadein_time = 0.12
+fadeout_time = 0.2
+
+[sub_resource type="AnimationNodeBlend2" id="WalkMix"]
+
+[sub_resource type="AnimationNodeTimeScale" id="WalkSpeed"]
+
+[sub_resource type="AnimationNodeTimeScale" id="AttackSpeed"]
+
+[sub_resource type="AnimationNodeTimeScale" id="DeathSpeed"]
+
+[sub_resource type="AnimationNodeBlendTree" id="Tree"]
+nodes/output/position = Vector2(1080, 0)
+nodes/Idle/node = SubResource("A_idle")
+nodes/Idle/position = Vector2(0, -200)
+nodes/Walk/node = SubResource("A_walk")
+nodes/Walk/position = Vector2(0, -60)
+nodes/WalkSpeed/node = SubResource("WalkSpeed")
+nodes/WalkSpeed/position = Vector2(200, -60)
+nodes/WalkMix/node = SubResource("WalkMix")
+nodes/WalkMix/position = Vector2(400, -160)
+nodes/Slam/node = SubResource("A_slam")
+nodes/Slam/position = Vector2(0, 80)
+nodes/Sweep/node = SubResource("A_sweep")
+nodes/Sweep/position = Vector2(0, 200)
+nodes/attack_idx/node = SubResource("T_attack")
+nodes/attack_idx/position = Vector2(200, 100)
+nodes/AttackSpeed/node = SubResource("AttackSpeed")
+nodes/AttackSpeed/position = Vector2(420, 100)
+nodes/attack_oneshot/node = SubResource("Shot")
+nodes/attack_oneshot/position = Vector2(620, -100)
+nodes/Death/node = SubResource("A_death")
+nodes/Death/position = Vector2(420, 240)
+nodes/DeathSpeed/node = SubResource("DeathSpeed")
+nodes/DeathSpeed/position = Vector2(620, 240)
+nodes/Roar/node = SubResource("A_roar")
+nodes/Roar/position = Vector2(620, 360)
+nodes/Stagger/node = SubResource("A_stagger")
+nodes/Stagger/position = Vector2(620, 480)
+nodes/state/node = SubResource("T_state")
+nodes/state/position = Vector2(860, 0)
+node_connections = [&"output", 0, &"state", &"WalkSpeed", 0, &"Walk", &"WalkMix", 0, &"Idle", &"WalkMix", 1, &"WalkSpeed", &"attack_idx", 0, &"Slam", &"attack_idx", 1, &"Sweep", &"AttackSpeed", 0, &"attack_idx", &"attack_oneshot", 0, &"WalkMix", &"attack_oneshot", 1, &"AttackSpeed", &"state", 0, &"attack_oneshot", &"DeathSpeed", 0, &"Death", &"state", 1, &"DeathSpeed", &"state", 2, &"Roar", &"state", 3, &"Stagger"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.95
+height = 3.1
+
+[sub_resource type="QuadMesh" id="MarkerMesh"]
+orientation = 1
+
+[sub_resource type="ShaderMaterial" id="MarkerMat"]
+shader = ExtResource("marker")
+
+[sub_resource type="ShaderMaterial" id="GrassMat"]
+shader = ExtResource("grass")
+
+[sub_resource type="SphereMesh" id="GrassMesh"]
+radius = 1.3
+height = 2.6
+
+[node name="AncientGuardian" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 91
+script = ExtResource("boss")
+can_flee = false
+elite_chance = 0.0
+show_debug_label = false
+agent_radius = 1.2
+
+[node name="VisibleOnScreenNotifier3D" type="VisibleOnScreenNotifier3D" parent="."]
+aabb = AABB(-2.5, -0.5, -2.5, 5, 5, 5)
+
+[node name="AlertIndicator" parent="." instance=ExtResource("alert")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 4.2, 0)
+
+[node name="Components" type="Node" parent="."]
+
+[node name="HealthComponent" parent="Components" instance=ExtResource("hp")]
+max_health = 30.0
+
+[node name="AnimationController" type="Node" parent="Components" node_paths=PackedStringArray("anim_tree")]
+script = ExtResource("anim")
+anim_tree = NodePath("../../Monstr/AnimationTree")
+
+[node name="CombatComponent" type="Node" parent="Components"]
+script = ExtResource("combat")
+faction = 1
+
+[node name="MovementComponent" type="Node" parent="Components"]
+script = ExtResource("move")
+walk_speed = 1.6
+run_speed = 2.2
+rotation_speed = 3.5
+acceleration = 8.0
+
+[node name="EnemyAttackComponent" type="Node" parent="Components"]
+script = ExtResource("eatk")
+
+[node name="VisionComponent" type="Node3D" parent="Components"]
+script = ExtResource("vision")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("fsm")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("st_idle")
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("st_idle")
+
+[node name="Roar" type="Node" parent="StateMachine"]
+script = ExtResource("st_roar")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("st_chase")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("st_attack")
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("st_stagger")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("dead")
+
+[node name="HitFlash" parent="." instance=ExtResource("flash")]
+mesh_path = NodePath("../Monstr/root/Skeleton3D/Monstr")
+flash_time = 0.15
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.0
+target_desired_distance = 1.5
+avoidance_enabled = true
+max_speed = 3.0
+
+[node name="Monstr" parent="." instance=ExtResource("glb")]
+
+[node name="Monstr" parent="Monstr/root/Skeleton3D" index="0"]
+layers = 2
+surface_material_override/0 = ExtResource("pal")
+surface_material_override/1 = ExtResource("core")
+
+[node name="AnimationPlayer" parent="Monstr" index="1"]
+callback_mode_process = 2
+
+[node name="AnimationTree" type="AnimationTree" parent="Monstr"]
+tree_root = SubResource("Tree")
+anim_player = NodePath("../AnimationPlayer")
+parameters/WalkMix/blend_amount = 0.0
+parameters/WalkSpeed/scale = 1.0
+parameters/AttackSpeed/scale = 1.0
+parameters/DeathSpeed/scale = 0.62
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+shape = SubResource("Capsule")
+
+[node name="CoreLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 1.4)
+light_color = Color(1, 0.62, 0.15, 1)
+light_energy = 0.3
+omni_range = 3.5
+
+[node name="SlamMarker" type="MeshInstance3D" parent="."]
+material_override = SubResource("MarkerMat")
+cast_shadow = 0
+mesh = SubResource("MarkerMesh")
+
+[node name="GrassCollision" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+layers = 65536
+material_override = SubResource("GrassMat")
+mesh = SubResource("GrassMesh")
+
+[node name="SoundBank" type="Node3D" parent="."]
+
+[node name="SfxHurtVoice" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -6.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snd_grunt")])
+min_pitch = 0.55
+max_pitch = 0.65
+
+[node name="SfxFleshHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snd_hit1"), ExtResource("snd_hit2"), ExtResource("snd_hit3"), ExtResource("snd_hit4"), ExtResource("snd_hit5")])
+min_pitch = 0.75
+max_pitch = 0.9
+
+[node name="SfxHeavyHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snd_heavy1"), ExtResource("snd_heavy2"), ExtResource("snd_heavy3"), ExtResource("snd_heavy4")])
+min_pitch = 0.8
+max_pitch = 0.9
+
+[node name="SfxDeathImpact" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snd_slam1"), ExtResource("snd_slam2"), ExtResource("snd_slam3")])
+min_pitch = 0.8
+max_pitch = 0.9
+
+[node name="SfxSlam" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 4.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snd_slam1"), ExtResource("snd_slam2"), ExtResource("snd_slam3")])
+min_pitch = 0.75
+max_pitch = 0.85
+
+[node name="SfxStep" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snd_step1"), ExtResource("snd_step2"), ExtResource("snd_step3"), ExtResource("snd_step4"), ExtResource("snd_step5")])
+min_pitch = 0.55
+max_pitch = 0.65
+
+[node name="SfxRoar" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -4.0
+max_db = 6.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snd_roar")])
+min_pitch = 0.85
+max_pitch = 0.95
+
+[node name="DebugLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+visible = false
+billboard = 1
+text = "Debug"
+
+[node name="BossHealthBar" parent="." instance=ExtResource("bar")]
+
+[connection signal="screen_entered" from="VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_exited"]
+
+[editable path="Monstr"]

@@ -1,0 +1,405 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://d6slu6qwogqa"
+path="res://.godot/imported/sunken_gardens_kit.glb-50aadae0d22b2b685b249af42744aacf.scn"
+
+[deps]
+
+source_file="res://assets/models/environment/sunken_gardens/sunken_gardens_kit.glb"
+dest_files=["res://.godot/imported/sunken_gardens_kit.glb-50aadae0d22b2b685b249af42744aacf.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"GardenFoliage": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_foliage.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_foliage.tres"
+},
+"GardenGlass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_glass.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_glass.tres"
+},
+"GardenGlow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_glow.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_glow.tres"
+},
+"GardenIvy": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_ivy.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_ivy.tres"
+},
+"GardenPalette": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_palette.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_palette.tres"
+},
+"GardenStone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_stone.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_stone.tres"
+}
+},
+"meshes": {
+"sunken_gardens_kit_BigLeaf_A": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/BigLeaf_A.res",
+"save_to_file/path": "uid://du27mum0slip0"
+},
+"sunken_gardens_kit_BigLeaf_B": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/BigLeaf_B.res",
+"save_to_file/path": "uid://dcpogn3qe6f3d"
+},
+"sunken_gardens_kit_Boss_Dais": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Boss_Dais.res",
+"save_to_file/path": "uid://bujehm1ehpiel"
+},
+"sunken_gardens_kit_Bridge_Pier": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Bridge_Pier.res",
+"save_to_file/path": "uid://chwutda2q3f6o"
+},
+"sunken_gardens_kit_Column_Broken": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Column_Broken.res",
+"save_to_file/path": "uid://c2y6tw6n8c0vh"
+},
+"sunken_gardens_kit_Column_Full": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Column_Full.res",
+"save_to_file/path": "uid://dp08hau26bifu"
+},
+"sunken_gardens_kit_Conservatory_Frame": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Conservatory_Frame.res",
+"save_to_file/path": "uid://bfkj7h56ypjhv"
+},
+"sunken_gardens_kit_Conservatory_Glass": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Conservatory_Glass.res",
+"save_to_file/path": "uid://c28pjf4p01q5c"
+},
+"sunken_gardens_kit_Conservatory_Sill": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Conservatory_Sill.res",
+"save_to_file/path": "uid://dh8mfikc4xme5"
+},
+"sunken_gardens_kit_Flowers_Pink": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Flowers_Pink.res",
+"save_to_file/path": "uid://d0fbne345a3go"
+},
+"sunken_gardens_kit_Flowers_White": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Flowers_White.res",
+"save_to_file/path": "uid://c6w6sn7fac63o"
+},
+"sunken_gardens_kit_GH_Frame": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/GH_Frame.res",
+"save_to_file/path": "uid://c8leljep8lvkv"
+},
+"sunken_gardens_kit_GH_Frame_Broken": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/GH_Frame_Broken.res",
+"save_to_file/path": "uid://be3mrt7vcelfo"
+},
+"sunken_gardens_kit_GH_Front": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/GH_Front.res",
+"save_to_file/path": "uid://cquju5trfosrs"
+},
+"sunken_gardens_kit_GH_Glass": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/GH_Glass.res",
+"save_to_file/path": "uid://cg637ciqfg8bg"
+},
+"sunken_gardens_kit_GH_Glass_Broken": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/GH_Glass_Broken.res",
+"save_to_file/path": "uid://bbgfhe0ymc6l1"
+},
+"sunken_gardens_kit_GH_Rib": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/GH_Rib.res",
+"save_to_file/path": "uid://2hy81s1xq5f1"
+},
+"sunken_gardens_kit_GH_Sill": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/GH_Sill.res",
+"save_to_file/path": "uid://dcndw4kjo1gd2"
+},
+"sunken_gardens_kit_Grass_A": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Grass_A.res",
+"save_to_file/path": "uid://dm35t0hqfesln"
+},
+"sunken_gardens_kit_Grass_B": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Grass_B.res",
+"save_to_file/path": "uid://7yqpnbn5sfj2"
+},
+"sunken_gardens_kit_Ivy_A": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Ivy_A.res",
+"save_to_file/path": "uid://cdu1tirkrne8d"
+},
+"sunken_gardens_kit_Ivy_B": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Ivy_B.res",
+"save_to_file/path": "uid://c7au175eu6vjv"
+},
+"sunken_gardens_kit_LilyPad_L": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/LilyPad_L.res",
+"save_to_file/path": "uid://dtbk4a52xj7ca"
+},
+"sunken_gardens_kit_LilyPad_M": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/LilyPad_M.res",
+"save_to_file/path": "uid://brf5pqm8iycuy"
+},
+"sunken_gardens_kit_LilyPad_S": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/LilyPad_S.res",
+"save_to_file/path": "uid://c1y6x31ciawc6"
+},
+"sunken_gardens_kit_Lotus_Bud": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Lotus_Bud.res",
+"save_to_file/path": "uid://dne5cq6td1gbj"
+},
+"sunken_gardens_kit_Lotus_Giant": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Lotus_Giant.res",
+"save_to_file/path": "uid://c2mcb5dh6ptff"
+},
+"sunken_gardens_kit_Lotus_Open": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Lotus_Open.res",
+"save_to_file/path": "uid://edoiusjixl0e"
+},
+"sunken_gardens_kit_PadCluster_A": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/PadCluster_A.res",
+"save_to_file/path": "uid://umddyhabhebn"
+},
+"sunken_gardens_kit_PadCluster_B": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/PadCluster_B.res",
+"save_to_file/path": "uid://b3bu3ci8ddb3w"
+},
+"sunken_gardens_kit_Planter_Box": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Planter_Box.res",
+"save_to_file/path": "uid://dvdmpcqjwkggw"
+},
+"sunken_gardens_kit_Planter_Urn": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Planter_Urn.res",
+"save_to_file/path": "uid://c0ad656so0gnb"
+},
+"sunken_gardens_kit_Reeds_A": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Reeds_A.res",
+"save_to_file/path": "uid://hwas8wh8hno3"
+},
+"sunken_gardens_kit_Reeds_B": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Reeds_B.res",
+"save_to_file/path": "uid://i7jb6lfi5vcv"
+},
+"sunken_gardens_kit_Stone_Arch": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Stone_Arch.res",
+"save_to_file/path": "uid://cx5qvad57nbeb"
+},
+"sunken_gardens_kit_Withered_Heart": {
+"generate/lightmap_uv": 0,
+"generate/lods": 2,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Withered_Heart.res",
+"save_to_file/path": "uid://b5ph184uq83ki"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

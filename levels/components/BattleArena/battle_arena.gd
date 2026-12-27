@@ -2,6 +2,8 @@ extends Node3D
 
 signal cleared
 
+const SKILL_PICKUP_INDEX = 2 # Место SkillPickup в ItemPool
+
 @export var enemy_scene_to_spawn: PackedScene
 @export var portal_scene: PackedScene
 @export var total_enemies_to_kill: int = 3 # Используется, если waves пуст
@@ -11,10 +13,12 @@ signal cleared
 @export var waves: Array[int] = [] # Количество врагов в каждой волне
 @export var wave_delay: float = 1.5
 @export var wave_enemy_scenes: Array[PackedScene] = [] # Враг для каждой волны (иначе enemy_scene_to_spawn)
+@export var wave_portal_scales: Array[float] = [] # Размер портала для каждой волны (иначе 1)
 
 @export_group("Reward")
 @export var reward_node: Node3D # Скрыт до победы (например, сундук)
 @export var persistent_id: StringName # Если задан — арена проходится один раз
+@export var reward_ability: StringName # Способность, которая появится в центре после победы
 
 var active_enemies: int = 0
 var enemies_spawned_total: int = 0
@@ -36,6 +40,9 @@ func _ready():
 	if not persistent_id.is_empty() and SaveManager.is_persistent_id_complete(persistent_id):
 		is_cleared = true
 	_set_reward_visible(is_cleared)
+	if is_cleared:
+		if dressing: dressing.hide_ring()
+		_spawn_reward_ability.call_deferred()
 
 	$TriggerArea.body_entered.connect(_on_player_entered)
 
@@ -87,6 +94,8 @@ func _spawn_one_enemy():
 	portal.enemy_scene = enemy_scene_to_spawn
 	if current_wave < wave_enemy_scenes.size() and wave_enemy_scenes[current_wave]:
 		portal.enemy_scene = wave_enemy_scenes[current_wave]
+	if current_wave < wave_portal_scales.size():
+		portal.portal_scale = wave_portal_scales[current_wave]
 	add_child(portal)
 	portal.global_position = pos_node.global_position
 
@@ -97,6 +106,9 @@ func _spawn_one_enemy():
 	portal.spawn()
 
 func _on_enemy_spawned_from_portal(enemy):
+	# Босс вступает в бой сразу, на каком бы краю арены ни появился
+	if enemy.has_method("start_fight"):
+		enemy.start_fight()
 	# Подписываемся на смерть врага
 	if enemy.has_signal("died"):
 		enemy.died.connect(_on_enemy_died)
@@ -125,9 +137,17 @@ func end_battle():
 	if dressing: dressing.set_active(false)
 
 	_set_reward_visible(true)
+	_spawn_reward_ability()
 	if not persistent_id.is_empty():
 		SaveManager.complete_persistent_id(persistent_id)
 	cleared.emit()
+
+func _spawn_reward_ability() -> void:
+	if reward_ability.is_empty() or PlayerData.is_ability_unlocked(reward_ability):
+		return
+	var pickup = ItemPool.spawn_item(SKILL_PICKUP_INDEX, global_position + Vector3.UP * 1.5)
+	if pickup:
+		pickup.set_ability_id(reward_ability)
 
 func _set_reward_visible(value: bool):
 	if not reward_node: return

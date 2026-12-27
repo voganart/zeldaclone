@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/falling_leaves/falling_leaves.gd" id="1_script"]
+[ext_resource type="Shader" path="res://vfx/falling_leaves/falling_leaves_process.gdshader" id="2_process"]
+[ext_resource type="Shader" path="res://vfx/falling_leaves/falling_leaf.gdshader" id="3_leaf"]
+[ext_resource type="Texture2D" path="res://vfx/falling_leaves/leaf.png" id="4_texture"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_process"]
+shader = ExtResource("2_process")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaf"]
+shader = ExtResource("3_leaf")
+shader_parameter/leaf_texture = ExtResource("4_texture")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_leaf"]
+material = SubResource("ShaderMaterial_leaf")
+size = Vector2(0.14, 0.28)
+subdivide_width = 1
+subdivide_depth = 2
+
+[node name="FallingLeaves" type="GPUParticles3D"]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 32.0
+visibility_range_end_margin = 3.0
+amount = 8
+lifetime = 9.0
+preprocess = 9.0
+randomness = 1.0
+visibility_aabb = AABB(-3.5, -0.3, -3.5, 7.5, 5, 7.5)
+process_material = SubResource("ShaderMaterial_process")
+draw_pass_1 = SubResource("PlaneMesh_leaf")
+script = ExtResource("1_script")

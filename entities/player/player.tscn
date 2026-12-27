@@ -21,19 +21,46 @@
 [ext_resource type="Script" uid="uid://cdkxtoy2v76of" path="res://entities/player/states/player_slam.gd" id="14_yqrof"]
 [ext_resource type="Script" uid="uid://cdk33whhiwihf" path="res://entities/player/states/player_dead.gd" id="15_gx6sm"]
 [ext_resource type="Script" uid="uid://bniqy2iria7x2" path="res://common/utils/random_audio_player.gd" id="20_wuv6x"]
-[ext_resource type="AudioStream" uid="uid://brmacg7k6wp2q" path="res://assets/audio/cloth4.ogg" id="21_ghoj8"]
-[ext_resource type="AudioStream" uid="uid://b5ih0roqoy1jr" path="res://assets/audio/cloth2.ogg" id="21_wuv6x"]
-[ext_resource type="AudioStream" uid="uid://dg5ngud7k65p6" path="res://assets/audio/cloth3.ogg" id="23_t1t22"]
-[ext_resource type="AudioStream" uid="uid://c3vd07y2yfru2" path="res://assets/audio/mixkit-arrow-whoosh-1491.mp3" id="25_2soq1"]
-[ext_resource type="AudioStream" uid="uid://coith3e8ag1vr" path="res://assets/audio/mixkit-footsteps-on-tall-grass-533.ogg" id="25_gt4e4"]
-[ext_resource type="AudioStream" uid="uid://dtoalmsh30vrr" path="res://assets/audio/mixkit-footsteps-on-tall-grass-532.ogg" id="25_wq0jh"]
-[ext_resource type="AudioStream" uid="uid://dlgcny2b28sof" path="res://assets/audio/HMNBrth_Human, Adult, Male, Breath.wav" id="27_bwdx1"]
 [ext_resource type="Shader" uid="uid://bxxg6h5x5fm3t" path="res://assets/shaders/GrassCollisionSphere.gdshader" id="28_24ehl"]
 [ext_resource type="PackedScene" uid="uid://buj16fcko6idg" path="res://vfx/drop_shadow/drop_shadow.tscn" id="28_bwdx1"]
-[ext_resource type="AudioStream" uid="uid://bsjnq837dpfv2" path="res://assets/audio/mixkit-boxer-getting-hit-2055.wav" id="28_vewsg"]
-[ext_resource type="AudioStream" uid="uid://dcy134nnxc32n" path="res://assets/audio/mixkit-boxer-punch-exhaling-2054.wav" id="29_2soq1"]
-[ext_resource type="AudioStream" uid="uid://dnaaijg7b2y3f" path="res://assets/audio/mixkit-body-punch-quick-hit-2153.wav" id="30_vewsg"]
-[ext_resource type="AudioStream" uid="uid://blicq3ba1taxd" path="res://assets/audio/mixkit-war-field-explosion-1702.mp3" id="32_8q4fm"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/jump_01.wav" id="sfx_jump_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/jump_02.wav" id="sfx_jump_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/jump_03.wav" id="sfx_jump_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/roll_01.wav" id="sfx_roll_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/roll_02.wav" id="sfx_roll_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/roll_03.wav" id="sfx_roll_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/dash_01.wav" id="sfx_dash_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/dash_02.wav" id="sfx_dash_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/dash_03.wav" id="sfx_dash_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_grass_01.wav" id="sfx_footstep_grass_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_grass_02.wav" id="sfx_footstep_grass_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_grass_03.wav" id="sfx_footstep_grass_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_grass_04.wav" id="sfx_footstep_grass_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_grass_05.wav" id="sfx_footstep_grass_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_01.wav" id="sfx_punch_whoosh_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_02.wav" id="sfx_punch_whoosh_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_03.wav" id="sfx_punch_whoosh_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_04.wav" id="sfx_punch_whoosh_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/player_hurt_01.wav" id="sfx_player_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/player_hurt_02.wav" id="sfx_player_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/player_hurt_03.wav" id="sfx_player_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/player_hurt_04.wav" id="sfx_player_hurt_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/slam_impact_01.wav" id="sfx_slam_impact_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/slam_impact_02.wav" id="sfx_slam_impact_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/slam_impact_03.wav" id="sfx_slam_impact_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_heavy_01.wav" id="sfx_punch_whoosh_heavy_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_heavy_02.wav" id="sfx_punch_whoosh_heavy_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_heavy_03.wav" id="sfx_punch_whoosh_heavy_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_heavy_04.wav" id="sfx_punch_whoosh_heavy_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_01.wav" id="sfx_punch_hit_prop_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_02.wav" id="sfx_punch_hit_prop_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_03.wav" id="sfx_punch_hit_prop_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_prop_04.wav" id="sfx_punch_hit_prop_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/perfect_dodge_01.wav" id="sfx_perfect_dodge_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/perfect_dodge_02.wav" id="sfx_perfect_dodge_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/land_01.wav" id="sfx_land_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/land_02.wav" id="sfx_land_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/land_03.wav" id="sfx_land_03"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wq0jh"]
 animation = &"Boy_air_dash"
@@ -101,7 +128,7 @@ animation = &"Boy_attack_naked_2"
 animation = &"Boy_attack_naked_3"
 
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_gt4e4"]
-xfade_time = 0.1
+xfade_time = 0.05
 input_0/name = "Attack1"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -117,7 +144,7 @@ input_2/reset = true
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_wq0jh"]
 filters = ["root/Skeleton3D:arm_stretch.l", "root/Skeleton3D:arm_stretch.r", "root/Skeleton3D:arm_twist.l", "root/Skeleton3D:arm_twist.r", "root/Skeleton3D:foot.l", "root/Skeleton3D:foot.r", "root/Skeleton3D:forearm_stretch.l", "root/Skeleton3D:forearm_stretch.r", "root/Skeleton3D:forearm_twist.l", "root/Skeleton3D:forearm_twist.r", "root/Skeleton3D:hand.l", "root/Skeleton3D:hand.r", "root/Skeleton3D:head.x", "root/Skeleton3D:leg_stretch.l", "root/Skeleton3D:leg_stretch.r", "root/Skeleton3D:leg_twist.l", "root/Skeleton3D:leg_twist.r", "root/Skeleton3D:middle1.l", "root/Skeleton3D:middle1.r", "root/Skeleton3D:middle2.l", "root/Skeleton3D:middle2.r", "root/Skeleton3D:middle3.l", "root/Skeleton3D:middle3.r", "root/Skeleton3D:neck.x", "root/Skeleton3D:root.x", "root/Skeleton3D:shoulder.l", "root/Skeleton3D:shoulder.r", "root/Skeleton3D:spine_01.x", "root/Skeleton3D:spine_02.x", "root/Skeleton3D:thigh_stretch.l", "root/Skeleton3D:thigh_stretch.r", "root/Skeleton3D:thigh_twist.l", "root/Skeleton3D:thigh_twist.r", "root/Skeleton3D:thumb1.l", "root/Skeleton3D:thumb1.r", "root/Skeleton3D:thumb2.l", "root/Skeleton3D:thumb2.r", "root/Skeleton3D:thumb3.l", "root/Skeleton3D:thumb3.r", "root/Skeleton3D:toes_01.l", "root/Skeleton3D:toes_01.r"]
-fadein_time = 0.2
+fadein_time = 0.05
 fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_np63p"]
@@ -322,7 +349,6 @@ collision_mask = 476
 floor_constant_speed = true
 safe_margin = 0.05
 script = ExtResource("1_1hmtu")
-rm_run_anim_speed = 1.45
 safe_ground_margin = 2.0
 enable_idle_dance = false
 idle_dance_time = 3.0
@@ -365,10 +391,10 @@ anim_tree = NodePath("../../character/AnimationTree")
 
 [node name="MovementComponent" type="Node" parent="Components" unique_id=920347765]
 script = ExtResource("7_bwdx1")
-rotation_speed = 5.0
-acceleration = 14.0
-air_acceleration = 10.0
-air_friction = 15.0
+rotation_speed = 10.0
+acceleration = 9.0
+air_acceleration = 16.0
+air_friction = 3.0
 push_force = 500.0
 roll_push_multiplier = 1.5
 jump_height = 1.45
@@ -380,20 +406,20 @@ second_jump_multiplier = 1.4
 script = ExtResource("8_vewsg")
 combo_cooldown_after_combo = 0.3
 self_recoil_strength = 2.5
-primary_attack_speed = 0.6
-attack_cooldown = 0.22
+primary_attack_speed = 1.05
+attack_cooldown = 0.05
 combo_window_time = 0.6
 attack_roll_cancel_threshold = 0.5
 kb_strength_finisher = 8.0
 kb_height_finisher = 4.0
-hs_prop_time_scale = 0.2
+hs_prop_time_scale = 0.3
 hs_prop_duration = 0.02
-hs_normal_time_scale = 0.05
+hs_normal_time_scale = 0.1
 hs_normal_duration = 0.045
-hs_finisher_time_scale = 0.03
-hs_finisher_duration = 0.08
-hs_lethal_time_scale = 0.02
-hs_lethal_duration = 0.13
+hs_finisher_time_scale = 0.05
+hs_finisher_duration = 0.07
+hs_lethal_time_scale = 0.05
+hs_lethal_duration = 0.08
 punch_hand_r = NodePath("../../character/HitboxesContainer/punch_hand_r")
 punch_hand_l = NodePath("../../character/HitboxesContainer/punch_hand_l")
 attack_area = NodePath("../../FirstAttackArea")
@@ -575,50 +601,74 @@ shape = SubResource("BoxShape3D_abrql")
 [node name="SoundBank" type="Node3D" parent="." unique_id=242467674]
 
 [node name="SfxJump" type="AudioStreamPlayer" parent="SoundBank" unique_id=1656575231]
-volume_db = -10.0
+volume_db = -5.0
 bus = &"SFX"
 script = ExtResource("20_wuv6x")
-streams = Array[AudioStream]([ExtResource("21_ghoj8"), ExtResource("21_wuv6x"), ExtResource("23_t1t22")])
-min_pitch = 1.3
-max_pitch = 1.5
+streams = Array[AudioStream]([ExtResource("sfx_jump_01"), ExtResource("sfx_jump_02"), ExtResource("sfx_jump_03")])
+min_pitch = 0.95
+max_pitch = 1.05
 
 [node name="SfxRoll" type="AudioStreamPlayer" parent="SoundBank" unique_id=185992040]
-volume_db = -10.0
+volume_db = -5.0
 bus = &"SFX"
 script = ExtResource("20_wuv6x")
-streams = Array[AudioStream]([ExtResource("23_t1t22"), ExtResource("25_wq0jh")])
-min_pitch = 1.3
-max_pitch = 1.5
+streams = Array[AudioStream]([ExtResource("sfx_roll_01"), ExtResource("sfx_roll_02"), ExtResource("sfx_roll_03")])
+min_pitch = 0.95
+max_pitch = 1.05
 
 [node name="SfxDash" type="AudioStreamPlayer" parent="SoundBank" unique_id=1765955793]
-volume_db = -10.0
+volume_db = -4.0
 bus = &"SFX"
 script = ExtResource("20_wuv6x")
-streams = Array[AudioStream]([ExtResource("25_2soq1")])
+streams = Array[AudioStream]([ExtResource("sfx_dash_01"), ExtResource("sfx_dash_02"), ExtResource("sfx_dash_03")])
 
 [node name="SfxFootsteps" type="AudioStreamPlayer" parent="SoundBank" unique_id=1152728835]
-volume_db = -15.0
+volume_db = -8.0
 bus = &"SFX"
 script = ExtResource("20_wuv6x")
-streams = Array[AudioStream]([ExtResource("25_gt4e4"), ExtResource("25_wq0jh")])
+streams = Array[AudioStream]([ExtResource("sfx_footstep_grass_01"), ExtResource("sfx_footstep_grass_02"), ExtResource("sfx_footstep_grass_03"), ExtResource("sfx_footstep_grass_04"), ExtResource("sfx_footstep_grass_05")])
 
 [node name="SfxAttack" type="AudioStreamPlayer" parent="SoundBank" unique_id=1504178567]
-volume_db = -10.0
+volume_db = -4.0
 bus = &"SFX"
 script = ExtResource("20_wuv6x")
-streams = Array[AudioStream]([ExtResource("21_wuv6x"), ExtResource("23_t1t22"), ExtResource("21_ghoj8")])
+streams = Array[AudioStream]([ExtResource("sfx_punch_whoosh_01"), ExtResource("sfx_punch_whoosh_02"), ExtResource("sfx_punch_whoosh_03"), ExtResource("sfx_punch_whoosh_04")])
 
 [node name="SfxHurt" type="AudioStreamPlayer" parent="SoundBank" unique_id=570380951]
-volume_db = -5.0
+volume_db = -3.0
 bus = &"SFX"
 script = ExtResource("20_wuv6x")
-streams = Array[AudioStream]([ExtResource("27_bwdx1"), ExtResource("28_vewsg"), ExtResource("29_2soq1"), ExtResource("30_vewsg")])
+streams = Array[AudioStream]([ExtResource("sfx_player_hurt_01"), ExtResource("sfx_player_hurt_02"), ExtResource("sfx_player_hurt_03"), ExtResource("sfx_player_hurt_04")])
 
 [node name="SfxSlamImpact" type="AudioStreamPlayer" parent="SoundBank" unique_id=2122205610]
+volume_db = -4.0
+bus = &"SFX"
+script = ExtResource("20_wuv6x")
+streams = Array[AudioStream]([ExtResource("sfx_slam_impact_01"), ExtResource("sfx_slam_impact_02"), ExtResource("sfx_slam_impact_03")])
+
+[node name="SfxAttackHeavy" type="AudioStreamPlayer" parent="SoundBank"]
+volume_db = -4.0
+bus = &"SFX"
+script = ExtResource("20_wuv6x")
+streams = Array[AudioStream]([ExtResource("sfx_punch_whoosh_heavy_01"), ExtResource("sfx_punch_whoosh_heavy_02"), ExtResource("sfx_punch_whoosh_heavy_03"), ExtResource("sfx_punch_whoosh_heavy_04")])
+
+[node name="SfxPropHit" type="AudioStreamPlayer" parent="SoundBank"]
+volume_db = -3.0
+bus = &"SFX"
+script = ExtResource("20_wuv6x")
+streams = Array[AudioStream]([ExtResource("sfx_punch_hit_prop_01"), ExtResource("sfx_punch_hit_prop_02"), ExtResource("sfx_punch_hit_prop_03"), ExtResource("sfx_punch_hit_prop_04")])
+
+[node name="SfxPerfectDodge" type="AudioStreamPlayer" parent="SoundBank"]
+volume_db = -3.0
+bus = &"SFX"
+script = ExtResource("20_wuv6x")
+streams = Array[AudioStream]([ExtResource("sfx_perfect_dodge_01"), ExtResource("sfx_perfect_dodge_02")])
+
+[node name="SfxLand" type="AudioStreamPlayer" parent="SoundBank"]
 volume_db = -5.0
 bus = &"SFX"
 script = ExtResource("20_wuv6x")
-streams = Array[AudioStream]([ExtResource("32_8q4fm")])
+streams = Array[AudioStream]([ExtResource("sfx_land_01"), ExtResource("sfx_land_02"), ExtResource("sfx_land_03")])
 
 [node name="RollSafetyCast" type="ShapeCast3D" parent="." unique_id=794532028]
 shape = SubResource("SphereShape3D_qpopc")

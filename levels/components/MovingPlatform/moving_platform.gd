@@ -20,6 +20,13 @@ extends Node3D
 @export var speed: float = 3.0
 @export var pause_at_ends: float = 1.0
 @export var enabled: bool = true
+## Время пути в одну сторону, сек. 0 — считается из speed. Одинаковое у соседних
+## платформ держит их в одной фазе: цикл у всех идёт от общих часов.
+@export var travel_time: float = 0.0
+## Сдвиг по циклу: 0 — стартует из начала, 0.5 — из конца пути.
+@export_range(0.0, 1.0) var phase: float = 0.0
+## Светящиеся точки вдоль пути: видно, куда платформа приедет.
+@export var show_path: bool = true
 
 @export_group("Animation")
 @export var transition_type: Tween.TransitionType = Tween.TRANS_SINE
@@ -39,7 +46,15 @@ var debug_mesh: ImmediateMesh
 
 var start_pos: Vector3 = Vector3.ZERO
 var target_pos: Vector3 = Vector3.ZERO
-var tween: Tween
+
+# Общие часы всех платформ: идут только пока игра не на паузе
+static var _clock: float = 0.0
+static var _clock_frame: int = -1
+
+const PATH_DOT_SPACING: float = 1.0
+const PATH_DOT_COLOR := Color(0.45, 0.95, 1.0)
+# За столько секунд до отправления платформа вздрагивает
+const DEPART_WARNING_TIME: float = 0.45
 
 var is_collapsing: bool = false
 
@@ -73,8 +88,10 @@ func _ready() -> void:
 			if not _trigger.body_entered.is_connected(_on_player_stepped):
 				_trigger.body_entered.connect(_on_player_stepped)
 	
-	if enabled:
-		_start_move_cycle(preview_progress)
+	if enabled and not move_offset.is_zero_approx():
+		_apply_schedule()
+		if show_path:
+			_create_path_dots()
 
 func _initialize_nodes() -> void:
 	if platform_node:
@@ -92,6 +109,12 @@ func _initialize_nodes() -> void:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or not _body: return
 	
+	if _clock_frame != Engine.get_physics_frames():
+		_clock_frame = Engine.get_physics_frames()
+		_clock += delta
+	if enabled and not is_collapsing:
+		_apply_schedule()
+	
 	var curr_g_pos = _body.global_position
 	if delta > 0.0001:
 		var diff = curr_g_pos - _prev_global_pos
@@ -106,49 +129,60 @@ func _physics_process(delta: float) -> void:
 	_prev_global_pos = curr_g_pos
 
 # --- ДВИЖЕНИЕ ---
-func _start_move_cycle(start_from_ratio: float = 0.0, is_returning: bool = false) -> void:
-	if is_collapsing or not _body: return
+func _get_travel_time() -> float:
+	if travel_time > 0.0:
+		return travel_time
+	return maxf(move_offset.length() / maxf(speed, 0.1), 0.1)
+
+# Положение — чистая функция общих часов, поэтому фазы соседних платформ не расползаются
+func _apply_schedule() -> void:
+	var travel := _get_travel_time()
+	var half := travel + pause_at_ends
+	# Старое поле preview_progress тоже задаёт стартовую точку, если phase не тронут
+	var start := phase * 2.0 * half if phase > 0.0 else preview_progress * travel + pause_at_ends
+	var time := fposmod(_clock + start, 2.0 * half)
+	var is_returning := time >= half
+	var leg_time := time - half if is_returning else time
 	
-	var distance = start_pos.distance_to(target_pos)
-	var full_duration = distance / max(speed, 0.1)
-	
-	if tween: tween.kill()
-	tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	
-	if not is_returning:
-		var remaining_duration = full_duration * (1.0 - start_from_ratio)
-		if remaining_duration > 0.01:
-			tween.tween_property(_body, "position", target_pos, remaining_duration)\
-				.set_trans(transition_type).set_ease(ease_type)
-		
-		tween.tween_interval(pause_at_ends)
-		tween.tween_property(_body, "position", start_pos, full_duration)\
-			.set_trans(transition_type).set_ease(ease_type)
-		tween.tween_interval(pause_at_ends)
+	var from := target_pos if is_returning else start_pos
+	var to := start_pos if is_returning else target_pos
+	if leg_time < pause_at_ends:
+		var warning := leg_time - (pause_at_ends - DEPART_WARNING_TIME)
+		var dip := 0.0
+		if warning > 0.0:
+			dip = sin(warning / DEPART_WARNING_TIME * PI) * 0.12
+		_body.position = from + Vector3.DOWN * dip
 	else:
-		var remaining_duration = full_duration * (1.0 - start_from_ratio)
-		if remaining_duration > 0.01:
-			tween.tween_property(_body, "position", start_pos, remaining_duration)\
-				.set_trans(transition_type).set_ease(ease_type)
-		tween.tween_interval(pause_at_ends)
+		_body.position = Tween.interpolate_value(
+			from, to - from, leg_time - pause_at_ends, travel, transition_type, ease_type
+		)
 
-	tween.finished.connect(func(): _start_full_loop())
-
-func _start_full_loop():
-	if is_collapsing or not _body: return
-	var distance = start_pos.distance_to(target_pos)
-	var duration = distance / max(speed, 0.1)
+func _create_path_dots() -> void:
+	var length := move_offset.length()
+	var count := int(length / PATH_DOT_SPACING) + 1
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.06
+	mesh.height = 0.12
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = PATH_DOT_COLOR
+	mesh.material = material
 	
-	if tween: tween.kill()
-	tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = count
+	for i in count:
+		var point := move_offset * (float(i) / maxf(count - 1, 1))
+		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, point))
 	
-	tween.tween_property(_body, "position", target_pos, duration)\
-		.set_trans(transition_type).set_ease(ease_type)
-	tween.tween_interval(pause_at_ends)
-	tween.tween_property(_body, "position", start_pos, duration)\
-		.set_trans(transition_type).set_ease(ease_type)
-	tween.tween_interval(pause_at_ends)
-	tween.set_loops()
+	var dots := MultiMeshInstance3D.new()
+	dots.name = "PathDots"
+	dots.multimesh = multimesh
+	dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(dots)
 
 # --- УТИЛИТЫ ---
 func _update_platform_position():
@@ -166,7 +200,6 @@ func _on_player_stepped(body: Node3D) -> void:
 
 func _start_collapse() -> void:
 	is_collapsing = true
-	if tween: tween.kill()
 	
 	var shake_tween = create_tween()
 	var shake_count = 10
@@ -193,8 +226,6 @@ func _reset_platform() -> void:
 	_body.scale = Vector3.ONE
 	_set_collision(true)
 	is_collapsing = false
-	if enabled:
-		_start_full_loop()
 
 func _set_collision(is_active: bool) -> void:
 	if not _body: return

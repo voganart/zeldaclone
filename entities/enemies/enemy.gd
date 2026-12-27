@@ -80,7 +80,7 @@ var friction: float:
 @onready var combat_component: CombatComponent = $Components/CombatComponent 
 @onready var attack_component: EnemyAttackComponent = $Components/EnemyAttackComponent
 @onready var skeleton: Skeleton3D = $Monstr/root/Skeleton3D
-@onready var bone_simulator: PhysicalBoneSimulator3D = $Monstr/root/Skeleton3D/PhysicalBoneSimulator3D 
+@onready var bone_simulator: PhysicalBoneSimulator3D = get_node_or_null("Monstr/root/Skeleton3D/PhysicalBoneSimulator3D")
 
 @onready var debug_label: Label3D = $DebugLabel
 @onready var state_machine: StateMachine = $StateMachine
@@ -97,8 +97,9 @@ var vfx_pull: Node3D
 @onready var patrol_zone: Area3D = get_parent() as Area3D
 @onready var sfx_hurt_voice: RandomAudioPlayer3D = $SoundBank/SfxHurtVoice
 @onready var sfx_flesh_hit: RandomAudioPlayer3D = $SoundBank/SfxFleshHit
+@onready var sfx_heavy_hit: RandomAudioPlayer3D = $SoundBank/SfxHeavyHit
 @onready var sfx_death_impact: RandomAudioPlayer3D = $SoundBank/SfxDeathImpact
-@onready var health_bar: EnemyHealthBar = $HealthBar3D
+@onready var health_bar: EnemyHealthBar = get_node_or_null("HealthBar3D")
 
 # ============================================================================
 # SHARED DATA
@@ -111,6 +112,7 @@ var frustrated_cooldown: float = 0.0
 var hurt_lock_timer: float = 0.0
 
 var current_movement_blend: float = 0.0
+var current_strafe_blend: float = 0.0
 var is_knocked_back: bool = false
 var pending_death: bool = false
 var knockback_timer: float = 0.0
@@ -224,6 +226,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, friction_val * delta)
 		
 		move_and_slide()
+		update_movement_animation(delta) # машина состояний заперта, ноги гасим сами
 		if knockback_timer <= 0 and is_on_floor():
 			is_knocked_back = false
 			velocity = Vector3.ZERO
@@ -240,6 +243,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, friction * delta)
 		velocity.z = move_toward(velocity.z, 0, friction * delta)
 		move_and_slide()
+		update_movement_animation(delta)
 		return
 	elif is_ai_locked:
 		_set_ai_locked(false)
@@ -266,7 +270,8 @@ func manual_animation_advance(delta: float):
 		anim_tree.advance(delta)
 
 func _on_visible_on_screen_notifier_3d_screen_entered():
-	if anim_tree:
+	# У трупа дерево выключено рэгдоллом — не включаем обратно
+	if anim_tree and not is_dead():
 		anim_tree.active = true
 
 func _on_visible_on_screen_notifier_3d_screen_exited():
@@ -381,25 +386,27 @@ func update_movement_animation(delta: float, is_turning_in_place: bool = false) 
 	
 	if current_state_name == "combatstance":
 		var strafe_val = clamp(local_velocity.x / walk_speed, -1.0, 1.0)
-		set_strafe_blend(-strafe_val) 
-	else:
-		var target_val = 0.0
-		var is_moving_backwards = local_velocity.z < -0.1
-		
-		if speed_length < 0.1:
-			target_val = idle_turn_blend if is_turning_in_place else 0.0
-		else:
-			if is_moving_backwards:
-				var back_intensity = clamp(speed_length / walk_speed, 0.0, 1.0)
-				target_val = -back_intensity 
-			else:
-				if speed_length <= walk_speed * 1.2:
-					target_val = clamp(speed_length / walk_speed, 0.0, 1.0)
-				else:
-					target_val = 1.0 + clamp((speed_length - walk_speed) / (run_speed - walk_speed), 0.0, 1.0)
+		current_strafe_blend = lerp(current_strafe_blend, -strafe_val, walk_run_blend_smoothing * delta)
+		set_strafe_blend(current_strafe_blend)
 
-		current_movement_blend = lerp(current_movement_blend, target_val, walk_run_blend_smoothing * delta)
-		set_locomotion_blend(current_movement_blend)
+	# Ходьба/бег считаются и в стойке: при сближении она переключается в режим "chase"
+	var target_val = 0.0
+	var is_moving_backwards = local_velocity.z < -0.1
+	
+	if speed_length < 0.1:
+		target_val = idle_turn_blend if is_turning_in_place else 0.0
+	else:
+		if is_moving_backwards:
+			var back_intensity = clamp(speed_length / walk_speed, 0.0, 1.0)
+			target_val = -back_intensity 
+		else:
+			if speed_length <= walk_speed * 1.2:
+				target_val = clamp(speed_length / walk_speed, 0.0, 1.0)
+			else:
+				target_val = 1.0 + clamp((speed_length - walk_speed) / (run_speed - walk_speed), 0.0, 1.0)
+
+	current_movement_blend = lerp(current_movement_blend, target_val, walk_run_blend_smoothing * delta)
+	set_locomotion_blend(current_movement_blend)
 
 # ============================================================================
 # COMBAT & DAMAGE
@@ -421,6 +428,8 @@ func take_damage(amount: float, knockback_force: Vector3, is_heavy_attack: bool 
 	if is_lethal:
 		trigger_knockdown_oneshot()
 		hurt_lock_timer = 0.5
+		# died приходит прямо из health_component.take_damage: рэгдолл берёт направление из velocity
+		velocity = Vector3(knockback_force.x, 0.0, knockback_force.z).normalized() * 5.0
 	elif not is_lethal:
 		if is_heavy_attack:
 			# Тяжелая атака всегда сбивает врага с ног и прерывает атаку
@@ -443,10 +452,16 @@ func take_damage(amount: float, knockback_force: Vector3, is_heavy_attack: bool 
 				hurt_lock_timer = 0.2
 			# -------------------------
 
-	VfxPool.spawn_effect(0, global_position + Vector3(0, 1.5, 0))
 	$HitFlash.flash()
-	if sfx_hurt_voice: sfx_hurt_voice.play_random()
-	if sfx_flesh_hit: sfx_flesh_hit.play_random()
+	if is_lethal:
+		VfxPool.spawn_effect(0, global_position + Vector3(0, 0.8, 0))
+		sfx_death_impact.play_random()
+	else:
+		sfx_hurt_voice.play_random()
+	if is_lethal or is_heavy_attack:
+		sfx_heavy_hit.play_random()
+	else:
+		sfx_flesh_hit.play_random()
 	
 	if health_component:
 		health_component.take_damage(amount)
@@ -488,7 +503,6 @@ func hear_alert(_target: Node3D) -> void:
 	var current_state = state_machine.current_state.name.to_lower()
 	if current_state in ["attack", "chase", "combatstance", "hit", "dead"]:
 		return
-	print(name, " heard call for help!")
 	state_machine.change_state(GameConstants.STATE_CHASE)
 
 func _on_died() -> void:
@@ -575,8 +589,6 @@ func _update_debug_info() -> void:
 	else: debug_label.modulate = Color.WHITE
 	
 func activate_ragdoll(force_vector: Vector3) -> void:
-	print("--- RAGDOLL ACTIVATION (SIMULATOR MODE) ---")
-	
 	$CollisionShape3D.set_deferred("disabled", true)
 	nav_agent.velocity = Vector3.ZERO
 	
@@ -627,6 +639,9 @@ func set_combat_music(value: bool) -> void:
 		return
 	_in_combat_music = value
 	MusicBrain.set_combat_state(value)
+
+func is_in_combat() -> bool:
+	return _in_combat_music
 
 
 

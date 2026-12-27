@@ -240,8 +240,12 @@ albedo_color = Color(0.8149938, 0.75533986, 0.68191963, 1)
 material = SubResource("StandardMaterial3D_k8bem")
 radius = 0.3
 height = 0.6
+radial_segments = 12
+rings = 6
 
 [sub_resource type="SphereMesh" id="SphereMesh_xsjy0"]
+radial_segments = 16
+rings = 8
 
 [node name="VfxGroundSlam" type="Node3D"]
 
@@ -253,14 +257,17 @@ libraries = {
 [node name="Cracks" type="MeshInstance3D" parent="."]
 transform = Transform3D(3, 0, 0, 0, -1.3113416e-07, 3, 0, -3, -1.3113416e-07, 0, 0.036811493, 0)
 mesh = SubResource("QuadMesh_k8bem")
+cast_shadow = 0
 surface_material_override/0 = SubResource("ShaderMaterial_h2j1y")
 
 [node name="DustRing" type="GPUParticles3D" parent="."]
+cast_shadow = 0
 emitting = false
-amount = 50
+amount = 32
 lifetime = 0.8
 one_shot = true
 explosiveness = 0.9
+visibility_aabb = AABB(-5, -2, -5, 10, 5, 10)
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_sq17s")
 draw_pass_1 = SubResource("SphereMesh_tm15h")
@@ -272,4 +279,5 @@ size = Vector3(4, 1, 4)
 [node name="GrassCollision" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 layers = 65536
+cast_shadow = 0
 mesh = SubResource("SphereMesh_xsjy0")

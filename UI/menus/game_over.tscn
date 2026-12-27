@@ -1,6 +1,28 @@
-[gd_scene load_steps=2 format=3 uid="uid://bkqdeigy1621b"]
+[gd_scene format=3 uid="uid://bkqdeigy1621b"]
 
 [ext_resource type="Script" uid="uid://bla6r21sf80vj" path="res://ui/menus/game_over.gd" id="1_vdn5i"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/game_over_bg.png" id="bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/mote.png" id="mote"]
+[ext_resource type="FontFile" uid="uid://qcn87qp5uk18" path="res://assets/fonts/Nunito-Bold.ttf" id="1_nunito"]
+
+[sub_resource type="FontVariation" id="font"]
+base_font = ExtResource("1_nunito")
+variation_embolden = 0.6
+
+[sub_resource type="Gradient" id="mote_fade"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="LabelSettings" id="title"]
+font = SubResource("font")
+font_size = 76
+font_color = Color(1, 0.44, 0.38, 1)
+stacked_outline_count = 1
+stacked_outline_0/size = 14
+stacked_outline_0/color = Color(0.02, 0.05, 0.1, 1)
+shadow_size = 14
+shadow_color = Color(0.03, 0.1, 0.16, 0.45)
+shadow_offset = Vector2(0, 8)
 
 [node name="GameOver" type="Control"]
 layout_mode = 3
@@ -11,43 +33,64 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_vdn5i")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+texture = ExtResource("bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Motes" type="CPUParticles2D" parent="."]
+position = Vector2(960, 620)
+amount = 16
+lifetime = 14.0
+preprocess = 14.0
+texture = ExtResource("mote")
+emission_shape = 3
+emission_rect_extents = Vector2(1300, 560)
+direction = Vector2(0.4, -1)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 26.0
+scale_amount_min = 0.35
+scale_amount_max = 1.1
+color_ramp = SubResource("mote_fade")
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 9
+anchor_right = 0.5
 anchor_bottom = 1.0
-grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
+theme_override_constants/separation = 0
 
 [node name="Title" type="Label" parent="CenterContainer/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0, 0, 1)
-theme_override_font_sizes/font_size = 48
 text = "ui_game_over"
+label_settings = SubResource("title")
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="CenterContainer/VBox"]
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(30, 48)
 layout_mode = 2
 
 [node name="BtnRetry" type="Button" parent="CenterContainer/VBox"]
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+size_flags_horizontal = 4
 text = "ui_retry"
 
 [node name="BtnMenu" type="Button" parent="CenterContainer/VBox"]
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+size_flags_horizontal = 4
 text = "ui_menu"

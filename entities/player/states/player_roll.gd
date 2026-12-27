@@ -19,6 +19,8 @@ func enter() -> void:
 	# Гарантируем, что визуально мы не приседаем на старте
 	player.anim_controller.set_crouch_state(false)
 	
+	player.face_input_direction()
+	
 	default_roll_control = player.roll_control
 	player.roll_ability.consume_charge()
 	player.shrink_collider()
@@ -36,6 +38,7 @@ func enter() -> void:
 		roll_duration = 0.6
 	
 	player.sfx_roll.play_random()
+	VfxPool.spawn_effect(8, player.global_position, Vector3(0, player.rotation.y, 0))
 	
 	var current_speed_2d = Vector2(player.velocity.x, player.velocity.z).length()
 	var speed_factor = clamp(current_speed_2d / player.run_speed, 0.0, 1.0)

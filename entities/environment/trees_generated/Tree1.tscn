@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=4 uid="uid://blip1n2rjc0k3"]
+[gd_scene load_steps=11 format=4 uid="uid://blip1n2rjc0k3"]
 
 [ext_resource type="Script" uid="uid://bqm5baonyye2y" path="res://common/utils/tree_generator.gd" id="1_twi2p"]
 [ext_resource type="QuadMesh" uid="uid://dmhox60kobeu2" path="res://assets/models/environment/LeafBasePlane.tres" id="2_kdehe"]
 [ext_resource type="Material" uid="uid://co0dfpo0lv30i" path="res://assets/materials/Mat_bark_02_1k.tres" id="3_x4eju"]
 [ext_resource type="Material" uid="uid://br1nrjywyx4pb" path="res://assets/materials/Trees/TreeShader.tres" id="4_idwhi"]
+[ext_resource type="PackedScene" path="res://vfx/falling_leaves/FallingLeaves.tscn" id="6_leaves"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ssp2d"]
 resource_name = "Trees_Tree1"
@@ -81,3 +82,5 @@ collision_mask = 0
 [node name="@CollisionShape3D@30518" type="CollisionShape3D" parent="OcclusionVolume"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 shape = SubResource("SphereShape3D_52shb")
+
+[node name="FallingLeaves" parent="." instance=ExtResource("6_leaves")]

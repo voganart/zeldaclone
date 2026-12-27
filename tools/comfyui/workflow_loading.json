@@ -1,0 +1,226 @@
+{
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-9b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_8b_fp8mixed.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "pos": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "3D toon render style of image 1: chunky low-poly shapes, big rounded white stones, clean planes of colour, soft sculpted clouds. A very wide view of three small floating islands with bright green grass in a row, joined by a broken white-stone bridge; several bridge blocks hover in the gaps and glowing cyan crystals grow between the stones. The boy from image 2, tiny and far away, runs across the bridge toward a white-stone arch on the last island at the right. Endless sea of soft cream clouds fills the bottom third of the picture, clear turquoise sky above with a warm peach horizon. Only one boy. No text.",
+   "clip": [
+    "clip",
+    0
+   ]
+  }
+ },
+ "neg": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "pos",
+    0
+   ]
+  }
+ },
+ "ref0": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "zelda_ui/ref_island.png"
+  }
+ },
+ "enc0": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "ref0",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "rp0": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "pos",
+    0
+   ],
+   "latent": [
+    "enc0",
+    0
+   ]
+  }
+ },
+ "rn0": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "neg",
+    0
+   ],
+   "latent": [
+    "enc0",
+    0
+   ]
+  }
+ },
+ "ref1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "zelda_ui/ref_boy.png"
+  }
+ },
+ "enc1": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "ref1",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "rp1": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "rp0",
+    0
+   ],
+   "latent": [
+    "enc1",
+    0
+   ]
+  }
+ },
+ "rn1": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "rn0",
+    0
+   ],
+   "latent": [
+    "enc1",
+    0
+   ]
+  }
+ },
+ "latent": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 1920,
+   "height": 1088,
+   "batch_size": 1
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 132
+  }
+ },
+ "smp": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "sig": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 6,
+   "width": 1920,
+   "height": 1088
+  }
+ },
+ "cfg": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "rp1",
+    0
+   ],
+   "negative": [
+    "rn1",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "run": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "cfg",
+    0
+   ],
+   "sampler": [
+    "smp",
+    0
+   ],
+   "sigmas": [
+    "sig",
+    0
+   ],
+   "latent_image": [
+    "latent",
+    0
+   ]
+  }
+ },
+ "dec": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "run",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "dec",
+    0
+   ],
+   "filename_prefix": "zelda_ui/loading"
+  }
+ }
+}

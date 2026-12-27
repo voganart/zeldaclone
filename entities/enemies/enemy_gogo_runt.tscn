@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://ba6qmt80akqib" path="res://entities/enemies/enemy.gd" id="1_ksmh7"]
+[ext_resource type="Script" path="res://entities/enemies/gogo_runt/gogo_runt.gd" id="1_ksmh7"]
 [ext_resource type="PackedScene" uid="uid://dkh8rsc2pvxl0" path="res://entities/enemies/components/AlertIndicator/alert_indicator.tscn" id="2_lmmiu"]
 [ext_resource type="PackedScene" uid="uid://b72gnkqh5atrs" path="res://ui/HealthBar3D/health_bar_3d.tscn" id="2_twyc1"]
 [ext_resource type="PackedScene" uid="uid://jwhg4beayert" path="res://ui/health_component/HealthComponent.tscn" id="2_wqcwe"]
@@ -23,131 +23,55 @@
 [ext_resource type="Script" uid="uid://c2im05hged14y" path="res://entities/enemies/states/enemy_flee.gd" id="17_wy1il"]
 [ext_resource type="Script" uid="uid://ilu7xai8rnii" path="res://common/utils/random_audio_player_3d.gd" id="18_4teby"]
 [ext_resource type="AudioStream" uid="uid://cy6x7q0s5irk7" path="res://assets/audio/mixkit-fantasy-monster-grunt-1977.mp3" id="19_8edke"]
-[ext_resource type="AudioStream" uid="uid://bdgv843qcydoo" path="res://assets/audio/mixkit-soft-quick-punch-2151.mp3" id="20_ku6gj"]
-[ext_resource type="AudioStream" uid="uid://b0r7fs2xvvu45" path="res://assets/audio/mixkit-strong-punches-to-the-body-2198-3.mp3" id="21_8edke"]
-[ext_resource type="AudioStream" uid="uid://dctdgj0rwbvj5" path="res://assets/audio/mixkit-strong-punches-to-the-body-2198-2.mp3" id="22_y4tt3"]
-[ext_resource type="AudioStream" uid="uid://brbtr34dd38x8" path="res://assets/audio/mixkit-strong-punches-to-the-body-2198-1.mp3" id="23_21xsh"]
-[ext_resource type="AudioStream" uid="uid://q382v6423pvu" path="res://assets/audio/mixkit-impact-of-a-strong-punch-2155.mp3" id="24_y4tt3"]
 [ext_resource type="Shader" uid="uid://bxxg6h5x5fm3t" path="res://assets/shaders/GrassCollisionSphere.gdshader" id="25_21xsh"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_01.wav" id="sfx_punch_hit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_02.wav" id="sfx_punch_hit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_03.wav" id="sfx_punch_hit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_04.wav" id="sfx_punch_hit_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_05.wav" id="sfx_punch_hit_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_01.wav" id="sfx_enemy_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_02.wav" id="sfx_enemy_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_03.wav" id="sfx_enemy_death_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_01.wav" id="sfx_punch_hit_heavy_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_02.wav" id="sfx_punch_hit_heavy_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_03.wav" id="sfx_punch_hit_heavy_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_04.wav" id="sfx_punch_hit_heavy_04"]
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2k7wq"]
-animation = &"Monstr_attack_1"
+[sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
+animation = &"Monstr_idle"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_llg7d"]
-animation = &"Monstr_attack_2"
-
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_lmmiu"]
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nkaw1"]
-animation = &"Monstr_hit"
-
-[sub_resource type="AnimationNodeTimeSeek" id="AnimationNodeTimeSeek_6fcqh"]
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dec5i"]
-animation = &"Monstr_angry"
-
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_0j0it"]
-xfade_time = 0.2
-input_0/name = "Attack1"
-input_0/auto_advance = false
-input_0/break_loop_at_end = false
-input_0/reset = true
-input_1/name = "Attack2"
-input_1/auto_advance = false
-input_1/break_loop_at_end = false
-input_1/reset = true
-
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_712qu"]
-filters = ["..", "root/Skeleton3D:arm_stretch.l", "root/Skeleton3D:arm_stretch.r", "root/Skeleton3D:arm_twist.l", "root/Skeleton3D:arm_twist.r", "root/Skeleton3D:forearm_stretch.l", "root/Skeleton3D:forearm_stretch.r", "root/Skeleton3D:forearm_twist.l", "root/Skeleton3D:forearm_twist.r", "root/Skeleton3D:hand.l", "root/Skeleton3D:hand.r", "root/Skeleton3D:head.x", "root/Skeleton3D:neck.x", "root/Skeleton3D:root.x", "root/Skeleton3D:shoulder.l", "root/Skeleton3D:shoulder.r", "root/Skeleton3D:spine_01.x"]
-fadein_time = 0.2
-fadeout_time = 0.1
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pbvo2"]
-animation = &"Monstr_walk"
-play_mode = 1
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5ltra"]
+[sub_resource type="AnimationNodeAnimation" id="Anim_stance"]
 animation = &"Monstr_attack_idle"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_t287r"]
+[sub_resource type="AnimationNodeAnimation" id="Anim_chase"]
+animation = &"Monstr_attack_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_walk"]
 animation = &"Monstr_walk"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tqj2o"]
+[sub_resource type="AnimationNodeAnimation" id="Anim_run"]
 animation = &"Monstr_run"
 
-[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_21xsh"]
-max_space = 2.0
-blend_point_0/node = SubResource("AnimationNodeAnimation_pbvo2")
-blend_point_0/pos = -1.0
-blend_point_0/name = &"0"
-blend_point_1/node = SubResource("AnimationNodeAnimation_5ltra")
-blend_point_1/pos = 0.0
-blend_point_1/name = &"1"
-blend_point_2/node = SubResource("AnimationNodeAnimation_t287r")
-blend_point_2/pos = 1.0
-blend_point_2/name = &"2"
-blend_point_3/node = SubResource("AnimationNodeAnimation_tqj2o")
-blend_point_3/pos = 2.0
-blend_point_3/name = &"3"
+[sub_resource type="AnimationNodeAnimation" id="Anim_attack1"]
+animation = &"Monstr_attack_1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6ak4d"]
-animation = &"Monstr_death"
-use_custom_timeline = true
-timeline_length = 1.0
-stretch_time_scale = true
-start_offset = 0.0
-loop_mode = 0
+[sub_resource type="AnimationNodeAnimation" id="Anim_attack2"]
+animation = &"Monstr_attack_2"
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_nkaw1"]
-filter_enabled = true
-filters = ["root/Skeleton3D:c_traj", "root/Skeleton3D:head.x", "root/Skeleton3D:neck.x", "root/Skeleton3D:root.x", "root/Skeleton3D:shoulder.l", "root/Skeleton3D:shoulder.r", "root/Skeleton3D:spine_01.x"]
-fadein_time = 0.01
-fadeout_time = 0.01
+[sub_resource type="AnimationNodeAnimation" id="Anim_hit"]
+animation = &"Monstr_hit"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6fcqh"]
+[sub_resource type="AnimationNodeAnimation" id="Anim_knock"]
 animation = &"Monstr_knockdown"
-use_custom_timeline = true
-timeline_length = 0.3
-stretch_time_scale = true
-start_offset = 0.0
-loop_mode = 0
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_dec5i"]
-filters = ["root/Skeleton3D:arm_stretch.l", "root/Skeleton3D:arm_stretch.r", "root/Skeleton3D:arm_twist.l", "root/Skeleton3D:arm_twist.r", "root/Skeleton3D:forearm_stretch.l", "root/Skeleton3D:forearm_stretch.r", "root/Skeleton3D:forearm_twist.l", "root/Skeleton3D:forearm_twist.r", "root/Skeleton3D:hand.l", "root/Skeleton3D:hand.r", "root/Skeleton3D:head.x", "root/Skeleton3D:neck.x", "root/Skeleton3D:root.x", "root/Skeleton3D:shoulder.l", "root/Skeleton3D:shoulder.r", "root/Skeleton3D:spine_01.x"]
-fadein_time = 0.1
-fadeout_time = 0.1
+[sub_resource type="AnimationNodeAnimation" id="Anim_angry"]
+animation = &"Monstr_angry"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_21xsh"]
-animation = &"Monstr_idle"
-advance_on_start = true
+[sub_resource type="AnimationNodeAnimation" id="Anim_death"]
+animation = &"Monstr_death"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rag6w"]
-animation = &"Monstr_walk"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ftsks"]
-animation = &"Monstr_run"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_712qu"]
-animation = &"Monstr_walk"
-play_mode = 1
-
-[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_2k7wq"]
-max_space = 2.0
-blend_point_0/node = SubResource("AnimationNodeAnimation_21xsh")
-blend_point_0/pos = 0.0
-blend_point_0/name = &"0"
-blend_point_1/node = SubResource("AnimationNodeAnimation_rag6w")
-blend_point_1/pos = 1.1
-blend_point_1/name = &"1"
-blend_point_2/node = SubResource("AnimationNodeAnimation_ftsks")
-blend_point_2/pos = 2.0
-blend_point_2/name = &"2"
-blend_point_3/node = SubResource("AnimationNodeAnimation_712qu")
-blend_point_3/pos = -1.0
-blend_point_3/name = &"3"
-
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_pbvo2"]
-xfade_time = 0.2
+[sub_resource type="AnimationNodeTransition" id="Trans_mode"]
+xfade_time = 0.15
 input_0/name = "normal"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -161,8 +85,19 @@ input_2/auto_advance = false
 input_2/break_loop_at_end = false
 input_2/reset = true
 
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_5ltra"]
-xfade_time = 0.2
+[sub_resource type="AnimationNodeTransition" id="Trans_attack"]
+xfade_time = 0.05
+input_0/name = "Attack1"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Attack2"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+
+[sub_resource type="AnimationNodeTransition" id="Trans_state"]
+xfade_time = 0.08
 input_0/name = "alive"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -176,71 +111,82 @@ input_2/auto_advance = false
 input_2/break_loop_at_end = false
 input_2/reset = true
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lmmiu"]
-animation = &"Monstr_walk_strafe_l"
+[sub_resource type="AnimationNodeOneShot" id="Shot_attack"]
+fadein_time = 0.1
+fadeout_time = 0.15
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vkm0h"]
-animation = &"Monstr_walk_strafe_r"
+[sub_resource type="AnimationNodeOneShot" id="Shot_hit"]
+fadein_time = 0.03
+fadeout_time = 0.1
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0j0it"]
-animation = &"Monstr_attack_idle"
+[sub_resource type="AnimationNodeOneShot" id="Shot_knock"]
+fadein_time = 0.03
+fadeout_time = 0.1
 
-[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_llg7d"]
-blend_point_0/node = SubResource("AnimationNodeAnimation_lmmiu")
-blend_point_0/pos = -1.0
-blend_point_0/name = &"0"
-blend_point_1/node = SubResource("AnimationNodeAnimation_vkm0h")
-blend_point_1/pos = 1.0
-blend_point_1/name = &"1"
-blend_point_2/node = SubResource("AnimationNodeAnimation_0j0it")
-blend_point_2/pos = 0.0
-blend_point_2/name = &"2"
+[sub_resource type="AnimationNodeBlend2" id="Blend_gait"]
+
+[sub_resource type="AnimationNodeBlend2" id="Blend_hop"]
+
+[sub_resource type="AnimationNodeTimeSeek" id="Seek_hop"]
+
+[sub_resource type="AnimationNodeTimeSeek" id="Seek_angry"]
+
+[sub_resource type="AnimationNodeTimeScale" id="Scale_attack"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_21xsh"]
-graph_offset = Vector2(5.156934, -138.0898)
-nodes/output/position = Vector2(1376, 192)
-nodes/locomotion_blend/node = SubResource("AnimationNodeBlendSpace1D_2k7wq")
-nodes/locomotion_blend/position = Vector2(144, -624)
-nodes/strafe_blend/node = SubResource("AnimationNodeBlendSpace1D_llg7d")
-nodes/strafe_blend/position = Vector2(144, -464)
-nodes/move_mode/node = SubResource("AnimationNodeTransition_pbvo2")
-nodes/move_mode/position = Vector2(336, -416)
-nodes/state/node = SubResource("AnimationNodeTransition_5ltra")
-nodes/state/position = Vector2(1216, 144)
-nodes/dead/node = SubResource("AnimationNodeAnimation_6ak4d")
-nodes/dead/position = Vector2(1024, 208)
-nodes/angry/node = SubResource("AnimationNodeAnimation_dec5i")
-nodes/angry/position = Vector2(864, 400)
-nodes/TimeSeek/node = SubResource("AnimationNodeTimeSeek_6fcqh")
-nodes/TimeSeek/position = Vector2(1056, 384)
-nodes/attack_oneshot/node = SubResource("AnimationNodeOneShot_712qu")
-nodes/attack_oneshot/position = Vector2(656, -208)
-nodes/hit_oneshot/node = SubResource("AnimationNodeOneShot_nkaw1")
-nodes/hit_oneshot/position = Vector2(832, -144)
-nodes/attack_idx/node = SubResource("AnimationNodeTransition_0j0it")
-nodes/attack_idx/position = Vector2(336, -160)
-nodes/Attack1/node = SubResource("AnimationNodeAnimation_2k7wq")
-nodes/Attack1/position = Vector2(144, -128)
-nodes/Attack2/node = SubResource("AnimationNodeAnimation_llg7d")
-nodes/Attack2/position = Vector2(144, 32)
-nodes/Hit/node = SubResource("AnimationNodeAnimation_nkaw1")
-nodes/Hit/position = Vector2(624, 96)
-nodes/knockdown_oneshot/node = SubResource("AnimationNodeOneShot_dec5i")
-nodes/knockdown_oneshot/position = Vector2(1008, -64)
-nodes/knockdown/node = SubResource("AnimationNodeAnimation_6fcqh")
-nodes/knockdown/position = Vector2(784, 128)
-nodes/chase_blend/node = SubResource("AnimationNodeBlendSpace1D_21xsh")
-nodes/chase_blend/position = Vector2(144, -304)
-nodes/AttackSpeed/node = SubResource("AnimationNodeTimeScale_lmmiu")
-nodes/AttackSpeed/position = Vector2(496, -96)
-node_connections = [&"output", 0, &"state", &"move_mode", 0, &"locomotion_blend", &"move_mode", 1, &"strafe_blend", &"move_mode", 2, &"chase_blend", &"state", 0, &"knockdown_oneshot", &"state", 1, &"dead", &"state", 2, &"TimeSeek", &"TimeSeek", 0, &"angry", &"attack_oneshot", 0, &"move_mode", &"attack_oneshot", 1, &"AttackSpeed", &"hit_oneshot", 0, &"attack_oneshot", &"hit_oneshot", 1, &"Hit", &"attack_idx", 0, &"Attack1", &"attack_idx", 1, &"Attack2", &"knockdown_oneshot", 0, &"hit_oneshot", &"knockdown_oneshot", 1, &"knockdown", &"AttackSpeed", 0, &"attack_idx"]
+nodes/output/position = Vector2(1600, 0)
+nodes/Idle/node = SubResource("Anim_idle")
+nodes/Idle/position = Vector2(0, -400)
+nodes/Stance/node = SubResource("Anim_stance")
+nodes/Stance/position = Vector2(0, -280)
+nodes/ChaseIdle/node = SubResource("Anim_chase")
+nodes/ChaseIdle/position = Vector2(0, -160)
+nodes/move_mode/node = SubResource("Trans_mode")
+nodes/move_mode/position = Vector2(220, -300)
+nodes/Walk/node = SubResource("Anim_walk")
+nodes/Walk/position = Vector2(0, -20)
+nodes/Run/node = SubResource("Anim_run")
+nodes/Run/position = Vector2(0, 100)
+nodes/HopGait/node = SubResource("Blend_gait")
+nodes/HopGait/position = Vector2(220, 0)
+nodes/HopSeek/node = SubResource("Seek_hop")
+nodes/HopSeek/position = Vector2(400, 0)
+nodes/HopMix/node = SubResource("Blend_hop")
+nodes/HopMix/position = Vector2(580, -200)
+nodes/Attack1/node = SubResource("Anim_attack1")
+nodes/Attack1/position = Vector2(0, 240)
+nodes/Attack2/node = SubResource("Anim_attack2")
+nodes/Attack2/position = Vector2(0, 360)
+nodes/attack_idx/node = SubResource("Trans_attack")
+nodes/attack_idx/position = Vector2(220, 260)
+nodes/AttackSpeed/node = SubResource("Scale_attack")
+nodes/AttackSpeed/position = Vector2(440, 260)
+nodes/attack_oneshot/node = SubResource("Shot_attack")
+nodes/attack_oneshot/position = Vector2(780, -160)
+nodes/Hit/node = SubResource("Anim_hit")
+nodes/Hit/position = Vector2(780, 120)
+nodes/hit_oneshot/node = SubResource("Shot_hit")
+nodes/hit_oneshot/position = Vector2(980, -120)
+nodes/knockdown/node = SubResource("Anim_knock")
+nodes/knockdown/position = Vector2(980, 160)
+nodes/knockdown_oneshot/node = SubResource("Shot_knock")
+nodes/knockdown_oneshot/position = Vector2(1180, -80)
+nodes/dead/node = SubResource("Anim_death")
+nodes/dead/position = Vector2(1180, 140)
+nodes/angry/node = SubResource("Anim_angry")
+nodes/angry/position = Vector2(980, 300)
+nodes/TimeSeek/node = SubResource("Seek_angry")
+nodes/TimeSeek/position = Vector2(1180, 280)
+nodes/state/node = SubResource("Trans_state")
+nodes/state/position = Vector2(1400, 0)
+node_connections = [&"output", 0, &"state", &"move_mode", 0, &"Idle", &"move_mode", 1, &"Stance", &"move_mode", 2, &"ChaseIdle", &"HopGait", 0, &"Walk", &"HopGait", 1, &"Run", &"HopSeek", 0, &"HopGait", &"HopMix", 0, &"move_mode", &"HopMix", 1, &"HopSeek", &"attack_idx", 0, &"Attack1", &"attack_idx", 1, &"Attack2", &"AttackSpeed", 0, &"attack_idx", &"attack_oneshot", 0, &"HopMix", &"attack_oneshot", 1, &"AttackSpeed", &"hit_oneshot", 0, &"attack_oneshot", &"hit_oneshot", 1, &"Hit", &"knockdown_oneshot", 0, &"hit_oneshot", &"knockdown_oneshot", 1, &"knockdown", &"state", 0, &"knockdown_oneshot", &"state", 1, &"dead", &"state", 2, &"TimeSeek", &"TimeSeek", 0, &"angry"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_msovg"]
 size = Vector3(1.1, 0.9, 1.2)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lw7nh"]
-radius = 0.4
-height = 1.0
+radius = 0.42
+height = 0.9
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rag6w"]
 render_priority = 0
@@ -249,14 +195,14 @@ shader = ExtResource("25_21xsh")
 [sub_resource type="SphereMesh" id="SphereMesh_wy1il"]
 
 [node name="Enemy" type="CharacterBody3D" unique_id=403743242 groups=["enemies", "level_detail_objects"]]
-fallback_attack_hit_times = {
-"Monstr_attack_1": 0.533,
-"Monstr_attack_2": 0.467
-}
 collision_layer = 4
 collision_mask = 91
 collision_priority = 0.6
 script = ExtResource("1_ksmh7")
+fallback_attack_hit_times = {
+"Monstr_attack_1": 0.633,
+"Monstr_attack_2": 0.733
+}
 elite_chance = 0.0
 show_debug_label = false
 help_radius = 8.0
@@ -288,7 +234,7 @@ max_health = 2.0
 script = ExtResource("5_ftsks")
 anim_tree = NodePath("../../Monstr/AnimationTree")
 
-[node name="CombatComponent" type="Node" parent="Components" unique_id=394830089 node_paths=PackedStringArray("punch_hand_r", "punch_hand_l", "attack_area")]
+[node name="CombatComponent" type="Node" parent="Components" unique_id=394830089 node_paths=PackedStringArray("punch_hand_r", "attack_area")]
 script = ExtResource("5_2k7wq")
 faction = 1
 self_recoil_strength = 2.5
@@ -304,8 +250,7 @@ hs_normal_time_scale = 0.4
 hs_normal_duration = 0.01
 hs_finisher_time_scale = 0.3
 hs_finisher_duration = 0.01
-punch_hand_r = NodePath("../../Monstr/HitboxesContainer/punch_hand_r")
-punch_hand_l = NodePath("../../Monstr/HitboxesContainer/punch_hand_l")
+punch_hand_r = NodePath("../../Monstr/HitboxesContainer/bite")
 attack_area = NodePath("../../Monstr/PunchArea")
 
 [node name="MovementComponent" type="Node" parent="Components" unique_id=2098160650]
@@ -322,7 +267,8 @@ second_jump_multiplier = 1.4
 
 [node name="EnemyAttackComponent" type="Node" parent="Components" unique_id=56613064]
 script = ExtResource("8_sb13e")
-attack_range = 1.3
+attack_range = 1.7
+attack_impulse = 4.0
 tactical_retreat_chance = 0.2
 attack_cooldown = 2.0
 tactical_retreat_distance = 3.0
@@ -396,34 +342,12 @@ layers = 2
 [node name="AnimationPlayer" parent="Monstr" index="2"]
 callback_mode_process = 2
 autoplay = &"Monstr_idle"
-playback_default_blend_time = 0.2
-blend_times = [&"Monstr_idle", &"Monstr_angry", 0.2, &"Monstr_idle", &"Monstr_attack_1", 0.2, &"Monstr_idle", &"Monstr_attack_idle", 0.2, &"Monstr_idle", &"Monstr_idle", 0.2, &"Monstr_idle", &"Monstr_knockdown", 0.2, &"Monstr_idle", &"Monstr_walk", 0.2]
 
 [node name="AnimationTree" type="AnimationTree" parent="Monstr" unique_id=544423117]
 tree_root = SubResource("AnimationNodeBlendTree_21xsh")
 anim_player = NodePath("../AnimationPlayer")
-parameters/locomotion_blend/blend_position = 0.0
-parameters/strafe_blend/blend_position = 0.0
-parameters/move_mode/current_state = "chase"
-parameters/move_mode/transition_request = ""
-parameters/move_mode/current_index = 2
-parameters/state/current_state = "alive"
-parameters/state/transition_request = ""
-parameters/state/current_index = 0
-parameters/TimeSeek/seek_request = -1.0
-parameters/attack_oneshot/active = false
-parameters/attack_oneshot/internal_active = false
-parameters/attack_oneshot/request = 0
-parameters/hit_oneshot/active = false
-parameters/hit_oneshot/internal_active = false
-parameters/hit_oneshot/request = 0
-parameters/attack_idx/current_state = "Attack1"
-parameters/attack_idx/transition_request = ""
-parameters/attack_idx/current_index = 0
-parameters/knockdown_oneshot/active = false
-parameters/knockdown_oneshot/internal_active = false
-parameters/knockdown_oneshot/request = 0
-parameters/chase_blend/blend_position = 0.0
+parameters/HopMix/blend_amount = 0.0
+parameters/HopGait/blend_amount = 0.0
 parameters/AttackSpeed/scale = 1.0
 
 [node name="PunchArea" type="Area3D" parent="Monstr" unique_id=161002829]
@@ -434,7 +358,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.7)
 shape = SubResource("BoxShape3D_msovg")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=678052057]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("CapsuleShape3D_lw7nh")
 
 [node name="AttackTimer" type="Timer" parent="." unique_id=112804790]
@@ -442,8 +366,8 @@ shape = SubResource("CapsuleShape3D_lw7nh")
 [node name="SoundBank" type="Node3D" parent="." unique_id=1339246724]
 
 [node name="SfxHurtVoice" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=1280303721]
-volume_db = -5.0
-max_distance = 15.0
+volume_db = -14.0
+max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
 streams = Array[AudioStream]([ExtResource("19_8edke")])
@@ -451,20 +375,28 @@ min_pitch = 1.0
 max_pitch = 1.2
 
 [node name="SfxFleshHit" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=1926169241]
-volume_db = 80.0
 max_db = 6.0
-max_distance = 15.0
+volume_db = 0.0
+max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("20_ku6gj"), ExtResource("21_8edke"), ExtResource("22_y4tt3"), ExtResource("23_21xsh")])
+streams = Array[AudioStream]([ExtResource("sfx_punch_hit_01"), ExtResource("sfx_punch_hit_02"), ExtResource("sfx_punch_hit_03"), ExtResource("sfx_punch_hit_04"), ExtResource("sfx_punch_hit_05")])
 
 [node name="SfxDeathImpact" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=2046953839]
-volume_db = 10.0
 max_db = 6.0
-max_distance = 15.0
+volume_db = 0.0
+max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("24_y4tt3")])
+streams = Array[AudioStream]([ExtResource("sfx_enemy_death_01"), ExtResource("sfx_enemy_death_02"), ExtResource("sfx_enemy_death_03")])
+
+[node name="SfxHeavyHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("18_4teby")
+streams = Array[AudioStream]([ExtResource("sfx_punch_hit_heavy_01"), ExtResource("sfx_punch_hit_heavy_02"), ExtResource("sfx_punch_hit_heavy_03"), ExtResource("sfx_punch_hit_heavy_04")])
 
 [node name="GrassCollision" type="MeshInstance3D" parent="." unique_id=1188805203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

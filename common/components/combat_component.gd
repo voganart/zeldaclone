@@ -1,6 +1,9 @@
 class_name CombatComponent
 extends Node
 
+## Удар попал: точка контакта, тяжёлый ли удар и предмет ли это (для VFX и звука)
+signal hit_landed(contact: Vector3, is_heavy: bool, is_prop: bool)
+
 enum Faction { PLAYER, ENEMY }
 
 # --- НАСТРОЙКИ ФРАКЦИИ ---
@@ -69,6 +72,7 @@ var current_attack_damage: float = 1.0
 
 # === НОВОЕ: Максимальное количество ударов в серии (по дефолту 2) ===
 var max_combo_hits: int = 2 
+var max_targets_per_attack: int = 1
 
 # Параметры текущего удара
 var current_knockback_strength: float = 0.0 
@@ -175,7 +179,7 @@ func _process_hitbox_check() -> void:
 func _check_hand_overlap(hand: Area3D) -> bool:
 	if not hand.monitoring: return false
 
-	var max_targets = 1
+	var max_targets = max_targets_per_attack
 	var max_props = 1
 	var targets_hit_count = 0
 	var props_hit_count = 0
@@ -221,19 +225,19 @@ func _check_hand_overlap(hand: Area3D) -> bool:
 	
 	if targets_hit_count < max_targets and not candidates_targets.is_empty():
 		var target = candidates_targets[0]
-		_apply_hit(target, false)
+		_apply_hit(target, false, hand.global_position)
 		hit_enemies_current_attack[target.get_instance_id()] = "target"
 		hit_occurred = true
 
 	if props_hit_count < max_props and not candidates_props.is_empty():
 		var target = candidates_props[0]
-		_apply_hit(target, true)
+		_apply_hit(target, true, hand.global_position)
 		hit_enemies_current_attack[target.get_instance_id()] = "prop"
 		hit_occurred = true
 		
 	return hit_occurred
 
-func _apply_hit(body: Node3D, is_prop: bool) -> void:
+func _apply_hit(body: Node3D, is_prop: bool, contact: Vector3) -> void:
 	if not actor: return
 
 	var dir = (body.global_position - actor.global_position)
@@ -250,6 +254,7 @@ func _apply_hit(body: Node3D, is_prop: bool) -> void:
 				damage *= float(actor.get("perfect_charge_damage_multiplier"))
 				is_finisher = true
 		
+		var is_heavy: bool = is_finisher
 		var knockback_vec = Vector3.ZERO
 		if current_attack_knockback_enabled:
 			knockback_vec = dir * current_knockback_strength
@@ -263,6 +268,7 @@ func _apply_hit(body: Node3D, is_prop: bool) -> void:
 			var is_lethal = false
 			if target_hp_comp:
 				is_lethal = (target_hp_comp.current_health - damage) <= 0
+			is_heavy = is_heavy or is_lethal
 			
 			if faction == Faction.PLAYER:
 				if is_lethal or empowered:
@@ -283,6 +289,7 @@ func _apply_hit(body: Node3D, is_prop: bool) -> void:
 		if empowered:
 			knockback_vec = dir * kb_strength_finisher
 			knockback_vec.y = kb_height_finisher
+		hit_landed.emit(contact, is_heavy, is_prop)
 		body.take_damage(damage, knockback_vec, is_finisher)
 		
 		if self_recoil_strength > 0:
@@ -298,7 +305,8 @@ func _has_line_of_sight(target: Node3D) -> bool:
 	if target is RigidBody3D:
 		dest = target.to_global(Vector3(0, 0.5, 0))
 	else:
-		dest = target.global_position + Vector3(0, 1.0, 0)
+		# 0.5 — в пределах капсулы и у низких врагов (высота 1 м)
+		dest = target.global_position + Vector3(0, 0.5, 0)
 	
 	var query = PhysicsRayQueryParameters3D.create(origin, dest)
 	query.exclude = [actor]
@@ -307,4 +315,4 @@ func _has_line_of_sight(target: Node3D) -> bool:
 	
 	if result:
 		return result.collider == target
-	return false
+	return true

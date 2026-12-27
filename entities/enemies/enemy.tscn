@@ -23,12 +23,19 @@
 [ext_resource type="Script" uid="uid://c2im05hged14y" path="res://entities/enemies/states/enemy_flee.gd" id="17_wy1il"]
 [ext_resource type="Script" uid="uid://ilu7xai8rnii" path="res://common/utils/random_audio_player_3d.gd" id="18_4teby"]
 [ext_resource type="AudioStream" uid="uid://cy6x7q0s5irk7" path="res://assets/audio/mixkit-fantasy-monster-grunt-1977.mp3" id="19_8edke"]
-[ext_resource type="AudioStream" uid="uid://bdgv843qcydoo" path="res://assets/audio/mixkit-soft-quick-punch-2151.mp3" id="20_ku6gj"]
-[ext_resource type="AudioStream" uid="uid://b0r7fs2xvvu45" path="res://assets/audio/mixkit-strong-punches-to-the-body-2198-3.mp3" id="21_8edke"]
-[ext_resource type="AudioStream" uid="uid://dctdgj0rwbvj5" path="res://assets/audio/mixkit-strong-punches-to-the-body-2198-2.mp3" id="22_y4tt3"]
-[ext_resource type="AudioStream" uid="uid://brbtr34dd38x8" path="res://assets/audio/mixkit-strong-punches-to-the-body-2198-1.mp3" id="23_21xsh"]
-[ext_resource type="AudioStream" uid="uid://q382v6423pvu" path="res://assets/audio/mixkit-impact-of-a-strong-punch-2155.mp3" id="24_y4tt3"]
 [ext_resource type="Shader" uid="uid://bxxg6h5x5fm3t" path="res://assets/shaders/GrassCollisionSphere.gdshader" id="25_21xsh"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_01.wav" id="sfx_punch_hit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_02.wav" id="sfx_punch_hit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_03.wav" id="sfx_punch_hit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_04.wav" id="sfx_punch_hit_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_05.wav" id="sfx_punch_hit_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_01.wav" id="sfx_enemy_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_02.wav" id="sfx_enemy_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_03.wav" id="sfx_enemy_death_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_01.wav" id="sfx_punch_hit_heavy_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_02.wav" id="sfx_punch_hit_heavy_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_03.wav" id="sfx_punch_hit_heavy_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_04.wav" id="sfx_punch_hit_heavy_04"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2k7wq"]
 animation = &"Monstr_attack_1"
@@ -578,8 +585,8 @@ shape = SubResource("CapsuleShape3D_lw7nh")
 [node name="SoundBank" type="Node3D" parent="." unique_id=1339246724]
 
 [node name="SfxHurtVoice" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=1280303721]
-volume_db = -5.0
-max_distance = 15.0
+volume_db = -14.0
+max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
 streams = Array[AudioStream]([ExtResource("19_8edke")])
@@ -587,20 +594,28 @@ min_pitch = 1.0
 max_pitch = 1.2
 
 [node name="SfxFleshHit" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=1926169241]
-volume_db = 80.0
 max_db = 6.0
-max_distance = 15.0
+volume_db = 0.0
+max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("20_ku6gj"), ExtResource("21_8edke"), ExtResource("22_y4tt3"), ExtResource("23_21xsh")])
+streams = Array[AudioStream]([ExtResource("sfx_punch_hit_01"), ExtResource("sfx_punch_hit_02"), ExtResource("sfx_punch_hit_03"), ExtResource("sfx_punch_hit_04"), ExtResource("sfx_punch_hit_05")])
 
 [node name="SfxDeathImpact" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=2046953839]
-volume_db = 10.0
 max_db = 6.0
-max_distance = 15.0
+volume_db = 0.0
+max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("24_y4tt3")])
+streams = Array[AudioStream]([ExtResource("sfx_enemy_death_01"), ExtResource("sfx_enemy_death_02"), ExtResource("sfx_enemy_death_03")])
+
+[node name="SfxHeavyHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("18_4teby")
+streams = Array[AudioStream]([ExtResource("sfx_punch_hit_heavy_01"), ExtResource("sfx_punch_hit_heavy_02"), ExtResource("sfx_punch_hit_heavy_03"), ExtResource("sfx_punch_hit_heavy_04")])
 
 [node name="GrassCollision" type="MeshInstance3D" parent="." unique_id=1188805203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

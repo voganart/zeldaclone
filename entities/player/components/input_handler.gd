@@ -13,6 +13,13 @@ var _attack_buffer_timer: float = 0.0
 var _roll_buffer_timer: float = 0.0
 
 var input_enabled: bool = true
+# Кнопку бега зажали ещё в меню паузы: её отпускание не должно стать перекатом
+var _skip_run_release: bool = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_clear_input()
+		_skip_run_release = Input.is_action_pressed(GameConstants.INPUT_RUN)
 
 func _physics_process(delta: float) -> void:
 	if (
@@ -31,6 +38,9 @@ func _physics_process(delta: float) -> void:
 	
 	is_run_pressed = Input.is_action_pressed(GameConstants.INPUT_RUN)
 	is_run_just_released = Input.is_action_just_released(GameConstants.INPUT_RUN)
+	if _skip_run_release and not is_run_pressed:
+		_skip_run_release = false
+		is_run_just_released = false
 	
 	_update_timers(delta)
 	

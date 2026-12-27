@@ -1,0 +1,91 @@
+extends Control
+
+## Окно настроек. Общее для главного меню и паузы.
+
+signal closed
+
+const LANGUAGE_NAMES: Dictionary[String, String] = {"ru": "Русский", "en": "English"}
+
+@onready var _box: VBoxContainer = $Center/Panel/VBox
+@onready var _grid: GridContainer = $Center/Panel/VBox/Grid
+@onready var _look: HSlider = $Center/Panel/VBox/Grid/LookSlider
+@onready var _btn_language: Button = $Center/Panel/VBox/LanguageRow/BtnLanguage
+@onready var _btn_back: Button = $Center/Panel/VBox/BtnBack
+@onready var _volume_sliders: Dictionary[String, HSlider] = {
+	"master": $Center/Panel/VBox/Grid/MasterSlider,
+	"music": $Center/Panel/VBox/Grid/MusicSlider,
+	"sfx": $Center/Panel/VBox/Grid/SfxSlider,
+}
+
+
+func _ready() -> void:
+	visible = false
+	for key in _volume_sliders:
+		_volume_sliders[key].value_changed.connect(_on_volume_changed.bind(key))
+	_look.value_changed.connect(_on_look_changed)
+	_btn_language.pressed.connect(_on_language_pressed)
+	_btn_back.pressed.connect(close)
+	resized.connect(_fit_to_view)
+	_fit_to_view()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func open() -> void:
+	for key in _volume_sliders:
+		_volume_sliders[key].set_value_no_signal(GameSettings.get_volume(key) * 100.0)
+		_show_percent(_volume_sliders[key])
+	_look.set_value_no_signal(GameSettings.look_sensitivity * 100.0)
+	_show_percent(_look)
+	_btn_language.text = LANGUAGE_NAMES[GameSettings.get_language()]
+	visible = true
+	_volume_sliders["master"].grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	GameSettings.save_settings()
+	visible = false
+	closed.emit()
+
+
+func _on_volume_changed(value: float, key: String) -> void:
+	GameSettings.set_volume(key, value / 100.0)
+	_show_percent(_volume_sliders[key])
+
+
+func _on_look_changed(value: float) -> void:
+	GameSettings.look_sensitivity = value / 100.0
+	_show_percent(_look)
+
+
+func _on_language_pressed() -> void:
+	var languages := GameSettings.LANGUAGES
+	var index := languages.find(GameSettings.get_language())
+	GameSettings.set_language(languages[(index + 1) % languages.size()])
+	_btn_language.text = LANGUAGE_NAMES[GameSettings.get_language()]
+
+
+# Подпись с процентами стоит в сетке сразу за своим ползунком
+func _show_percent(slider: HSlider) -> void:
+	var label: Label = _grid.get_child(slider.get_index() + 1)
+	label.text = "%d%%" % roundi(slider.value)
+
+
+# В проекте нет window/stretch, поэтому размеры подбираем от высоты окна
+func _fit_to_view() -> void:
+	var k := lerpf(1.0, clampf(size.y / 720.0, 1.0, 2.0), 0.6)
+	_box.get_node("Title").add_theme_font_size_override("font_size", roundi(40 * k))
+	for node: Control in _grid.get_children() + _box.get_node("LanguageRow").get_children():
+		if node is HSlider:
+			node.custom_minimum_size.x = 280 * k
+		else:
+			node.add_theme_font_size_override("font_size", roundi(23 * k))
+	_btn_language.custom_minimum_size.x = 240 * k
+	_btn_back.custom_minimum_size.x = 280 * k
+	_btn_back.add_theme_font_size_override("font_size", roundi(24 * k))

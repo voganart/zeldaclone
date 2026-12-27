@@ -45,16 +45,17 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if not is_camera_locked:
-		if event.is_action_pressed("ui_cancel"):
-			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-		elif event is InputEventMouseButton and event.pressed:
+		if event is InputEventMouseButton and event.pressed:
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	
 	if is_camera_locked: return
 	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED: return
 	
 	if event is InputEventMouseMotion:
-		_apply_rotation(event.relative.x, event.relative.y, mouse_sensitivity)
+		_apply_rotation(
+			event.relative.x, event.relative.y,
+			mouse_sensitivity * GameSettings.look_sensitivity
+		)
 
 func _process(delta: float) -> void:
 	if is_camera_locked: return
@@ -67,7 +68,7 @@ func _process(delta: float) -> void:
 	if joystick_vec.length() > 0.05:
 		var amount_x = joystick_vec.x * gamepad_sensitivity * delta
 		var amount_y = joystick_vec.y * gamepad_sensitivity * delta
-		_apply_rotation(amount_x, amount_y, 1.0)
+		_apply_rotation(amount_x, amount_y, GameSettings.look_sensitivity)
 
 func _apply_rotation(yaw_input: float, pitch_input: float, sensitivity: float) -> void:
 	if not pcam: return

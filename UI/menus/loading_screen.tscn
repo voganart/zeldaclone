@@ -1,6 +1,30 @@
-[gd_scene load_steps=2 format=3 uid="uid://jftnxuhm6xl3"]
+[gd_scene format=3 uid="uid://jftnxuhm6xl3"]
 
 [ext_resource type="Script" uid="uid://ddup6kdp7vi4f" path="res://ui/menus/loading_screen.gd" id="1_wup31"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/loading_bg.png" id="bg"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/vabo.png" id="vabo"]
+
+[sub_resource type="Animation" id="pulse"]
+resource_name = "pulse"
+length = 1.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Crystal:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.9, 0.9), Vector2(1.12, 1.12)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"pulse": SubResource("pulse")
+}
 
 [node name="LoadingScreen" type="Control"]
 layout_mode = 3
@@ -18,23 +42,62 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.051, 0.133, 0.2, 1)
 
-[node name="Label" type="Label" parent="."]
-custom_minimum_size = Vector2(200, 80)
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Crystal" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -128.0
-offset_top = -50.0
+offset_left = -324.0
+offset_top = -112.0
+offset_right = -260.0
+offset_bottom = -48.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_font_sizes/font_size = 26
+pivot_offset = Vector2(32, 32)
+texture = ExtResource("vabo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="."]
+custom_minimum_size = Vector2(200, 64)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -112.0
+offset_right = -40.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.93, 0.97, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0.051, 0.133, 0.2, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 32
 text = "ui_loading"
+vertical_alignment = 1
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 0.5
 autostart = true
+
+[node name="Pulse" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("lib")
+autoplay = &"pulse"

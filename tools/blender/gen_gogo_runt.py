@@ -1,643 +1,342 @@
-# Gogo Runt (Гоголаец-малыш) — tier-1 enemy generator.
-# Builds mesh, armature, weights, materials and 12 actions, exports GLB.
-# Usage:
-#   blender.exe -b --factory-startup -P tools/blender/gen_gogo_runt.py -- [--out PATH.glb] [--rig-json PATH.json]
-# Deterministic: no random, only fixed mathutils.noise samples.
-# Axes: Blender front = -Y, left (.l) = +X, up = +Z. glTF exporter (+Y up) maps
-# Blender (x, y, z) -> glTF/Godot (x, z, -y), so the front ends up at Godot +Z.
-
-import bpy
-import bmesh
-import json
+"""Малый Гоголаец — круглый кусака-слайм: шар, глаз, бровь, пасть, язык, пять тупых зубов.
+blender -b --python tools/blender/gen_gogo_runt.py
+-> assets/models/characters/GogoRunt.glb + tools/blender/GogoRunt.blend (редактируемый)"""
 import math
 import os
 import sys
-from mathutils import Vector, Matrix, Quaternion, Euler, noise
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", ".."))
-OUT_GLB = os.path.join(PROJECT, "assets", "models", "characters", "GogoRunt.glb")
-PALETTE_PNG = os.path.join(PROJECT, "assets", "_master", "MasterTexture_v2.png")
-RIG_JSON = None
+import bpy
+from mathutils import Matrix, Vector
 
-argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for i, a in enumerate(argv):
-    if a == "--out":
-        OUT_GLB = argv[i + 1]
-    elif a == "--rig-json":
-        RIG_JSON = argv[i + 1]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gogo_common import *  # noqa
 
-FPS = 30
-HEIGHT_NORM = 0.95  # for UV2 gradient (toon shader gradient_uv_set = 1)
+H = 0.84
+HINGE = Vector((0, 0.20, 0.34))
+EYE = Vector((0, -0.375, 0.615))
+BROW = Vector((0, -0.365, 0.722))
+# имя, голова кости, родитель. Все кости вертикальные: локальная Y = мировая Z.
+BONES = [("root", (0, 0, 0), None), ("body", (0, 0, 0), "root"),
+         ("jaw_up", HINGE, "body"), ("jaw_low", HINGE, "body"),
+         ("eye", EYE, "jaw_up"), ("brow", BROW, "jaw_up")]
 
-# Palette cells in MasterTexture_v2.png (pixel centers, 1024x1024)
-PAL = {
-    "mud": (80, 448), "mud_dark": (24, 448), "mud_light": (112, 448),
-    "rust": (336, 80), "rust_dark": (336, 128),
-    "metal": (232, 224), "metal_dark": (112, 224),
-    "pupil": (80, 224), "wood": (368, 128), "eye": (112, 592),
-}
-PAL_UV = {k: (x / 1024.0, 1.0 - y / 1024.0) for k, (x, y) in PAL.items()}
-
-MAT_BODY, MAT_EYE = 0, 1
-
-# ---------------------------------------------------------------- skeleton
-# name, head, tail, parent, deform
-BONES = [
-    ("c_traj", (0, 0, 0), (0, 0, 0.12), None, True),
-    ("root.x", (0, 0, 0.30), (0, 0, 0.44), "c_traj", True),
-    ("spine_01.x", (0, 0, 0.44), (0, 0, 0.62), "root.x", True),
-    ("neck.x", (0, 0, 0.62), (0, -0.005, 0.68), "spine_01.x", True),
-    ("head.x", (0, -0.005, 0.68), (0, -0.01, 0.82), "neck.x", True),
-    ("wheel.x", (0, 0.27, 0.64), None, "spine_01.x", True),  # tail set from axle
-]
-for s, sx in (("l", 1.0), ("r", -1.0)):
-    BONES += [
-        ("shoulder." + s, (0.12 * sx, 0, 0.58), (0.24 * sx, 0, 0.56), "spine_01.x", True),
-        ("arm_stretch." + s, (0.24 * sx, 0, 0.56), (0.31 * sx, -0.01, 0.45), "shoulder." + s, True),
-        ("forearm_stretch." + s, (0.31 * sx, -0.01, 0.45), (0.34 * sx, -0.04, 0.35), "arm_stretch." + s, True),
-        ("hand." + s, (0.34 * sx, -0.04, 0.35), (0.35 * sx, -0.06, 0.27), "forearm_stretch." + s, True),
-        ("thigh_stretch." + s, (0.11 * sx, 0, 0.32), (0.13 * sx, -0.03, 0.19), "root.x", True),
-        ("leg_stretch." + s, (0.13 * sx, -0.03, 0.19), (0.13 * sx, 0, 0.07), "thigh_stretch." + s, True),
-        ("foot." + s, (0.13 * sx, 0, 0.07), (0.13 * sx, -0.10, 0.03), "leg_stretch." + s, True),
-        # IK helpers (not exported: non-deform + export_def_bones)
-        ("ik_foot." + s, (0.13 * sx, 0, 0.07), (0.13 * sx, -0.10, 0.03), "c_traj", False),
-    ]
-
-WHEEL_C = Vector((0, 0.27, 0.64))
-WHEEL_AXLE = Vector((0.85, 0.12, 0.5)).normalized()
-for i, b in enumerate(BONES):
-    if b[0] == "wheel.x":
-        BONES[i] = (b[0], b[1], tuple(WHEEL_C + WHEEL_AXLE * 0.1), b[3], b[4])
-
-BONE = {b[0]: b for b in BONES}
-DEFORM = [b[0] for b in BONES if b[4]]
-GI = {n: i for i, n in enumerate(DEFORM)}
+# ------------------------------------------------------------------ меш
+N = 16           # граней по кругу
+CORNER = 4       # уголки пасти: ±4 из 16 = ±90 градусов
+PROFILE_LOW = [(0.0, 0.33), (0.07, 0.445), (0.20, 0.49)]
+PROFILE_UP = [(0.47, 0.475), (0.60, 0.415), (0.725, 0.29), (0.795, 0.14)]
+LIP_R = 0.495
 
 
-def V(t):
-    return Vector(t)
+def pt(i, r, z, k=1.0):
+    a = 2 * math.pi * i / N
+    # чуть «квадратный» шар: крупные скошенные плоскости, как у Monstr
+    f = 1.0 + 0.035 * math.cos(4 * a)
+    return Vector((math.sin(a) * r * f * k, -math.cos(a) * r * 0.94 * f * k, z))
 
 
-# ---------------------------------------------------------------- weights
-def body_w(co):
-    z = co.z
-    if z < 0.38:
-        return {"root.x": 1.0}
-    if z < 0.48:
-        t = (z - 0.38) / 0.10
-        return {"root.x": 1 - t, "spine_01.x": t}
-    if z < 0.56:
-        return {"spine_01.x": 1.0}
-    if z < 0.66:
-        t = (z - 0.56) / 0.10
-        return {"spine_01.x": 1 - t, "head.x": t}
-    return {"head.x": 1.0}
+def lip_z(i):
+    return 0.315 + 0.11 * (abs(i) / CORNER) ** 2
 
 
-def seg_dist(p, a, b):
-    ab = b - a
-    t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
-    return (p - (a + ab * t)).length
+def up_w(v):
+    """Верх крепится к верхней челюсти, у загривка плавно к телу."""
+    return smooth((0.40 - v.y) / 0.42)
 
 
-def seg_w(names):
-    def fn(co):
-        ws = []
-        for n in names:
-            d = seg_dist(co, V(BONE[n][1]), V(BONE[n][2]))
-            ws.append((1.0 / (d + 0.01) ** 4, n))
-        ws.sort(reverse=True)
-        top = ws[:2]
-        s = sum(w for w, _ in top)
-        return {n: w / s for w, n in top}
-    return fn
+def low_w(v):
+    return smooth((0.12 - v.y) / 0.42) * smooth((v.z + 0.02) / 0.14)
 
 
-def rigid(name):
-    return lambda co: {name: 1.0}
-
-
-# ---------------------------------------------------------------- mesh builder
-class Builder:
-    def __init__(self):
-        self.bm = bmesh.new()
-        self.uv0 = self.bm.loops.layers.uv.new("UVMap")
-        self.uv1 = self.bm.loops.layers.uv.new("UV2")
-        self.dl = self.bm.verts.layers.deform.new()
-
-    def finish(self, verts, color, mat, wfn):
-        faces = {f for v in verts for f in v.link_faces}
-        for f in faces:
-            f.material_index = mat
-            f.smooth = False
-            for lp in f.loops:
-                lp[self.uv0].uv = PAL_UV[color]
-                lp[self.uv1].uv = (0.5, max(0.0, min(1.0, lp.vert.co.z / HEIGHT_NORM)))
-        for v in verts:
-            for g, w in wfn(v.co).items():
-                if w > 1e-4:
-                    v[self.dl][GI[g]] = w
-
-    def ico(self, center, scale, color, wfn, subdiv=2, rot=(0, 0, 0), mat=MAT_BODY, lump=0.0, seed=0.0):
-        M = Matrix.Translation(V(center)) @ Euler([math.radians(r) for r in rot]).to_matrix().to_4x4()
-        res = bmesh.ops.create_icosphere(self.bm, subdivisions=subdiv, radius=1.0, matrix=Matrix.Identity(4))
-        verts = res["verts"]
-        for v in verts:
-            d = v.co.normalized()
-            k = 1.0 + lump * noise.noise(d * 2.3 + Vector((seed, seed * 0.7, seed * 1.3)))
-            local = Vector((d.x * scale[0], d.y * scale[1], d.z * scale[2])) * k
-            v.co = M @ local
-        self.finish(verts, color, mat, wfn)
-        return verts
-
-    def cyl(self, a, b, r1, r2, color, wfn, seg=6, mat=MAT_BODY):
-        a, b = V(a), V(b)
-        d = b - a
-        q = Vector((0, 0, 1)).rotation_difference(d.normalized())
-        M = Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4()
-        res = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg,
-                                    radius1=r1, radius2=r2, depth=d.length, matrix=M)
-        self.finish(res["verts"], color, mat, wfn)
-        return res["verts"]
-
-    def box(self, center, size, color, wfn, rot=(0, 0, 0), mat=MAT_BODY):
-        M = (Matrix.Translation(V(center)) @ Euler([math.radians(r) for r in rot]).to_matrix().to_4x4()
-             @ Matrix.Diagonal(Vector((size[0], size[1], size[2], 1.0))))
-        res = bmesh.ops.create_cube(self.bm, size=1.0, matrix=M)
-        self.finish(res["verts"], color, mat, wfn)
-        return res["verts"]
-
-    def torus(self, center, axis, R, r, color, wfn, seg_major=12, seg_minor=4, mat=MAT_BODY):
-        q = Vector((0, 0, 1)).rotation_difference(axis)
-        M = Matrix.Translation(center) @ q.to_matrix().to_4x4()
-        grid = []
-        for i in range(seg_major):
-            a = 2 * math.pi * i / seg_major
-            ring = []
-            for j in range(seg_minor):
-                b = 2 * math.pi * j / seg_minor + math.pi / seg_minor
-                rr = R + r * math.cos(b)
-                p = Vector((rr * math.cos(a), rr * math.sin(a), r * math.sin(b)))
-                ring.append(self.bm.verts.new(M @ p))
-            grid.append(ring)
-        for i in range(seg_major):
-            for j in range(seg_minor):
-                i2, j2 = (i + 1) % seg_major, (j + 1) % seg_minor
-                self.bm.faces.new((grid[i][j], grid[i2][j], grid[i2][j2], grid[i][j2]))
-        verts = [v for ring in grid for v in ring]
-        self.finish(verts, color, mat, wfn)
-        return verts
-
-
-def build_mesh():
+def build():
     B = Builder()
-    # Body: lumpy mud blob
-    B.ico((0, 0, 0.52), (0.27, 0.25, 0.28), "mud", body_w, subdiv=3, lump=0.09, seed=1.7)
-    for c, s, col, sd in (((0.20, 0.06, 0.36), 0.09, "mud_dark", 3.1), ((-0.19, 0.12, 0.70), 0.08, "mud_light", 4.2),
-                          ((0.10, 0.20, 0.76), 0.07, "mud_dark", 5.3), ((-0.22, -0.06, 0.40), 0.08, "mud_light", 6.4)):
-        B.ico(c, (s, s, s * 0.8), col, body_w, subdiv=2, lump=0.15, seed=sd)
-    # Eye, pupil, brow, mouth, teeth
-    B.ico((0, -0.205, 0.635), (0.10, 0.10, 0.10), "eye", body_w, subdiv=3, mat=MAT_EYE)
-    B.ico((0, -0.295, 0.64), (0.045, 0.02, 0.05), "pupil", body_w, subdiv=2)
-    B.ico((0.01, -0.215, 0.755), (0.135, 0.07, 0.04), "mud_dark", body_w, subdiv=2, rot=(0, -10, 0), lump=0.1, seed=7.5)
-    B.box((0.0, -0.235, 0.455), (0.15, 0.03, 0.025), "pupil", body_w, rot=(0, 9, 0))
-    B.box((-0.035, -0.25, 0.47), (0.025, 0.02, 0.035), "metal", body_w, rot=(0, 9, 0))
-    B.box((0.04, -0.248, 0.458), (0.025, 0.02, 0.03), "metal", body_w, rot=(0, -6, 0))
-    # Junk shards in the body
-    B.box((0.18, 0.14, 0.58), (0.09, 0.015, 0.07), "metal_dark", body_w, rot=(20, 10, 40))
-    B.box((-0.21, 0.05, 0.52), (0.015, 0.08, 0.06), "rust_dark", body_w, rot=(15, -20, 0))
-    # Bent pipe on the head
-    p0, p1, p2 = (0.06, 0.03, 0.74), (0.08, 0.05, 0.93), (0.19, 0.07, 0.96)
-    hw = rigid("head.x")
-    B.cyl(p0, p1, 0.03, 0.03, "rust", hw)
-    B.box(p1, (0.07, 0.07, 0.07), "metal_dark", hw, rot=(0, 15, 10))
-    B.cyl(p1, p2, 0.03, 0.03, "rust", hw)
-    B.cyl(V(p2) - V((0.02, 0.004, 0.005)), V(p2) + V((0.02, 0.004, 0.005)), 0.045, 0.045, "metal", hw, seg=8)
-    # Cart wheel stuck in the back
-    ww = rigid("wheel.x")
-    B.torus(WHEEL_C, WHEEL_AXLE, 0.15, 0.022, "wood", ww)
-    B.cyl(WHEEL_C - WHEEL_AXLE * 0.05, WHEEL_C + WHEEL_AXLE * 0.05, 0.035, 0.035, "metal_dark", ww, seg=8)
-    q = Vector((0, 0, 1)).rotation_difference(WHEEL_AXLE)
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + 0.3
-        d = q @ Vector((math.cos(a), math.sin(a), 0))
-        B.cyl(WHEEL_C + d * 0.03, WHEEL_C + d * 0.14, 0.012, 0.012, "wood", ww, seg=4)
-    B.cyl(V((0, 0.12, 0.60)), WHEEL_C, 0.02, 0.02, "metal", rigid("spine_01.x"), seg=5)
-    # Arms, fists, pipe club
-    for s, sx in (("l", 1.0), ("r", -1.0)):
-        aw = seg_w(["shoulder." + s, "arm_stretch." + s, "forearm_stretch." + s, "hand." + s])
-        sh = (0.19 * sx, 0, 0.57)
-        B.cyl(sh, BONE["arm_stretch." + s][2], 0.055, 0.045, "mud", aw)
-        B.cyl(BONE["forearm_stretch." + s][1], BONE["forearm_stretch." + s][2], 0.045, 0.04, "mud", aw)
-        h0, h1 = V(BONE["hand." + s][1]), V(BONE["hand." + s][2])
-        fist = h0 + (h1 - h0) * 0.6
-        B.ico(fist, (0.065, 0.065, 0.06), "mud_dark", rigid("hand." + s), subdiv=2, lump=0.12, seed=8 + sx)
-        lw = seg_w(["thigh_stretch." + s, "leg_stretch." + s])
-        B.cyl(BONE["thigh_stretch." + s][1], BONE["thigh_stretch." + s][2], 0.07, 0.06, "mud", lw)
-        B.cyl(BONE["leg_stretch." + s][1], BONE["leg_stretch." + s][2], 0.06, 0.05, "mud", lw)
-        B.ico((0.13 * sx, -0.045, 0.045), (0.075, 0.11, 0.045), "mud_dark", rigid("foot." + s), subdiv=2, lump=0.1, seed=9 + sx)
-    h0, h1 = V(BONE["hand.r"][1]), V(BONE["hand.r"][2])
-    fist_r = h0 + (h1 - h0) * 0.6
-    club_dir = Vector((0, -0.55, -0.835)).normalized()
-    club_tip = fist_r + club_dir * 0.30
-    cw = rigid("hand.r")
-    B.cyl(fist_r - club_dir * 0.05, club_tip, 0.028, 0.032, "rust", cw)
-    B.cyl(club_tip - club_dir * 0.02, club_tip + club_dir * 0.04, 0.05, 0.05, "metal_dark", cw, seg=8)
-    B.box(fist_r + club_dir * 0.17, (0.07, 0.02, 0.02), "metal", cw)
-    h0l, h1l = V(BONE["hand.l"][1]), V(BONE["hand.l"][2])
-    fist_l = h0l + (h1l - h0l) * 0.6
-    return B, {"club_tip": club_tip, "fist_l": fist_l, "fist_r": fist_r}
+    V, W, F, C = [], [], [], []
+
+    def add(p, w):
+        V.append(p)
+        W.append(w)
+        return len(V) - 1
+
+    def wu(p):
+        w = up_w(p)
+        return {"jaw_up": w, "body": 1 - w}
+
+    def wl(p):
+        w = low_w(p)
+        return {"jaw_low": w, "body": 1 - w}
+
+    def quad(a, b, c, d, col):
+        f = []
+        for x in (a, b, c, d):
+            if x not in f:
+                f.append(x)
+        if len(f) > 2:
+            F.append(tuple(f))
+            C.append(col)
+
+    idx = list(range(-N // 2, N // 2))
+    low = [[add(pt(i, r, z), None) for i in idx] for z, r in PROFILE_LOW]
+    for ring in low:
+        for k in ring:
+            W[k] = wl(V[k])
+    # линия пасти: спереди две губы, в уголках и сзади — одна точка
+    lo, up = [], []
+    for i in idx:
+        if abs(i) < CORNER:
+            a = add(pt(i, LIP_R, lip_z(i) - 0.001), None)
+            b = add(pt(i, LIP_R, lip_z(i) + 0.001), None)
+            W[a], W[b] = wl(V[a]), wu(V[b])
+        else:
+            z = lip_z(CORNER) - 0.05 * (abs(i) - CORNER) / 4
+            a = b = add(pt(i, 0.495, z), None)
+            u, l = up_w(V[a]), low_w(V[a])
+            W[a] = {"jaw_up": u * 0.5, "jaw_low": l * 0.5, "body": 1 - (u + l) * 0.5}
+        lo.append(a)
+        up.append(b)
+    ups = []
+    for q, (z, r) in enumerate(PROFILE_UP):
+        ups.append([add(pt(i, r, z), None) for i in idx])
+        for k in ups[-1]:
+            W[k] = wu(V[k])
+    top = add(Vector((0, 0.0, 0.815)), {"jaw_up": 0.8, "body": 0.2})
+    bot = add(Vector((0, 0, 0.0)), {"body": 1})
+    outer = low + [lo], [up] + ups
+    for rows in outer:
+        for r0, r1 in zip(rows, rows[1:]):
+            for i in range(N):
+                j = (i + 1) % N
+                quad(r0[i], r0[j], r1[j], r1[i], "mud")
+    for i in range(N):
+        j = (i + 1) % N
+        F.append((low[0][j], low[0][i], bot)); C.append("mud")
+        F.append((ups[-1][i], ups[-1][j], top)); C.append("mud")
+    # полость пасти: губа -> нёбо -> горло -> дно -> губа, в уголках сходится в точку
+    # свои вершины уголков: иначе нормали полости усредняются с наружными и блестят
+    inner_corner = {n: add(V[lo[n]].copy(), dict(W[lo[n]])) for n, i in enumerate(idx) if abs(i) == CORNER}
+
+    def cav(k, dz, wf):
+        row = []
+        for n, i in enumerate(idx):
+            if abs(i) > CORNER:
+                row.append(None)
+            elif abs(i) == CORNER:
+                row.append(inner_corner[n])
+            else:
+                p = pt(i, LIP_R, lip_z(i) + dz * math.cos(math.pi * i / 2 / CORNER) ** 0.5, k)
+                p.y += (1 - k) * 0.10
+                x = add(p, None)
+                W[x] = wf(p)
+                row.append(x)
+        return row
+    rows = [up, cav(0.88, 0.035, lambda p: {"jaw_up": 1}), cav(0.60, 0.13, lambda p: {"jaw_up": 1}),
+            cav(0.28, 0.02, lambda p: {"body": 1}),
+            cav(0.60, -0.15, lambda p: {"jaw_low": 1}), cav(0.88, -0.035, lambda p: {"jaw_low": 1}), lo]
+    rows[0] = [inner_corner.get(n, x) for n, x in enumerate(up)]
+    rows[-1] = [inner_corner.get(n, x) for n, x in enumerate(lo)]
+    for q, (r0, r1) in enumerate(zip(rows, rows[1:])):
+        for n, i in enumerate(idx):
+            if -CORNER <= i < CORNER:
+                quad(r0[n], r0[n + 1], r1[n + 1], r1[n], "mud" if q in (0, 5) else "mouth")
+    B.add(V, F, C, lambda v, i: W[i])
+
+    # глаз: крупный купол, тёмный зрачок; бровь — один тяжёлый брусок
+    vs, fs = ellipsoid(EYE, (0.165, 0.155, 0.085), 12, 6, (58, 0, 0))
+    B.add(vs, fs, "cream", rigid("eye"))
+    n = Matrix.Rotation(math.radians(58), 3, "X") @ Vector((0, 0, 1))
+    vs, fs = ellipsoid(EYE + n * 0.062, (0.075, 0.095, 0.045), 10, 4, (58, 0, 0))
+    B.add(vs, fs, "eye_dark", rigid("eye"))
+    ring = []
+    for x, dz, w, h in ((-0.225, 0.030, 0.045, 0.04), (-0.195, 0.022, 0.075, 0.062), (0.0, -0.022, 0.09, 0.068),
+                        (0.195, 0.022, 0.075, 0.062), (0.225, 0.030, 0.045, 0.04)):
+        c = BROW + Vector((x, abs(x) * 0.36, dz))
+        q = []
+        for a, b in ((-0.6, -1), (0.6, -1), (1, -0.4), (1, 0.4), (0.6, 1), (-0.6, 1), (-1, 0.4), (-1, -0.4)):
+            q.append(c + Matrix.Rotation(math.radians(-32), 3, "X") @ Vector((0, a * w, b * h)))
+        ring.append(q)
+    B.loft(ring, "stone", rigid("brow"))
+    # одна каменная плита на загривке
+    c = Vector((0.05, 0.36, 0.555))
+    R = Matrix.Rotation(math.radians(-62), 3, "X") @ Matrix.Rotation(math.radians(14), 3, "Y")
+    prof = [(-0.03, 0.10), (0.02, 0.17), (0.09, 0.13), (0.125, 0.05)]
+    rr = []
+    for z, r in prof:
+        rr.append([c + R @ Vector((math.cos(a) * r * (1.15 if k % 2 else 0.92), math.sin(a) * r * 1.05, z))
+                   for k, a in enumerate(2 * math.pi * t / 6 + 0.3 for t in range(6))])
+    B.loft(rr, "stone", lambda v, i: {"jaw_up": 0.15, "body": 0.85})
+    # язык
+    tr = []
+    for y, w, h, z in ((-0.02, 0.11, 0.04, 0.235), (-0.16, 0.175, 0.065, 0.245), (-0.30, 0.16, 0.06, 0.25), (-0.385, 0.08, 0.035, 0.255)):
+        tr.append([Vector((w * a, y, z + h * b)) for a, b in ((-1, 0), (-0.6, -0.8), (0.6, -0.8), (1, 0), (0.55, 0.9), (-0.55, 0.9))])
+    B.loft(tr, "tongue", rigid("jaw_low"))
+
+    # тупые зубы: три сверху, два снизу
+    def tooth(i, up_side, w, h):
+        a = 2 * math.pi * i / N
+        z = lip_z(i)
+        s = -1 if up_side else 1
+        rot = Matrix.Rotation(a, 3, "Z")
+        rings = []
+        for t, k in ((-0.35, 1.0), (0.55, 0.86), (1.0, 0.45)):
+            q = [rot @ Vector((x * w * k, y * w * 0.62 * k, 0)) for x, y in ((-1, -0.6), (-0.6, -1), (0.6, -1), (1, -0.6), (1, 1), (-1, 1))]
+            base = pt(i, LIP_R - 0.075, z + s * h * t)
+            rings.append([base + v for v in q])
+        if up_side:
+            rings.reverse()
+        B.loft(rings, "cream", rigid("jaw_up" if up_side else "jaw_low"))
+    for i in (-1.75, 0, 1.75):
+        tooth(i, True, 0.062, 0.12)
+    for i in (-0.95, 0.95):
+        tooth(i, False, 0.066, 0.115)
+    return B
 
 
-# ---------------------------------------------------------------- scene
-def reset_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
-    sc.render.fps = FPS
-    sc.render.fps_base = 1.0
-    sc.frame_start = 0
-
-
-def make_materials():
-    mp = bpy.data.materials.new("GogoRunt_palette")
-    mp.use_nodes = True
-    nt = mp.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = bpy.data.images.load(PALETTE_PNG)
-    tex.interpolation = "Closest"
-    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.9
-    me = bpy.data.materials.new("GogoRunt_eye")
-    me.use_nodes = True
-    b2 = me.node_tree.nodes["Principled BSDF"]
-    b2.inputs["Base Color"].default_value = (1.0, 0.75, 0.07, 1.0)
-    b2.inputs["Emission Color"].default_value = (0.55, 1.0, 0.65, 1.0)
-    b2.inputs["Emission Strength"].default_value = 2.5
-    b2.inputs["Roughness"].default_value = 0.3
-    return mp, me
-
-
-def make_armature():
+def armature():
     ad = bpy.data.armatures.new("root")
     arm = bpy.data.objects.new("root", ad)
     bpy.context.scene.collection.objects.link(arm)
     bpy.context.view_layer.objects.active = arm
-    arm.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
-    for name, head, tail, parent, deform in BONES:
+    for name, head, parent in BONES:
         eb = ad.edit_bones.new(name)
-        eb.head, eb.tail, eb.roll = head, tail, 0.0
-        eb.use_deform = deform
+        eb.head = Vector(head)
+        eb.tail = Vector(head) + Vector((0, 0, 0.18))
+        eb.roll = 0
         if parent:
             eb.parent = ad.edit_bones[parent]
-            eb.use_connect = False
     bpy.ops.object.mode_set(mode="OBJECT")
-    for s in ("l", "r"):
-        pb = arm.pose.bones["leg_stretch." + s]
-        ik = pb.constraints.new("IK")
-        ik.target, ik.subtarget, ik.chain_count = arm, "ik_foot." + s, 2
-        cr = arm.pose.bones["foot." + s].constraints.new("COPY_ROTATION")
-        cr.target, cr.subtarget = arm, "ik_foot." + s
     for pb in arm.pose.bones:
-        pb.rotation_mode = "QUATERNION"
+        pb.rotation_mode = "XYZ"
     return arm
 
 
-# ---------------------------------------------------------------- animation
-def merge(*poses):
-    out = {}
-    for p in poses:
-        for b, d in p.items():
-            out.setdefault(b, {}).update(d)
-    return out
+# ------------------------------------------------------------------ анимации
+# Каналы в мировых осях: up/fwd/side — сдвиг, pitch(+ нос вниз)/roll/yaw — градусы,
+# s — сжатие с сохранением объёма, sx/sy/sz — прямой масштаб.
+def loop_keys(*k):
+    return list(k)
 
 
-def mirror(p):
-    """Swap .l/.r and mirror across X (for strafe)."""
-    out = {}
-    for b, d in p.items():
-        nb = b[:-1] + ("r" if b.endswith(".l") else "l") if b[-2:] in (".l", ".r") else b
-        nd = {}
-        for k, v in d.items():
-            if k == "r":
-                nd[k] = (v[0], -v[1], -v[2])
-            elif k == "l":
-                nd[k] = (-v[0], v[1], v[2])
-            else:
-                nd[k] = v
-        out[nb] = nd
-    return out
+HOP_LEN = 24
+def hop(h, stretch, flat, lean):
+    """Фазы общие для шага и бега: присед 0-5, полёт 5-17, приземление 17-24 (см. gogo_runt.gd)."""
+    return (HOP_LEN, True, {
+        "root": {"up": [(0, 0), (5, 0, "arc"), (11, h), (17, 0, "arc"), (24, 0)]},
+        "body": {"s": [(0, 0.97), (4, 0.74), (8, stretch), (12, 1.0), (16, 1.1), (19, flat), (22, 1.06), (24, 0.97)],
+                 "pitch": [(0, 0), (4, lean * 0.7), (8, -lean), (16, lean), (24, 0)]},
+        "jaw_up": {"pitch": [(0, 0), (11, -16), (19, 2), (24, 0)]},
+        "brow": {"up": [(0, 0), (8, -0.02), (18, 0.035), (24, 0)]},
+    })
 
 
-COMBAT = {
-    "root.x": dict(l=(0, 0, -0.04), r=(12, 0, 0)),
-    "spine_01.x": dict(r=(6, 0, 0)),
-    "head.x": dict(r=(-14, 0, 0)),
-    "arm_stretch.r": dict(r=(-70, 20, 0)), "forearm_stretch.r": dict(r=(-50, 0, 0)),
-    "arm_stretch.l": dict(r=(-40, -15, 0)), "forearm_stretch.l": dict(r=(-40, 0, 0)),
-    "ik_foot.l": dict(l=(0.03, -0.04, 0)), "ik_foot.r": dict(l=(-0.03, 0.04, 0)),
+ANIMS = {
+    "Monstr_idle": (60, True, {
+        "body": {"s": [(0, 1.0), (30, 0.93), (60, 1.0)], "roll": [(0, 0), (15, 2), (45, -2), (60, 0)]},
+        "eye": {"side": [(0, 0), (12, 0.03), (26, 0.03), (38, -0.03), (50, -0.03), (60, 0)],
+                "sz": [(0, 1), (30, 1), (32, 0.12), (35, 1), (60, 1)]},
+        "brow": {"up": [(0, 0), (30, 0), (32, -0.055), (36, 0), (60, 0)]},
+    }),
+    "Monstr_attack_idle": (30, True, {
+        "body": {"s": [(0, 1.0), (15, 0.90), (30, 1.0)], "pitch": [(0, 4), (15, 7), (30, 4)]},
+        "jaw_up": {"pitch": [(0, -8), (15, -20), (30, -8)]},
+        "brow": {"up": [(0, -0.035), (15, -0.02), (30, -0.035)]},
+    }),
+    "Monstr_walk": hop(0.32, 1.17, 0.70, 7),
+    "Monstr_run": hop(0.46, 1.26, 0.60, 12),
+    # Укус вперёд: присел назад, распахнул пасть, рывок, захлопнул. Удар — кадр 19.
+    "Monstr_attack_1": (34, False, {
+        "root": {"up": [(0, 0), (14, 0, "arc"), (17, 0.20), (20, 0, "arc"), (34, 0)],
+                 "fwd": [(0, 0), (9, -0.12), (14, -0.14), (20, 0.18), (34, 0)]},
+        "body": {"s": [(0, 1.0), (4, 0.78), (12, 1.08), (17, 1.16), (21, 0.68), (26, 1.08), (34, 1.0)],
+                 "pitch": [(0, 4), (10, -12), (19, 16), (26, -3), (34, 4)]},
+        "jaw_up": {"pitch": [(0, -8), (4, 2), (11, -70), (16, -76), (19, 5), (23, -14), (34, -8)],
+                   "sz": [(0, 1), (12, 1.12), (16, 1.12), (19, 1), (34, 1)], "sx": [(0, 1), (12, 1.14), (16, 1.14), (19, 1), (34, 1)]},
+        "jaw_low": {"pitch": [(0, 0), (12, 14), (16, 16), (19, -3), (34, 0)],
+                    "sx": [(0, 1), (12, 1.14), (16, 1.14), (19, 1), (34, 1)]},
+        "brow": {"up": [(0, -0.035), (12, 0.02), (19, -0.06), (34, -0.035)]},
+    }),
+    # Укус сверху: глубокий присед, высокий прыжок, пасть вниз. Удар — кадр 22.
+    "Monstr_attack_2": (36, False, {
+        "root": {"up": [(0, 0), (9, 0, "arc"), (15, 0.80), (22, 0, "arc"), (36, 0)]},
+        "body": {"s": [(0, 1.0), (7, 0.62), (11, 1.26), (16, 1.0), (20, 1.10), (23, 0.60), (28, 1.10), (36, 1.0)],
+                 "pitch": [(0, 4), (7, 10), (13, -18), (21, 26), (28, 0), (36, 4)]},
+        "jaw_up": {"pitch": [(0, -8), (7, 2), (15, -72), (19, -76), (22, 5), (27, -14), (36, -8)],
+                   "sx": [(0, 1), (15, 1.14), (19, 1.14), (22, 1), (36, 1)]},
+        "jaw_low": {"pitch": [(0, 0), (15, 20), (19, 22), (22, -3), (36, 0)],
+                    "sx": [(0, 1), (15, 1.14), (19, 1.14), (22, 1), (36, 1)]},
+        "brow": {"up": [(0, -0.035), (15, 0.02), (22, -0.06), (36, -0.035)]},
+    }),
+    "Monstr_hit": (14, False, {
+        "body": {"s": [(0, 1.0), (3, 0.72), (6, 1.16), (10, 0.93), (14, 1.0)], "roll": [(0, 0), (3, 13), (8, -7), (14, 0)],
+                 "pitch": [(0, 0), (3, -14), (9, 4), (14, 0)]},
+        "eye": {"sz": [(0, 1), (3, 0.2), (8, 0.3), (14, 1)]},
+        "brow": {"up": [(0, 0), (3, -0.05), (14, 0)]},
+        "jaw_up": {"pitch": [(0, 0), (4, -18), (14, 0)]},
+    }),
+    "Monstr_knockdown": (18, False, {
+        "body": {"s": [(0, 1.0), (3, 0.58), (7, 1.24), (11, 0.86), (15, 1.05), (18, 1.0)], "roll": [(0, 0), (4, -18), (10, 10), (18, 0)],
+                 "pitch": [(0, 0), (4, -28), (11, 8), (18, 0)]},
+        "eye": {"sz": [(0, 1), (3, 0.15), (12, 0.2), (18, 1)]},
+        "brow": {"up": [(0, 0), (3, -0.055), (18, 0)]},
+        "jaw_up": {"pitch": [(0, 0), (6, -40), (18, 0)]},
+    }),
+    # Злится на месте: два подскока за цикл, клацает
+    "Monstr_angry": (40, True, {
+        "root": {"up": [(0, 0), (4, 0, "arc"), (9, 0.22), (14, 0, "arc"), (24, 0, "arc"), (29, 0.22), (34, 0, "arc"), (40, 0)]},
+        "body": {"s": [(0, 0.80), (7, 1.15), (17, 0.76), (27, 1.15), (37, 0.76), (40, 0.80)],
+                 "roll": [(0, 0), (9, 8), (29, -8), (40, 0)]},
+        "jaw_up": {"pitch": [(0, 0), (9, -45), (16, 0), (29, -45), (36, 0), (40, 0)]},
+        "brow": {"up": [(0, -0.05), (20, -0.03), (40, -0.05)]},
+    }),
+    # Вздулся и шлёпнулся лужей
+    "Monstr_death": (26, False, {
+        "body": {"sz": [(0, 1.0), (8, 1.24), (12, 0.12), (16, 0.19), (22, 0.13), (26, 0.13)],
+                 "sx": [(0, 1.0), (8, 1.20), (12, 1.62), (16, 1.50), (22, 1.58), (26, 1.58)],
+                 "sy": [(0, 1.0), (8, 1.20), (12, 1.62), (16, 1.50), (22, 1.58), (26, 1.58)]},
+        "eye": {"sz": [(0, 1), (8, 1.15), (12, 0.35), (26, 0.35)]},
+        "brow": {"up": [(0, 0), (8, 0.05), (12, -0.02), (26, -0.02)]},
+        "jaw_up": {"pitch": [(0, 0), (8, -12), (12, 0), (26, 0)]},
+    }),
 }
 
-
-def walk_keys(n, stride, lift, bob, lean, arm_swing, sway):
-    h = n // 2
-    q = n // 4
-    lean_p = {"spine_01.x": dict(r=(lean, 0, 0)), "head.x": dict(r=(-lean * 0.7, 0, 0))}
-
-    def pose(lf, rf, root_z, roll, armph):
-        return merge(lean_p, {
-            "root.x": dict(l=(0, 0, root_z), r=(lean * 0.4, roll, -roll * 0.6)),
-            "ik_foot.l": dict(l=lf), "ik_foot.r": dict(l=rf),
-            "arm_stretch.l": dict(r=(arm_swing * armph, -6, 0)),
-            "arm_stretch.r": dict(r=(-arm_swing * armph * 0.6, 6, 0)),
-            "forearm_stretch.l": dict(r=(-15, 0, 0)), "forearm_stretch.r": dict(r=(-25, 0, 0)),
-            "wheel.x": dict(rl=(0, math.radians(12) * armph, 0)),
-        })
-    return {
-        0: pose((0, -stride, 0), (0, stride, 0), -bob, sway, 1),
-        q: pose((0, 0, 0), (0, 0, lift), bob * 0.6, 0, 0),
-        h: pose((0, stride, 0), (0, -stride, 0), -bob, -sway, -1),
-        h + q: pose((0, 0, lift), (0, 0, 0), bob * 0.6, 0, 0),
-        n: pose((0, -stride, 0), (0, stride, 0), -bob, sway, 1),
-    }
-
-
-def strafe_l_keys():
-    n, h, q = 30, 15, 7
-    base = {"spine_01.x": dict(r=(4, 6, 0)), "head.x": dict(r=(-6, -4, 0)),
-            "arm_stretch.r": dict(r=(-45, 20, 0)), "forearm_stretch.r": dict(r=(-40, 0, 0)),
-            "arm_stretch.l": dict(r=(-20, -25, 0)), "forearm_stretch.l": dict(r=(-30, 0, 0))}
-
-    def pose(lf, rf, z, roll):
-        return merge(base, {"root.x": dict(l=(0, 0, z), r=(6, roll, 0)),
-                            "ik_foot.l": dict(l=lf), "ik_foot.r": dict(l=rf)})
-    return {
-        0: pose((0.07, 0, 0), (0.0, 0, 0), -0.02, 6),
-        q: pose((0.03, 0, 0), (0.04, 0, 0.06), 0.01, 4),
-        h: pose((0.0, 0, 0), (0.07, 0, 0), -0.02, 8),
-        h + q + 1: pose((0.04, 0, 0.06), (0.03, 0, 0), 0.01, 4),
-        n: pose((0.07, 0, 0), (0.0, 0, 0), -0.02, 6),
-    }
-
-
-ANIMS = {}
-
-ANIMS["Monstr_idle"] = (60, True, {
-    0: {},
-    30: {"root.x": dict(l=(0, 0, -0.02)), "spine_01.x": dict(s=(1.05, 0.95, 1.05)),
-         "head.x": dict(r=(5, 0, 6)), "neck.x": dict(r=(0, 0, 4)),
-         "arm_stretch.l": dict(r=(-6, -5, 0)), "arm_stretch.r": dict(r=(-6, 5, 0)),
-         "forearm_stretch.l": dict(r=(-8, 0, 0)), "wheel.x": dict(rl=(0, math.radians(25), 0))},
-    60: {},
-})
-ANIMS["Monstr_walk"] = (30, True, walk_keys(30, 0.09, 0.07, 0.02, 8, 22, 6))
-ANIMS["Monstr_run"] = (18, True, walk_keys(18, 0.13, 0.10, 0.03, 20, 35, 8))
-ANIMS["Monstr_walk_strafe_l"] = (30, True, strafe_l_keys())
-ANIMS["Monstr_walk_strafe_r"] = (30, True, {f: mirror(p) for f, p in strafe_l_keys().items()})
-
-_angry_dn = {"root.x": dict(l=(0, 0, -0.04)), "spine_01.x": dict(s=(1.12, 0.86, 1.12)),
-             "arm_stretch.l": dict(r=(-110, -35, 0)), "forearm_stretch.l": dict(r=(-30, 0, 0)),
-             "arm_stretch.r": dict(r=(-150, 20, 0)), "forearm_stretch.r": dict(r=(-30, 0, 0)),
-             "head.x": dict(r=(-10, 0, 12))}
-_angry_up = {"root.x": dict(l=(0, 0, 0.08)), "spine_01.x": dict(s=(0.92, 1.1, 0.92)),
-             "arm_stretch.l": dict(r=(-60, -55, 0)), "forearm_stretch.l": dict(r=(-60, 0, 0)),
-             "arm_stretch.r": dict(r=(-110, 10, 0)), "forearm_stretch.r": dict(r=(-60, 0, 0)),
-             "head.x": dict(r=(-15, 0, -12)), "ik_foot.l": dict(l=(0, 0, 0.06)), "ik_foot.r": dict(l=(0, 0, 0.06)),
-             "wheel.x": dict(rl=(0, math.radians(40), 0))}
-ANIMS["Monstr_angry"] = (40, True, {0: _angry_dn, 10: _angry_up, 20: _angry_dn,
-                                    30: merge(_angry_up, {"head.x": dict(r=(-15, 0, 12))}), 40: _angry_dn})
-
-ANIMS["Monstr_attack_idle"] = (40, True, {
-    0: COMBAT,
-    20: merge(COMBAT, {"root.x": dict(l=(0, 0, -0.06), r=(14, 0, 0)), "spine_01.x": dict(r=(6, 0, 0), s=(1.04, 0.96, 1.04)),
-                       "arm_stretch.r": dict(r=(-80, 22, 0)), "head.x": dict(r=(-16, 0, 4))}),
-    40: COMBAT,
-})
-
-# Attack 1: overhead pipe slam. 33 frames (1.1 s). STRIKE at frame 16 (0.5333 s).
-ATTACK1_STRIKE = 16
-ANIMS["Monstr_attack_1"] = (33, False, {
-    0: COMBAT,
-    11: merge(COMBAT, {"root.x": dict(l=(0, 0.03, -0.01), r=(-15, 0, -10)),
-                       "spine_01.x": dict(r=(-15, 0, -10), s=(0.92, 1.12, 0.92)),
-                       "head.x": dict(r=(-12, 0, 0)),
-                       "arm_stretch.r": dict(r=(-170, 15, 0)), "forearm_stretch.r": dict(r=(-40, 0, 0)),
-                       "hand.r": dict(r=(-30, 0, 0)),
-                       "arm_stretch.l": dict(r=(-30, -40, 0)), "forearm_stretch.l": dict(r=(-20, 0, 0)),
-                       "ik_foot.l": dict(l=(0.03, -0.05, 0)), "ik_foot.r": dict(l=(-0.03, 0.06, 0))}),
-    14: merge(COMBAT, {"root.x": dict(l=(0, 0.035, -0.0), r=(-18, 0, -12)),
-                       "spine_01.x": dict(r=(-17, 0, -12), s=(0.9, 1.15, 0.9)),
-                       "head.x": dict(r=(-12, 0, 0)),
-                       "arm_stretch.r": dict(r=(-175, 15, 0)), "forearm_stretch.r": dict(r=(-40, 0, 0)),
-                       "hand.r": dict(r=(-30, 0, 0)),
-                       "arm_stretch.l": dict(r=(-30, -40, 0)), "forearm_stretch.l": dict(r=(-20, 0, 0)),
-                       "ik_foot.l": dict(l=(0.03, -0.05, 0.03)), "ik_foot.r": dict(l=(-0.03, 0.06, 0))}),
-    ATTACK1_STRIKE: merge(COMBAT, {"root.x": dict(l=(0, -0.08, -0.06), r=(30, 0, 8)),
-                                   "spine_01.x": dict(r=(25, 0, 5), s=(1.15, 0.85, 1.15)),
-                                   "head.x": dict(r=(-5, 0, 0)),
-                                   "arm_stretch.r": dict(r=(-25, 5, 0)), "forearm_stretch.r": dict(r=(-25, 0, 0)),
-                                   "hand.r": dict(r=(-35, 0, 0)),
-                                   "arm_stretch.l": dict(r=(10, -25, 0)), "forearm_stretch.l": dict(r=(-10, 0, 0)),
-                                   "ik_foot.l": dict(l=(0.03, -0.11, 0)), "ik_foot.r": dict(l=(-0.03, 0.06, 0))}),
-    19: merge(COMBAT, {"root.x": dict(l=(0, -0.08, -0.08), r=(28, 0, 6)),
-                       "spine_01.x": dict(r=(24, 0, 4), s=(1.2, 0.8, 1.2)),
-                       "head.x": dict(r=(0, 0, 6)),
-                       "arm_stretch.r": dict(r=(-25, 5, 0)), "forearm_stretch.r": dict(r=(-25, 0, 0)),
-                       "hand.r": dict(r=(-35, 0, 0)),
-                       "arm_stretch.l": dict(r=(10, -25, 0)), "forearm_stretch.l": dict(r=(-10, 0, 0)),
-                       "ik_foot.l": dict(l=(0.03, -0.11, 0)), "ik_foot.r": dict(l=(-0.03, 0.06, 0))}),
-    25: merge(COMBAT, {"root.x": dict(l=(0, -0.05, -0.05), r=(20, 0, 3)),
-                       "spine_01.x": dict(r=(14, 0, 2), s=(1.02, 0.98, 1.02)),
-                       "arm_stretch.r": dict(r=(-35, 10, 0)), "forearm_stretch.r": dict(r=(-30, 0, 0)),
-                       "ik_foot.l": dict(l=(0.03, -0.08, 0))}),
-    33: COMBAT,
-})
-
-# Attack 2: lunge headbutt with both arms thrust forward. 30 frames (1.0 s). STRIKE at frame 14 (0.4667 s).
-ATTACK2_STRIKE = 14
-ANIMS["Monstr_attack_2"] = (30, False, {
-    0: COMBAT,
-    10: merge(COMBAT, {"root.x": dict(l=(0, 0.06, -0.06), r=(-18, 0, 0)),
-                       "spine_01.x": dict(r=(-8, 0, 0), s=(1.12, 0.86, 1.12)),
-                       "head.x": dict(r=(-22, 0, 0)),
-                       "arm_stretch.l": dict(r=(40, -25, 0)), "forearm_stretch.l": dict(r=(-10, 0, 0)),
-                       "arm_stretch.r": dict(r=(40, 25, 0)), "forearm_stretch.r": dict(r=(-10, 0, 0)),
-                       "wheel.x": dict(rl=(0, math.radians(-30), 0))}),
-    ATTACK2_STRIKE: merge(COMBAT, {"root.x": dict(l=(0, -0.22, 0.0), r=(38, 0, 0)),
-                                   "spine_01.x": dict(r=(12, 0, 0), s=(0.88, 1.18, 0.88)),
-                                   "head.x": dict(r=(25, 0, 0)),
-                                   "arm_stretch.l": dict(r=(-85, -12, 0)), "forearm_stretch.l": dict(r=(-10, 0, 0)),
-                                   "arm_stretch.r": dict(r=(-85, 12, 0)), "forearm_stretch.r": dict(r=(-10, 0, 0)),
-                                   "hand.r": dict(r=(20, 0, 0)),
-                                   "ik_foot.l": dict(l=(0.03, -0.18, 0.0)), "ik_foot.r": dict(l=(-0.03, -0.02, 0.0)),
-                                   "wheel.x": dict(rl=(0, math.radians(90), 0))}),
-    17: merge(COMBAT, {"root.x": dict(l=(0, -0.23, -0.04), r=(34, 0, 0)),
-                       "spine_01.x": dict(r=(10, 0, 0), s=(1.12, 0.88, 1.12)),
-                       "head.x": dict(r=(18, 0, 0)),
-                       "arm_stretch.l": dict(r=(-75, -15, 0)), "forearm_stretch.l": dict(r=(-15, 0, 0)),
-                       "arm_stretch.r": dict(r=(-75, 15, 0)), "forearm_stretch.r": dict(r=(-15, 0, 0)),
-                       "ik_foot.l": dict(l=(0.03, -0.18, 0.0)), "ik_foot.r": dict(l=(-0.03, -0.02, 0.0)),
-                       "wheel.x": dict(rl=(0, math.radians(120), 0))}),
-    23: merge(COMBAT, {"root.x": dict(l=(0, -0.1, -0.04), r=(18, 0, 0)),
-                       "ik_foot.l": dict(l=(0.03, -0.08, 0.0)), "ik_foot.r": dict(l=(-0.03, 0.02, 0.03)),
-                       "wheel.x": dict(rl=(0, math.radians(150), 0))}),
-    30: merge(COMBAT, {"wheel.x": dict(rl=(0, math.radians(180), 0))}),
-})
-
-ANIMS["Monstr_hit"] = (12, False, {
-    0: {},
-    3: {"root.x": dict(l=(0, 0.05, -0.01), r=(-20, 0, 6)),
-        "spine_01.x": dict(r=(-12, 0, 5), s=(1.15, 0.85, 1.15)),
-        "head.x": dict(r=(-25, 0, 10)),
-        "arm_stretch.l": dict(r=(-50, -40, 0)), "arm_stretch.r": dict(r=(-50, 40, 0)),
-        "ik_foot.r": dict(l=(0, 0.03, 0.02))},
-    7: {"root.x": dict(l=(0, 0.03, -0.02), r=(-6, 0, 2)),
-        "spine_01.x": dict(s=(0.95, 1.05, 0.95)), "head.x": dict(r=(-6, 0, 4))},
-    12: {},
-})
-
-ANIMS["Monstr_knockdown"] = (18, False, {
-    0: {},
-    4: {"root.x": dict(l=(0, 0.12, -0.04), r=(-35, 0, -10)),
-        "spine_01.x": dict(r=(-18, 0, -6), s=(1.2, 0.8, 1.2)),
-        "head.x": dict(r=(-30, 0, -10)),
-        "arm_stretch.l": dict(r=(-130, -40, 0)), "arm_stretch.r": dict(r=(-130, 40, 0)),
-        "ik_foot.l": dict(l=(0, 0.12, 0.06)), "wheel.x": dict(rl=(0, math.radians(60), 0))},
-    10: {"root.x": dict(l=(0, 0.1, -0.07), r=(-12, 0, 4)),
-         "spine_01.x": dict(r=(6, 0, 2), s=(1.1, 0.9, 1.1)),
-         "head.x": dict(r=(10, 0, 6)),
-         "arm_stretch.l": dict(r=(-40, -30, 0)), "arm_stretch.r": dict(r=(-40, 30, 0)),
-         "ik_foot.l": dict(l=(0, 0.10, 0)), "wheel.x": dict(rl=(0, math.radians(90), 0))},
-    18: {},
-})
-
-ANIMS["Monstr_death"] = (30, False, {
-    0: {},
-    6: {"root.x": dict(l=(0, 0.04, 0.02), r=(-15, 0, 0)),
-        "spine_01.x": dict(r=(-8, 0, 0), s=(0.9, 1.1, 0.9)), "head.x": dict(r=(-30, 0, 0)),
-        "arm_stretch.l": dict(r=(-150, -30, 0)), "arm_stretch.r": dict(r=(-150, 30, 0))},
-    18: {"root.x": dict(l=(0, 0.16, -0.07), r=(-75, 0, 15)),
-         "spine_01.x": dict(r=(-10, 0, 0), s=(1.25, 0.8, 1.25)), "head.x": dict(r=(-15, 0, 20)),
-         "arm_stretch.l": dict(r=(-90, -60, 0)), "arm_stretch.r": dict(r=(-90, 60, 0)),
-         "ik_foot.l": dict(l=(0.02, -0.02, 0.10)), "ik_foot.r": dict(l=(-0.04, -0.06, 0.14)),
-         "wheel.x": dict(rl=(0, math.radians(90), 0))},
-    22: {"root.x": dict(l=(0, 0.16, -0.04), r=(-72, 0, 15)),
-         "spine_01.x": dict(r=(-10, 0, 0), s=(1.1, 0.92, 1.1)), "head.x": dict(r=(-20, 0, 22)),
-         "arm_stretch.l": dict(r=(-80, -70, 0)), "arm_stretch.r": dict(r=(-85, 65, 0)),
-         "ik_foot.l": dict(l=(0.02, -0.03, 0.13)), "ik_foot.r": dict(l=(-0.04, -0.07, 0.17)),
-         "wheel.x": dict(rl=(0, math.radians(120), 0))},
-    30: {"root.x": dict(l=(0, 0.17, -0.07), r=(-78, 0, 16)),
-         "spine_01.x": dict(r=(-10, 0, 0), s=(1.3, 0.75, 1.3)), "head.x": dict(r=(-10, 0, 25)),
-         "arm_stretch.l": dict(r=(-85, -75, 0)), "arm_stretch.r": dict(r=(-90, 70, 0)),
-         "forearm_stretch.l": dict(r=(10, 0, 0)), "forearm_stretch.r": dict(r=(10, 0, 0)),
-         "ik_foot.l": dict(l=(0.03, -0.02, 0.10)), "ik_foot.r": dict(l=(-0.05, -0.06, 0.14)),
-         "wheel.x": dict(rl=(0, math.radians(130), 0))},
-})
-
-
-def apply_pose(arm, pose, prev_q):
-    for pb in arm.pose.bones:
-        d = pose.get(pb.name, {})
-        R = pb.bone.matrix_local.to_quaternion()
-        Ri = R.inverted()
-        q = Quaternion()
-        if "r" in d:
-            qw = Euler([math.radians(a) for a in d["r"]], "XYZ").to_quaternion()
-            q = Ri @ qw @ R
-        if "rl" in d:
-            q = q @ Euler(d["rl"], "XYZ").to_quaternion()
-        q.normalize()
-        if pb.name in prev_q and prev_q[pb.name].dot(q) < 0:
-            q.negate()
-        prev_q[pb.name] = q.copy()
-        pb.rotation_quaternion = q
-        pb.location = Ri @ Vector(d.get("l", (0, 0, 0)))
-        pb.scale = Vector(d.get("s", (1, 1, 1)))
+LOC = {"side": (0, 1), "up": (1, 1), "fwd": (2, 1)}     # локальные оси вертикальной кости
+ROT = {"pitch": (0, 1), "yaw": (1, 1), "roll": (2, 1)}
+SCL = {"sx": 0, "sz": 1, "sy": 2}
 
 
 def make_actions(arm):
     arm.animation_data_create()
-    acts = {}
-    for name in sorted(ANIMS):
-        n, loop, keys = ANIMS[name]
-        act = bpy.data.actions.new(name)
-        act.use_fake_user = True
-        arm.animation_data.action = act
-        prev_q = {}
-        for f in sorted(keys):
-            apply_pose(arm, keys[f], prev_q)
-            for pb in arm.pose.bones:
-                pb.keyframe_insert("location", frame=f, group=pb.name)
-                pb.keyframe_insert("rotation_quaternion", frame=f, group=pb.name)
-                pb.keyframe_insert("scale", frame=f, group=pb.name)
-        act.use_frame_range = True
-        act.frame_start, act.frame_end = 0, n
-        act.use_cyclic = loop
-        acts[name] = act
-    arm.animation_data.action = acts["Monstr_idle"]
-    for pb in arm.pose.bones:
-        pb.location, pb.rotation_quaternion, pb.scale = (0, 0, 0), Quaternion(), (1, 1, 1)
-    return acts
+    for name, (length, loop, bones) in ANIMS.items():
+        act = new_action(arm, name)
+        for b, chans in bones.items():
+            base = 'pose.bones["%s"].' % b
+            for ch, keys in chans.items():
+                if ch in LOC:
+                    i, k = LOC[ch]
+                    write_curve(act, base + "location", i, b, [(q[0], q[1] * k, *q[2:]) for q in keys], loop)
+                elif ch in ROT:
+                    i, k = ROT[ch]
+                    write_curve(act, base + "rotation_euler", i, b, [(q[0], math.radians(q[1]) * k) for q in keys], loop)
+                elif ch == "s":
+                    write_curve(act, base + "scale", 1, b, keys, loop)
+                    for i in (0, 2):
+                        write_curve(act, base + "scale", i, b, [(f, 1 / math.sqrt(v)) for f, v in keys], loop)
+                else:
+                    write_curve(act, base + "scale", SCL[ch], b, keys, loop)
+        finish_action(act, length, loop)
+    arm.animation_data.action = bpy.data.actions["Monstr_idle"]
+    arm.animation_data.action_slot = arm.animation_data.action.slots[0]
 
 
-# ---------------------------------------------------------------- main
 def main():
     reset_scene()
-    mat_pal, mat_eye = make_materials()
-    arm = make_armature()
-    B, pts = build_mesh()
-    me = bpy.data.meshes.new("Monstr")
-    B.bm.to_mesh(me)
-    B.bm.free()
-    me.materials.append(mat_pal)
-    me.materials.append(mat_eye)
-    ob = bpy.data.objects.new("Monstr", me)
-    bpy.context.scene.collection.objects.link(ob)
-    for n in DEFORM:
-        ob.vertex_groups.new(name=n)
+    arm = armature()
+    ob = build().mesh("Monstr", H, [b[0] for b in BONES])
+    ob.data.materials.append(palette_material("GogoRunt_palette"))
     ob.parent = arm
-    mod = ob.modifiers.new("Armature", "ARMATURE")
-    mod.object = arm
-
+    ob.modifiers.new("Armature", "ARMATURE").object = arm
     make_actions(arm)
-    bpy.context.scene.frame_set(0)
-
-    tris = sum(len(p.vertices) - 2 for p in me.polygons)
-    print("GOGO tris:", tris, "verts:", len(me.vertices))
-
-    if RIG_JSON:
-        C = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
-        rig = {"bones": {}, "points": {}}
-        for b in arm.data.bones:
-            if not b.use_deform:
-                continue
-            G = C @ b.matrix_local
-            rig["bones"][b.name] = {
-                "parent": b.parent.name if b.parent else None,
-                "length": b.length,
-                "godot": [list(G[i][:]) for i in range(3)],
-            }
-        Mr = arm.data.bones["hand.r"].matrix_local.inverted()
-        Ml = arm.data.bones["hand.l"].matrix_local.inverted()
-        rig["points"]["hand_r_tip_local"] = list(Mr @ pts["club_tip"])
-        rig["points"]["hand_l_tip_local"] = list(Ml @ pts["fist_l"])
-        with open(RIG_JSON, "w") as f:
-            json.dump(rig, f, indent=1)
-
-    os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
-    bpy.ops.export_scene.gltf(
-        filepath=OUT_GLB, export_format="GLB", use_selection=False,
-        export_yup=True, export_apply=False, export_texcoords=True, export_normals=True,
-        export_materials="EXPORT", export_image_format="NONE",  # palette texture comes from MasterPalette.tres in Godot
-        export_skins=True, export_def_bones=True, export_rest_position_armature=True,
-        export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True,
-        export_frame_range=False, export_anim_slide_to_zero=False,
-        export_reset_pose_bones=True, export_anim_single_armature=True,
-        export_optimize_animation_size=False,
-    )
-    print("GOGO exported:", OUT_GLB)
+    export("GogoRunt", "GogoRunt.blend")
+    write_import("GogoRunt", [n for n in ANIMS if ANIMS[n][1]])
 
 
 main()

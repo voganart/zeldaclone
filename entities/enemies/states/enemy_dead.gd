@@ -30,21 +30,29 @@ func enter() -> void:
 	
 	# ---------------------
 	
-	# Ждем, пока тушка наваляется (например, 4 секунды)
-	await get_tree().create_timer(4.0).timeout
+	# Ждем, пока тушка наваляется
+	if enemy.has_method("wait_ragdoll_settle"):
+		await enemy.wait_ragdoll_settle()
+	else:
+		await get_tree().create_timer(4.0).timeout
 	
 	_fade_out_and_free()
 func _fade_out_and_free() -> void:
 	var meshes_to_fade: Array[MeshInstance3D] = []
-	var materials_to_fade: Array[ShaderMaterial] = []
+	var materials_to_fade: Array[Material] = []
 	_collect_meshes(enemy, meshes_to_fade)
 	
 	# 1. Создаем дубликаты материалов для растворения
 	for mesh in meshes_to_fade:
-		var mat = mesh.get_active_material(0)
-		if mat is ShaderMaterial:
-			var new_mat = mat.duplicate()
-			mesh.set_surface_override_material(0, new_mat)
+		for surface in mesh.get_surface_override_material_count():
+			var mat = mesh.get_active_material(surface)
+			if not (mat is ShaderMaterial or mat is BaseMaterial3D):
+				continue
+			var new_mat: Material = mat.duplicate()
+			new_mat.next_pass = null # обводка не растворяется — убираем сразу
+			if new_mat is BaseMaterial3D:
+				new_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mesh.set_surface_override_material(surface, new_mat)
 			materials_to_fade.append(new_mat)
 
 	# 2. Анимация растворения
@@ -56,8 +64,10 @@ func _fade_out_and_free() -> void:
 			var dt = get_process_delta_time()
 			t += dt * fade_speed
 			for mat in materials_to_fade:
-				if is_instance_valid(mat): # Проверка валидности материала
+				if mat is ShaderMaterial:
 					mat.set_shader_parameter("dissolve_amount", t)
+				elif mat is BaseMaterial3D:
+					mat.albedo_color.a = 1.0 - t
 			await get_tree().process_frame
 			
 	# 3. БЕЗОПАСНОЕ УДАЛЕНИЕ (FIX)
@@ -66,7 +76,8 @@ func _fade_out_and_free() -> void:
 		for mesh in meshes_to_fade:
 			if is_instance_valid(mesh):
 				mesh.visible = false # Скрываем, чтобы не рендерился
-				mesh.set_surface_override_material(0, null) # Убираем ссылку на материал
+				for surface in mesh.get_surface_override_material_count():
+					mesh.set_surface_override_material(surface, null) # Убираем ссылку на материал
 		
 		# Ждем 1 кадр, чтобы RenderingServer обновил состояние и "забыл" про эти материалы
 		await get_tree().process_frame

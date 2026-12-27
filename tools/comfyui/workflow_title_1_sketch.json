@@ -1,0 +1,226 @@
+{
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-9b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_8b_fp8mixed.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "pos": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "Wide key art for a stylised low-poly toon adventure video game, in the same 3D toon render style as image 1: thick simple chunky shapes, big rounded white stones with soft bevels, saturated green grass and leaves, clean broad planes of colour, crisp sunlight with deep blue shadows. A small boy seen from behind, the character from image 2 with short dark brown hair, turquoise sleeves, navy tunic and dark red neck scarf, stands at the edge of a mossy white-stone ledge in the lower right, looking up. In the sky on the right floats an enormous ancient cube-shaped machine made of white stone blocks and dark bronze, cracked open and broken into large pieces that drift apart, with glowing cyan crystal at its heart. Broken floating islands with grass on top and hanging roots recede into a calm teal and pale gold evening sky with a few large soft clouds. The left third of the picture is open quiet sky and distant haze with nothing in it. Hopeful but melancholic mood, late afternoon light, strong silhouette, few details, large readable shapes.",
+   "clip": [
+    "clip",
+    0
+   ]
+  }
+ },
+ "neg": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "pos",
+    0
+   ]
+  }
+ },
+ "ref0": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "zelda_ui/ref_env.png"
+  }
+ },
+ "enc0": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "ref0",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "rp0": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "pos",
+    0
+   ],
+   "latent": [
+    "enc0",
+    0
+   ]
+  }
+ },
+ "rn0": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "neg",
+    0
+   ],
+   "latent": [
+    "enc0",
+    0
+   ]
+  }
+ },
+ "ref1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "zelda_ui/ref_hero_back.png"
+  }
+ },
+ "enc1": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "ref1",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "rp1": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "rp0",
+    0
+   ],
+   "latent": [
+    "enc1",
+    0
+   ]
+  }
+ },
+ "rn1": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "rn0",
+    0
+   ],
+   "latent": [
+    "enc1",
+    0
+   ]
+  }
+ },
+ "latent": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 1920,
+   "height": 1088,
+   "batch_size": 1
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 11
+  }
+ },
+ "smp": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "sig": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 6,
+   "width": 1920,
+   "height": 1088
+  }
+ },
+ "cfg": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "rp1",
+    0
+   ],
+   "negative": [
+    "rn1",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "run": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "cfg",
+    0
+   ],
+   "sampler": [
+    "smp",
+    0
+   ],
+   "sigmas": [
+    "sig",
+    0
+   ],
+   "latent_image": [
+    "latent",
+    0
+   ]
+  }
+ },
+ "dec": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "run",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "dec",
+    0
+   ],
+   "filename_prefix": "zelda_ui/title_1_sketch"
+  }
+ }
+}

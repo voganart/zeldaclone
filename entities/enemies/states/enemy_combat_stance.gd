@@ -103,14 +103,26 @@ func physics_update(delta: float) -> void:
 	var gap = to_target.length()
 	if gap > slot_reach_distance:
 		var close = gap < 3.0
-		enemy.set_move_mode("strafe" if close else "chase")
+		if close:
+			_update_step_mode()
+		else:
+			enemy.set_move_mode("chase")
 		_move_to(target, strafe_speed if close else enemy.run_speed, delta)
 	else:
-		enemy.set_move_mode("strafe")
 		enemy.nav_agent.set_velocity(Vector3.ZERO)
 
 	enemy.handle_rotation(delta, player_pos, enemy.combat_rotation_speed)
 	enemy.update_movement_animation(delta)
+
+# В strafe есть только боковые шаги: вперёд/назад играем ходьбой, иначе враг скользит в стойке
+func _update_step_mode() -> void:
+	var local_vel: Vector3 = enemy.global_transform.basis.inverse() * enemy.velocity
+	var side := absf(local_vel.x)
+	var front := absf(local_vel.z)
+	if front > 0.3 and front > side * 1.5:
+		enemy.set_move_mode("chase")
+	elif side > 0.3 and side > front * 1.5:
+		enemy.set_move_mode("strafe")
 
 func _move_to(target: Vector3, speed: float, delta: float) -> void:
 	path_timer -= delta

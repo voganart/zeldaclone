@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/settings_panel.gd" id="1"]
+
+[node name="SettingsPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.07, 0.12, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "ui_settings"
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="MasterLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ui_volume_master"
+
+[node name="MasterSlider" type="HSlider" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(280, 40)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.0
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="MasterValue" type="Label" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(76, 0)
+auto_translate_mode = 2
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ui_volume_music"
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(280, 40)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.0
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="MusicValue" type="Label" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(76, 0)
+auto_translate_mode = 2
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ui_volume_sfx"
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(280, 40)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.0
+max_value = 100.0
+step = 5.0
+value = 100.0
+
+[node name="SfxValue" type="Label" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(76, 0)
+auto_translate_mode = 2
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="LookLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ui_look_sensitivity"
+
+[node name="LookSlider" type="HSlider" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(280, 40)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 20.0
+max_value = 300.0
+step = 5.0
+value = 100.0
+
+[node name="LookValue" type="Label" parent="Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(76, 0)
+auto_translate_mode = 2
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="LanguageRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/LanguageRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ui_language"
+
+[node name="BtnLanguage" type="Button" parent="Center/Panel/VBox/LanguageRow"]
+custom_minimum_size = Vector2(240, 0)
+auto_translate_mode = 2
+layout_mode = 2
+text = "English"
+
+[node name="BtnBack" type="Button" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "ui_back"

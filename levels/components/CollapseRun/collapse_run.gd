@@ -1,10 +1,13 @@
 class_name CollapseRun
 extends Node3D
 
-## «Сбой»: после победы на арене из пустоты поднимается дорожка из хрупких
-## камней (дочерние MovingPlatform в узле Stones), которые рушатся под ногами.
+## Путь после арены: победа пробуждает печать, удар о землю по ней поднимает
+## из пустоты дорожку хрупких камней (узел Stones) и открывает врата вдали.
 
 @export var arena: Node
+@export var seal: Node3D
+@export var gate: Node3D
+@export var seal_hint: Area3D ## Подсказка у печати, видна только пока печать ждёт удара
 @export var rise_depth: float = 12.0
 @export var rise_time: float = 0.6
 @export var rise_interval: float = 0.15
@@ -23,17 +26,24 @@ func _ready() -> void:
 			_stones.append(child)
 			_rest_positions.append(child.position)
 
-	var already_cleared: bool = arena != null and arena.get("is_cleared") == true
-	if already_cleared:
+	if SaveManager.is_persistent_id_complete(seal.persistent_id):
+		seal.set_done()
+		gate.is_open = true
+		_set_hint_active(false)
 		return
 	for i in _stones.size():
 		_set_stone_active(_stones[i], false)
 		_stones[i].position = _rest_positions[i] + Vector3.DOWN * rise_depth
-	if arena and arena.has_signal("cleared"):
-		arena.cleared.connect(start)
+	_set_seal_available(arena.is_cleared)
+	arena.cleared.connect(_set_seal_available.bind(true))
+	seal.activated.connect(start)
 
 
 func start() -> void:
+	_set_hint_active(false)
+	SaveManager.complete_persistent_id(seal.persistent_id)
+	GameEvents.save_feedback_requested.emit(&"level_path_opened")
+	gate.open()
 	_rumble()
 	for i in _stones.size():
 		var stone := _stones[i]
@@ -43,6 +53,16 @@ func start() -> void:
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await get_tree().create_timer(rise_interval).timeout
 		if not is_inside_tree(): return
+
+
+func _set_seal_available(value: bool) -> void:
+	seal.set_available(value)
+	_set_hint_active(value)
+
+
+func _set_hint_active(value: bool) -> void:
+	if seal_hint:
+		seal_hint.set_deferred("monitoring", value)
 
 
 func _rumble() -> void:

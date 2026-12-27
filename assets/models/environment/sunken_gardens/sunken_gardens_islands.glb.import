@@ -1,0 +1,128 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://dgvakui3c77xq"
+path="res://.godot/imported/sunken_gardens_islands.glb-2f28ab7b580c4708339a5266b57f369c.scn"
+
+[deps]
+
+source_file="res://assets/models/environment/sunken_gardens/sunken_gardens_islands.glb"
+dest_files=["res://.godot/imported/sunken_gardens_islands.glb-2f28ab7b580c4708339a5266b57f369c.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"GardenIsland": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_island.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_island.tres"
+}
+},
+"meshes": {
+"sunken_gardens_islands_Island_Arena": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_Arena.res",
+"save_to_file/path": "uid://bjt2wi5k5o2hm"
+},
+"sunken_gardens_islands_Island_Columns": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_Columns.res",
+"save_to_file/path": "uid://f6xhm8a6oyx1"
+},
+"sunken_gardens_islands_Island_Gate": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_Gate.res",
+"save_to_file/path": "uid://b378tygpx2ska"
+},
+"sunken_gardens_islands_Island_Greenhouse": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_Greenhouse.res",
+"save_to_file/path": "uid://cxxat5dq4ofbk"
+},
+"sunken_gardens_islands_Island_LotusIsle": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_LotusIsle.res",
+"save_to_file/path": "uid://bc7xxtx5c2vpi"
+},
+"sunken_gardens_islands_Island_Planters": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_Planters.res",
+"save_to_file/path": "uid://bwcbr1llvqxmi"
+},
+"sunken_gardens_islands_Island_SideRock": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_SideRock.res",
+"save_to_file/path": "uid://g3be484kpkes"
+},
+"sunken_gardens_islands_Island_Start": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/sunken_gardens/meshes/Island_Start.res",
+"save_to_file/path": "uid://c8iu0rjia6uab"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

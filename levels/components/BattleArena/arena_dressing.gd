@@ -6,6 +6,8 @@ extends Node3D
 ## Генерируется кодом (виден и в редакторе), в сцену не сохраняется.
 ## В бою свет переключается с Амбдулиры (бирюза) на Ткакамчу (красный).
 
+const PILLAR_LAYER := 128 # Trees
+
 @export var radius: float = 9.0:
 	set(value):
 		radius = value
@@ -32,6 +34,8 @@ extends Node3D
 
 var _lights: Array[OmniLight3D] = []
 var _ring_material: StandardMaterial3D
+var _ring: MeshInstance3D
+var _hulls: Dictionary[Mesh, PackedVector3Array] = {}
 var _generated: Node3D
 
 
@@ -46,9 +50,15 @@ func set_active(value: bool) -> void:
 	for light in _lights:
 		tween.tween_property(light, "light_color", color, 0.4)
 		tween.tween_property(light, "light_energy", energy, 0.4)
-	if _ring_material:
-		tween.tween_property(_ring_material, "emission", color, 0.4)
-		tween.tween_property(_ring_material, "albedo_color", color, 0.4)
+	# Круг только зовёт на арену: в бою границу показывает барьер
+	if value and _ring:
+		tween.tween_property(_ring, "transparency", 1.0, 0.4)
+		tween.chain().tween_callback(hide_ring)
+
+
+func hide_ring() -> void:
+	if _ring:
+		_ring.visible = false
 
 
 func _rebuild() -> void:
@@ -83,7 +93,27 @@ func _build_ring() -> void:
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.scale = Vector3(1.0, 0.15, 1.0)
 	ring.position.y = 0.05
+	_ring = ring
 	_generated.add_child(ring)
+
+
+# Выпуклая оболочка: камни наклонены, цилиндр по габаритам торчал бы из них стеной
+func _add_pillar_collision(pillar: MeshInstance3D) -> void:
+	if not _hulls.has(pillar.mesh):
+		_hulls[pillar.mesh] = pillar.mesh.create_convex_shape(true, true).points
+	var points: PackedVector3Array = _hulls[pillar.mesh].duplicate()
+	for i in points.size():
+		points[i] *= pillar.scale
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = points
+	var shape := CollisionShape3D.new()
+	shape.shape = hull
+	var body := StaticBody3D.new()
+	body.collision_layer = PILLAR_LAYER
+	body.collision_mask = 0
+	body.add_child(shape)
+	body.transform = Transform3D(Basis(Vector3.UP, pillar.rotation.y), pillar.position)
+	_generated.add_child(body)
 
 
 func _build_pillars() -> void:
@@ -105,6 +135,7 @@ func _build_pillars() -> void:
 			pillar.rotation.y = rng.randf() * TAU
 			pillar.scale = pillar_scale * rng.randf_range(0.85, 1.15)
 			_generated.add_child(pillar)
+			_add_pillar_collision(pillar)
 
 		var light := OmniLight3D.new()
 		light.light_color = idle_color

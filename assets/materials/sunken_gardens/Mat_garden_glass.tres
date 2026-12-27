@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.62, 0.95, 0.92, 0.38)
+metallic_specular = 0.8
+roughness = 0.08
+rim_enabled = true
+rim = 0.6
+rim_tint = 0.3

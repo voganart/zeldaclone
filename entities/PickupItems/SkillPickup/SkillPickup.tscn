@@ -8,13 +8,13 @@
 [node name="SkillPickup" unique_id=2084096803 instance=ExtResource("1_trwwm")]
 script = ExtResource("2_gqfab")
 skill_id = &""
-immunity_time = 0.3
+immunity_time = 0.9
 collect_vfx_index = 4
 sound_streams = Array[AudioStream]([ExtResource("3_w1e1n")])
 randomize_pitch = false
 attraction_start_speed = 1.0
 attraction_acceleration = 10.0
-attraction_radius = 2.0
+attraction_radius = 9.0
 
 [node name="OmniLight3D" parent="." index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.026211917, 0.52753747, 0)

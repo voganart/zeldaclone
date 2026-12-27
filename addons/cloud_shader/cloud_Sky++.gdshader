@@ -267,7 +267,7 @@ float sun_disc(vec3 eyedir, vec3 sundir, float theta_r) {
 }
 
 float rand(vec2 co){
-    return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+	return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
 float sdf_sphere(vec3 ray_origin, vec3 sphere_origin, float sphere_radius) {
@@ -346,9 +346,9 @@ float shade(vec3 light_dir, vec3 point) {
 }
 
 vec2 spherical_uv_projection(vec3 normal, float shift) {
-    float u = 0.5 + atan(normal.z, normal.x) / (2.0 * PI) + shift;
-    float v = 0.5 - asin(normal.y) / PI;
-    return vec2(u, v);
+	float u = 0.5 + atan(normal.z, normal.x) / (2.0 * PI) + shift;
+	float v = 0.5 - asin(normal.y) / PI;
+	return vec2(u, v);
 }
 
 float take_cloud_sample(vec3 coord) {
@@ -367,8 +367,8 @@ float take_cloud_sample(vec3 coord) {
 }
 
 float henyey_greenstein(float a, float g) {
-    float g2 = g*g;
-    return (1.0 - g2) / (4.0 * PI * pow(1.0 + g2 - 2.0*g*a, 1.5));
+	float g2 = g*g;
+	return (1.0 - g2) / (4.0 * PI * pow(1.0 + g2 - 2.0*g*a, 1.5));
 }
 
 float light_march(vec3 ray_origin, vec3 ray_direction, vec3 sun_direction) {
@@ -438,12 +438,12 @@ vec4 ray_march_clouds(vec3 start_point, vec3 direction, vec3 ambient_color, vec2
 }
 
 vec3 jitter_ray_origin(vec3 origin, vec3 direction, vec2 noise_sample, float amount) {
-    vec3 up = abs(direction.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-    vec3 tangent = normalize(cross(up, direction));
-    vec3 bitangent = normalize(cross(direction, tangent));
+	vec3 up = abs(direction.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+	vec3 tangent = normalize(cross(up, direction));
+	vec3 bitangent = normalize(cross(direction, tangent));
 
-    vec2 offset2D = (noise_sample - 0.5) * amount;
-    return origin + tangent * offset2D.x + bitangent * offset2D.y;
+	vec2 offset2D = (noise_sample - 0.5) * amount;
+	return origin + tangent * offset2D.x + bitangent * offset2D.y;
 }
 
 vec3 rainbow(vec3 eyedir, vec3 transmittance, vec4 clouds) {

@@ -54,12 +54,15 @@ func physics_update(delta: float) -> void:
 	# --------------------
 
 	# 1. АТАКА
-	if player.input_handler.check_attack():
+	# Буфер тратим только когда удар возможен, иначе нажатие во время отката теряется
+	if player.input_handler.is_attack_pressed:
 		_stop_dance_logic()
 		if player.ground_slam_ability.can_slam():
+			player.input_handler.check_attack()
 			transitioned.emit(self, GameConstants.STATE_SLAM)
 			return
 		elif player.can_attack:
+			player.input_handler.check_attack()
 			transitioned.emit(self, GameConstants.STATE_ATTACK)
 			return
 

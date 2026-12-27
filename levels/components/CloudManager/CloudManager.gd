@@ -45,15 +45,16 @@ func _ready():
 	if not Engine.is_editor_hint():
 		call_deferred("spawn_clouds")
 
-func _process(delta):
+# Физический тик, а не кадр: включена physics interpolation, она сама сглаживает движение
+func _physics_process(delta):
 	if Engine.is_editor_hint(): return
 
-	# 1. Вращение
-	rotate_y(deg_to_rad(rotation_speed * delta))
-	
+	var angle = deg_to_rad(rotation_speed * delta)
+
 	# Ленивый поиск игрока
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player")
+		rotate_y(angle)
 		return
 
 	var player_pos = player.global_position
@@ -63,14 +64,19 @@ func _process(delta):
 	if mode == 0:
 		# Двигаем ВЕСЬ контейнер за игроком по X и Z
 		# Y не трогаем, чтобы облака не прыгали вместе с прыжком игрока
-		global_position.x = player_pos.x
-		global_position.z = player_pos.z
+		# Одна запись transform: каждая запись обходит все облака с их мешами
+		var new_transform = global_transform
+		new_transform.basis = new_transform.basis.rotated(Vector3.UP, angle)
+		new_transform.origin.x = player_pos.x
+		new_transform.origin.z = player_pos.z
+		global_transform = new_transform
 		# Высоту можно зафиксировать или плавно менять, если уровень вертикальный
 		# global_position.y = lerp(global_position.y, player_pos.y, delta * 0.5)
 
 	# === РЕЖИМ 1: FLY THROUGH (БЕСКОНЕЧНЫЙ ПОЛЕТ) ===
 	# Мы летим сквозь облака, старые телепортируются вперед.
 	elif mode == 1:
+		rotate_y(angle)
 		for cloud in get_children():
 			if cloud.global_position.distance_squared_to(player_pos) > (recycle_radius * recycle_radius):
 				_respawn_single_cloud_near_player(cloud, player_pos)

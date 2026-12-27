@@ -10,6 +10,7 @@ var hit_time: float = 0.0
 var active_end_time: float = 0.0
 var direction_lock_time: float = 0.0
 var recovery_timer: float = 0.0
+var retreat_timer: float = 0.0
 var attack_phase: AttackPhase = AttackPhase.WINDUP
 
 # НАСТРОЙКА: За сколько секунд до удара показать "!"
@@ -20,6 +21,7 @@ var attack_phase: AttackPhase = AttackPhase.WINDUP
 @export var direction_lock_lead_time: float = 0.15
 @export var recovery_duration: float = 0.5
 @export var lunge_lead_time: float = 0.2 ## Рывок за столько секунд до удара
+@export var retreat_timeout: float = 4.0 ## Путь отхода перекрыт — возвращаемся в бой
 
 func enter() -> void:
 	enemy = entity as Enemy
@@ -139,9 +141,9 @@ func _get_hit_time_from_animation(anim_name: String) -> float:
 func _spawn_warning_icon(delay: float) -> void:
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
-	
-	# Если враг умер или его ударили во время ожидания - отмена
-	if state_machine.current_state != self: return
+		# Если враг умер или его ударили во время ожидания - отмена.
+		# Без ожидания не проверяем: внутри enter() current_state ещё старый
+		if state_machine.current_state != self or enemy.pending_death: return
 	
 	if enemy.has_node("AlertIndicator"):
 		# Показываем красный восклицательный знак на 0.4 сек
@@ -156,6 +158,7 @@ func _finish_attack() -> void:
 	if enemy.attack_component.should_tactical_retreat:
 		enemy.attack_component.calculate_retreat_target(enemy.player)
 		attack_phase = AttackPhase.RETREAT
+		retreat_timer = retreat_timeout
 	else:
 		transitioned.emit(self, GameConstants.STATE_CHASE)
 
@@ -184,6 +187,12 @@ func _handle_retreat(delta: float) -> void:
 			transitioned.emit(self, GameConstants.STATE_CHASE)
 		return
 
+	retreat_timer -= delta
+	if retreat_timer <= 0:
+		enemy.attack_component.clear_retreat_state()
+		transitioned.emit(self, GameConstants.STATE_CHASE)
+		return
+
 	# Фаза движения (враг убегает на позицию)
 	enemy.nav_agent.target_position = enemy.attack_component.tactical_retreat_target
 	enemy.nav_agent.max_speed = enemy.retreat_speed 
@@ -207,6 +216,7 @@ func on_damage_taken(is_heavy: bool = false) -> void:
 func exit() -> void:
 	is_performing_attack_anim = false
 	attack_phase = AttackPhase.RECOVERY
+	enemy.anim_controller.abort_attack() # иначе прерванный удар доигрывается впустую
 	AIDirector.return_attack_token(enemy)
 	if enemy.combat_component:
 		enemy.combat_component._stop_hitbox_monitoring()
@@ -214,13 +224,13 @@ func exit() -> void:
 func _delayed_lunge(delay: float, impulse: float) -> void:
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
-	if state_machine.current_state != self or not is_instance_valid(enemy):
+	if state_machine.current_state != self or not is_instance_valid(enemy) or enemy.pending_death:
 		return
 	var forward = enemy.global_transform.basis.z.normalized()
 	enemy.receive_push(forward * impulse)
 
 func _scripted_hit(delay: float) -> void:
 	await get_tree().create_timer(delay).timeout
-	if state_machine.current_state != self or not is_instance_valid(enemy):
+	if state_machine.current_state != self or not is_instance_valid(enemy) or enemy.pending_death:
 		return
 	enemy._check_attack_hit()

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/Column_Full.res" id="1_j07xv"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/Ivy_A.res" id="2_g3hce"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6jsfc"]
+size = Vector3(1.5, 0.45, 1.5)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_uomct"]
+height = 4.6
+radius = 0.55
+
+[node name="Body" type="StaticBody3D" unique_id=1978616261]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1881214361]
+mesh = ExtResource("1_j07xv")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2057697817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+shape = SubResource("BoxShape3D_6jsfc")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1128136563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+shape = SubResource("CylinderShape3D_uomct")
+
+[node name="Ivy" type="MeshInstance3D" parent="." unique_id=1507044897]
+cast_shadow = 0
+mesh = ExtResource("2_g3hce")

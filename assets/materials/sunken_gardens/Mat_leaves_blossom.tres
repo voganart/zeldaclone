@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/TreeWindShader.gdshader" id="1_io63j"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/_plants/alphas_01__0004s_0008_214.png" id="2_8ehph"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_io63j")
+shader_parameter/color_tint = Color(1, 0.62, 0.68, 1)
+shader_parameter/leaf_texture = ExtResource("2_8ehph")
+shader_parameter/leaf_shadow_color = Color(0.62, 0.22, 0.46, 1)
+shader_parameter/alpha_scissor = 0.5
+shader_parameter/normal_merge_strength = 1.0
+shader_parameter/transmission_strength = 5.0
+shader_parameter/shadow_softness = 0.6870000326325
+shader_parameter/gradient_height_min = 0.0
+shader_parameter/gradient_height_max = 1.0
+shader_parameter/spherical_center_color = Color(0.4, 0.05, 0.2, 1)
+shader_parameter/spherical_outer_color = Color(1, 0.8, 0.75, 1)
+shader_parameter/spherical_radius = 1.0000000475
+shader_parameter/spherical_center_offset = Vector3(0, 0, 0)
+shader_parameter/spherical_gradient_strength = 0.6000000285
+shader_parameter/wind_speed = 2.5
+shader_parameter/wind_strength = 0.05
+shader_parameter/wind_detail = 5.0
+shader_parameter/wind_direction = Vector3(1, 0, 0.5)

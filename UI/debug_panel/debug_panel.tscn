@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/debug_panel/debug_panel.gd" id="1_debug_panel"]
+[ext_resource type="Theme" path="res://ui/debug_panel/debug_theme.tres" id="2_debug_theme"]
 
 [node name="DebugPanel" type="CanvasLayer"]
 visible = false
@@ -12,6 +13,7 @@ anchors_preset = 6
 anchor_bottom = 1.0
 offset_right = 320.0
 grow_vertical = 2
+theme = ExtResource("2_debug_theme")
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2

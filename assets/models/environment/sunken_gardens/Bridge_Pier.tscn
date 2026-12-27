@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/Bridge_Pier.res" id="1_1ddx0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t6k7j"]
+size = Vector3(4.4, 0.7, 2.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m48o4"]
+size = Vector3(3.05, 0.5, 0.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_awrnu"]
+size = Vector3(2, 0.5, 0.34)
+
+[node name="Body" type="StaticBody3D" unique_id=1834383637]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1483853568]
+mesh = ExtResource("1_1ddx0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1854640091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.35, 0)
+shape = SubResource("BoxShape3D_t6k7j")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=941671261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.24, -1.36)
+shape = SubResource("BoxShape3D_m48o4")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1004495587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.24, 1.36)
+shape = SubResource("BoxShape3D_awrnu")

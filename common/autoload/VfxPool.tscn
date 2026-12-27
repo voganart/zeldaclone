@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://b7dqtyei1ggjx"]
+[gd_scene load_steps=14 format=3 uid="uid://b7dqtyei1ggjx"]
 
 [ext_resource type="Script" uid="uid://cghbw6nlcm2el" path="res://vfx/blood_splash/VfxPool.gd" id="1_8cm2a"]
 [ext_resource type="PackedScene" uid="uid://81ioj6luekxt" path="res://vfx/blood_splash/blood_splash.tscn" id="2_mpjbu"]
@@ -7,7 +7,15 @@
 [ext_resource type="PackedScene" uid="uid://dhw5djf47hw8l" path="res://vfx/PickupItemVfx/Heal_vfx.tscn" id="5_mpjbu"]
 [ext_resource type="PackedScene" uid="uid://ck8or4s38s7a3" path="res://vfx/PickupItemVfx/Vabo_vfx.tscn" id="6_ooko2"]
 [ext_resource type="PackedScene" uid="uid://dgdpjgd2jkh42" path="res://vfx/jump_dust/jump_dust.tscn" id="7_17fw4"]
+[ext_resource type="PackedScene" path="res://vfx/hit_impact/hit_impact.tscn" id="8_hit_impact"]
+[ext_resource type="PackedScene" path="res://vfx/hit_impact/hit_impact_heavy.tscn" id="9_hit_impact_heavy"]
+[ext_resource type="PackedScene" path="res://vfx/roll_dust/roll_dust.tscn" id="10_roll_dust"]
+[ext_resource type="PackedScene" path="res://vfx/dash_burst/dash_burst.tscn" id="11_dash_burst"]
+[ext_resource type="PackedScene" path="res://vfx/perfect_dodge/perfect_dodge.tscn" id="12_perfect_dodge"]
+[ext_resource type="PackedScene" path="res://entities/enemies/spawners/EnemyPortal.tscn" id="13_enemy_portal"]
 
 [node name="VfxPooll" type="Node" groups=["vfx_pool"]]
 script = ExtResource("1_8cm2a")
-effect_scenes = Array[PackedScene]([ExtResource("2_mpjbu"), ExtResource("3_ooko2"), ExtResource("4_17fw4"), ExtResource("5_mpjbu"), ExtResource("6_ooko2"), ExtResource("7_17fw4")])
+effect_scenes = Array[PackedScene]([ExtResource("2_mpjbu"), ExtResource("3_ooko2"), ExtResource("4_17fw4"), ExtResource("5_mpjbu"), ExtResource("6_ooko2"), ExtResource("7_17fw4"), ExtResource("8_hit_impact"), ExtResource("9_hit_impact_heavy"), ExtResource("10_roll_dust"), ExtResource("11_dash_burst"), ExtResource("12_perfect_dodge"), ExtResource("13_enemy_portal")])
+pool_sizes = PackedInt32Array(6, 0, 2, 4, 4, 6, 8, 4, 3, 2, 2, 0)
+effect_lifetimes = PackedFloat32Array(0.8, 4, 2.5, 2.5, 2.5, 0.8, 0.5, 0.7, 0.7, 0.6, 0.8, 1.0)

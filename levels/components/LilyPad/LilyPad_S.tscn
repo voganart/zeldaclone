@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/LilyPad/lily_pad.gd" id="1_anped"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/LilyPad_S.res" id="2_1awnu"]
+[ext_resource type="Material" path="res://assets/materials/sunken_gardens/Mat_lily_ripple.tres" id="3_5ylcv"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g4ohx"]
+height = 0.3
+radius = 1.2125
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cykre"]
+height = 0.4
+radius = 1.2125
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_c1hk5"]
+material = ExtResource("3_5ylcv")
+size = Vector2(5.25, 5.25)
+
+[node name="LilyPad" type="AnimatableBody3D" unique_id=1125510778]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("1_anped")
+pad_radius = 1.25
+
+[node name="Visual" type="Node3D" parent="." unique_id=23687480]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visual" unique_id=1932524052]
+mesh = ExtResource("2_1awnu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=609404394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+shape = SubResource("CylinderShape3D_g4ohx")
+
+[node name="Sensor" type="Area3D" parent="." unique_id=332792014]
+collision_layer = 0
+collision_mask = 5
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sensor" unique_id=1783243699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("CylinderShape3D_cykre")
+
+[node name="Ripple" type="MeshInstance3D" parent="." unique_id=747540398]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_c1hk5")

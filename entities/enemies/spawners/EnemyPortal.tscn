@@ -1,78 +1,158 @@
-[gd_scene load_steps=7 format=3 uid="uid://cj4x4r8m3w7u0"]
+[gd_scene format=3 uid="uid://cj4x4r8m3w7u0"]
 
 [ext_resource type="Script" uid="uid://bc3ljnydcbg6n" path="res://entities/enemies/spawners/enemy_portal.gd" id="1_f7rdj"]
+[ext_resource type="Material" path="res://assets/materials/keeper_props/Mat_portal_hostile.tres" id="2_disc"]
+[ext_resource type="ArrayMesh" path="res://assets/models/interactive/keeper_props/meshes/Rune_Circle.res" id="3_runes"]
+[ext_resource type="Material" path="res://assets/materials/keeper_props/Mat_portal_rune.tres" id="4_rune_mat"]
+[ext_resource type="Material" path="res://assets/materials/keeper_props/Mat_mote.tres" id="5_mote"]
+[ext_resource type="Texture2D" path="res://assets/materials/keeper_props/Ramp_mote.tres" id="6_ramp"]
+[ext_resource type="Shader" path="res://vfx/shared/burst_star.gdshader" id="7_star"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_heavy_01.wav" id="8_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_whoosh_heavy_03.wav" id="9_close"]
 
-[sub_resource type="SphereMesh" id="SphereMesh_56tx5"]
+[sub_resource type="QuadMesh" id="Mesh_disc"]
+material = ExtResource("2_disc")
+size = Vector2(3.3, 3.3)
 
-[sub_resource type="Animation" id="Animation_f7rdj"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Visuals/MeshInstance3D:transparency")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [1.0]
-}
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.3), 0.0, 3.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), -1.5, 0.0, 0, 0]
+point_count = 3
 
-[sub_resource type="Animation" id="Animation_56tx5"]
-resource_name = "open"
-length = 0.5
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Visuals/MeshInstance3D:transparency")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [1.0, 0.0]
-}
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
 
-[sub_resource type="Animation" id="Animation_4p0fd"]
-resource_name = "close"
-length = 0.5
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Visuals/MeshInstance3D:transparency")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [0.0, 1.0]
-}
+[sub_resource type="QuadMesh" id="Mesh_spark"]
+material = ExtResource("5_mote")
+size = Vector2(0.14, 0.5)
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_4p0fd"]
-_data = {
-&"RESET": SubResource("Animation_f7rdj"),
-&"close": SubResource("Animation_4p0fd"),
-&"open": SubResource("Animation_56tx5")
-}
+[sub_resource type="ParticleProcessMaterial" id="Process_sparks"]
+lifetime_randomness = 0.3
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.6
+emission_ring_radius = 2.3
+emission_ring_inner_radius = 1.8
+direction = Vector3(0, 0, 1)
+spread = 180.0
+initial_velocity_max = 0.2
+radial_velocity_min = -2.5
+radial_velocity_max = -1.5
+gravity = Vector3(0, 0, 0)
+radial_accel_min = -8.0
+radial_accel_max = -5.0
+tangential_accel_min = 4.0
+tangential_accel_max = 7.0
+scale_min = 0.5
+scale_max = 1.0
+scale_curve = SubResource("CurveTexture_grow")
+color = Color(1, 0.55, 0.2, 1)
+color_ramp = ExtResource("6_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_burst"]
+lifetime_randomness = 0.4
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.2
+emission_ring_radius = 1.2
+emission_ring_inner_radius = 0.8
+direction = Vector3(0, 0, 1)
+spread = 180.0
+initial_velocity_min = 0.5
+initial_velocity_max = 2.0
+radial_velocity_min = 3.0
+radial_velocity_max = 6.0
+gravity = Vector3(0, -3, 0)
+damping_min = 4.0
+damping_max = 6.0
+scale_min = 0.5
+scale_max = 1.1
+scale_curve = SubResource("CurveTexture_grow")
+color = Color(1, 0.6, 0.25, 1)
+color_ramp = ExtResource("6_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_still"]
+angle_max = 360.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Material_flash"]
+render_priority = 1
+shader = ExtResource("7_star")
+shader_parameter/core_color = Color(1.4, 1.25, 0.9, 1)
+shader_parameter/edge_color = Color(1.5, 0.4, 0.1, 1)
+shader_parameter/spikes = 8.0
+shader_parameter/inner_radius = 0.3
+shader_parameter/camera_offset = 0.6
+
+[sub_resource type="QuadMesh" id="Mesh_flash"]
+material = SubResource("Material_flash")
+size = Vector2(2.4, 2.4)
 
 [node name="EnemyPortal" type="Node3D"]
+physics_interpolation_mode = 2
 script = ExtResource("1_f7rdj")
+open_sound = ExtResource("8_open")
+close_sound = ExtResource("9_close")
+
+[node name="Runes" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.08, 0)
+material_override = ExtResource("4_rune_mat")
+cast_shadow = 0
+mesh = ExtResource("3_runes")
 
 [node name="Visuals" type="Node3D" parent="."]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 0)
-transparency = 1.0
-mesh = SubResource("SphereMesh_56tx5")
+[node name="Disc" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_disc")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.6)
+light_color = Color(1, 0.25, 0.08, 1)
+light_energy = 0.0
+light_specular = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+omni_range = 5.0
+
+[node name="Sparks" type="GPUParticles3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.05)
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.6
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+local_coords = true
+transform_align = 3
+process_material = SubResource("Process_sparks")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Burst" type="GPUParticles3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.1)
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+transform_align = 3
+process_material = SubResource("Process_burst")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Flash" type="GPUParticles3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.1)
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.2
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+transform_align = 1
+process_material = SubResource("Process_still")
+draw_pass_1 = SubResource("Mesh_flash")
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_4p0fd")
-}
-autoplay = "open"

@@ -53,7 +53,11 @@ func reset_progress() -> void:
 
 
 func unlock_ability(ability_name: StringName) -> bool:
-	return set_ability_unlocked(ability_name, true)
+	if not set_ability_unlocked(ability_name, true):
+		return false
+	# Только находка игрока: чит-панель и тестовая арена обходятся без оповещения
+	ability_unlocked.emit(ability_name)
+	return true
 
 
 func set_ability_unlocked(
@@ -64,8 +68,6 @@ func set_ability_unlocked(
 	if not abilities.has(key) or bool(abilities[key]) == unlocked:
 		return false
 	abilities[key] = unlocked
-	if unlocked:
-		ability_unlocked.emit(ability_name)
 	ability_state_changed.emit(ability_name, unlocked)
 	return true
 

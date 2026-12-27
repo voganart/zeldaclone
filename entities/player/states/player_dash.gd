@@ -7,6 +7,7 @@ func enter() -> void:
 	# Логика рывка (физика, звук)
 	player.air_dash_ability.perform_dash()
 	player.sfx_dash.play_random()
+	VfxPool.spawn_effect(9, player.global_position + Vector3(0, 1.0, 0), Vector3(0, player.rotation.y, 0))
 	
 	# Анимацию запускает сам компонент Ability через вызов trigger_air_dash()
 	# Но так как State изолирован, убедимся, что вызов идет корректно:

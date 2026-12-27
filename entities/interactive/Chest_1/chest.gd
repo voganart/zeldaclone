@@ -29,11 +29,22 @@ var _restoring_persistent_state := false
 
 func _ready() -> void:
 	persistent_state.persistent_id = persistent_id
-	if persistent_state.is_completed():
+	if persistent_state.is_completed() and not _has_unclaimed_skill():
 		_apply_persistent_open_state()
 		return
 	if interaction_area:
 		interaction_area.interact_callable = Callable(self, "_on_interact")
+
+# Сундук открыли, а способность не подобрали: отдаём её ещё раз, иначе дальше не пройти
+func _has_unclaimed_skill() -> bool:
+	for loot_entry in loot_entries:
+		if (
+			loot_entry
+			and not loot_entry.ability_id.is_empty()
+			and not PlayerData.is_ability_unlocked(loot_entry.ability_id)
+		):
+			return true
+	return false
 
 func _on_interact() -> void:
 	if is_opened: return

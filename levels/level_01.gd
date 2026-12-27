@@ -12,6 +12,8 @@ extends Node3D
 # Теперь тип TutorialManager должен быть виден (если файл сохранен)
 @export var tutorial_manager: TutorialManager 
 
+var _spawned_at_autosave := false
+
 func _ready() -> void:
 	PlayerData.current_level_path = scene_file_path
 	# ... (Код поиска камеры, как был раньше) ...
@@ -49,9 +51,12 @@ func _ready() -> void:
 	if current_player:
 		_setup_camera(current_player)
 		_setup_hud(current_player)
+		if _spawned_at_autosave:
+			_look_along(current_player)
 	
 	# ЗАПУСКАЕМ МУЗЫКУ УРОВНЯ
 	MusicBrain.play_level_music()
+	SceneManager.prewarm_direct_start()
 	
 func _spawn_player() -> CharacterBody3D:
 	var new_player = player_scene.instantiate()
@@ -72,6 +77,7 @@ func resolve_player_spawn_transform() -> Transform3D:
 				and node.has_method("get_spawn_transform")
 				and String(node.get("checkpoint_id")) == checkpoint_id
 			):
+				_spawned_at_autosave = node is AutosaveZone
 				return node.call("get_spawn_transform")
 	if player_start:
 		return player_start.global_transform
@@ -86,6 +92,13 @@ func _setup_camera(player_node: CharacterBody3D) -> void:
 	phantom_camera.look_at_target = null 
 	if phantom_camera.has_method("snap_to_target"):
 		phantom_camera.snap_to_target()
+
+# Камера смотрит туда же, куда герой: по +Z зоны сохранения, вперёд по уровню
+func _look_along(player_node: Node3D) -> void:
+	if not phantom_camera: return
+	var camera_rotation: Vector3 = phantom_camera.get_third_person_rotation()
+	camera_rotation.y = player_node.global_rotation.y + PI
+	phantom_camera.set_third_person_rotation(camera_rotation)
 
 func _setup_hud(player_node: CharacterBody3D) -> void:
 	if hud:

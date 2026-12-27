@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/beacon/beacon.gd" id="1_script"]
+[ext_resource type="Material" path="res://assets/materials/keeper_props/Mat_beacon.tres" id="2_mat"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_beam"]
+material = ExtResource("2_mat")
+center_offset = Vector3(0, 0.5, 0)
+
+[node name="Beacon" type="MeshInstance3D"]
+physics_interpolation_mode = 2
+transform = Transform3D(1.6, 0, 0, 0, 16, 0, 0, 0, 1.6, 0, 0, 0)
+cast_shadow = 0
+custom_aabb = AABB(-0.5, 0, -0.5, 1, 1, 1)
+gi_mode = 0
+mesh = SubResource("QuadMesh_beam")
+script = ExtResource("1_script")

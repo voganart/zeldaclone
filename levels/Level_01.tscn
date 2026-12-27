@@ -50,6 +50,13 @@
 [ext_resource type="Script" uid="uid://buucw8jystxgc" path="res://levels/components/CollapseRun/collapse_run.gd" id="51_collapse"]
 [ext_resource type="PackedScene" path="res://entities/interactive/LevelExit/LevelExit.tscn" id="52_exit"]
 [ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="53_weak"]
+[ext_resource type="PackedScene" path="res://entities/enemies/boss/ancient_guardian.tscn" id="54_boss"]
+[ext_resource type="PackedScene" path="res://entities/interactive/SlamSeal/SlamSeal.tscn" id="60_seal"]
+[ext_resource type="PackedScene" path="res://entities/interactive/LevelGate/LevelGate.tscn" id="61_gate"]
+[ext_resource type="PackedScene" path="res://levels/components/Level01Plants/Level01Plants.tscn" id="62_plants"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gate"]
+size = Vector3(2.4, 3, 0.8)
 
 [sub_resource type="Gradient" id="Gradient_c0er0"]
 offsets = PackedFloat32Array(0, 0.22, 0.26, 0.5, 0.74, 0.78, 1)
@@ -129,6 +136,7 @@ reference_frame = 2
 script = ExtResource("21_st04i")
 offset_step = 0.2
 consecutive_step_multiplier = 0.75
+use_computeshader = false
 restrict_height = true
 
 [sub_resource type="Resource" id="Resource_fbdqi"]
@@ -152,11 +160,6 @@ size = Vector3(228.14183, 104.04208, 214.02214)
 script = ExtResource("29_hr8er")
 item_index = 2
 ability_id = &"double_jump"
-
-[sub_resource type="Resource" id="Resource_38226"]
-script = ExtResource("29_hr8er")
-item_index = 2
-ability_id = &"ground_slam"
 
 [sub_resource type="Resource" id="Resource_k3iq2"]
 script = ExtResource("29_hr8er")
@@ -640,11 +643,11 @@ script = ExtResource("3_jygyi")
 [node name="MemoryNodes" type="Node3D" parent="." unique_id=484473458]
 
 [node name="AfterCrates" parent="MemoryNodes" unique_id=173905115 instance=ExtResource("42_memory")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.238995, -2.75, 2.8384361)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.238995, -3.05, 2.8384361)
 checkpoint_id = &"level_01_after_crates"
 
 [node name="Obstacles" parent="MemoryNodes" unique_id=843727666 instance=ExtResource("42_memory")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.60236, -2.75, -20.41361)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 59.60236, -3.05, -20.41361)
 checkpoint_id = &"level_01_obstacles"
 
 [node name="DebugOverlay" parent="." unique_id=438052665 instance=ExtResource("1_ueypv")]
@@ -801,18 +804,8 @@ spread_velocity = 3.0
 launch_force_min = 4.0
 launch_force_max = 8.0
 
-[node name="Chest5" parent="Chests" unique_id=2030445977 instance=ExtResource("36_r6k77")]
-transform = Transform3D(0.99389964, 0, -0.1102898, 0, 1.0000001, 0, 0.11028986, 0, 0.9938996, 101.63616, -22.111773, 57.60875)
-persistent_id = &"level_01_ground_slam"
-loot_entries = Array[Object]([SubResource("Resource_38226")])
-up_velocity_min = 5.0
-up_velocity_max = 8.0
-spread_velocity = 3.0
-launch_force_min = 4.0
-launch_force_max = 8.0
-
 [node name="Chest6" parent="Chests" unique_id=854669027 instance=ExtResource("36_r6k77")]
-transform = Transform3D(0.99389964, 0, -0.1102898, 0, 1.0000001, 0, 0.11028986, 0, 0.9938996, 103.18526, -22.111773, 60.618114)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, -21.1, 122)
 persistent_id = &"level_01_air_dash"
 loot_entries = Array[Object]([SubResource("Resource_k3iq2")])
 up_velocity_min = 5.0
@@ -822,7 +815,7 @@ launch_force_min = 4.0
 launch_force_max = 8.0
 
 [node name="Chest7" parent="Chests" unique_id=924289135 instance=ExtResource("36_r6k77")]
-transform = Transform3D(0.99389964, 0, -0.1102898, 0, 1.0000001, 0, 0.11028986, 0, 0.9938996, 104.57501, -22.111773, 63.501938)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.5, -9.1, 1.5)
 persistent_id = &"level_01_3_hit_combo"
 loot_entries = Array[Object]([SubResource("Resource_1i8ey")])
 up_velocity_min = 5.0
@@ -1579,29 +1572,34 @@ navigation_mesh = SubResource("NavigationMesh_g4v7s")
 [node name="island" parent="Zone06/NavigationRegion3D" unique_id=1886346956 instance=ExtResource("1_uw0fs")]
 transform = Transform3D(0.7858715, 0, 0.14968556, 0, 0.8000001, 0, -0.14968556, 0, 0.7858715, 0.28901672, 0, 0.23121643)
 
-[node name="BattleArena" parent="Zone06/NavigationRegion3D/island" unique_id=1608580133 node_paths=PackedStringArray("reward_node") instance=ExtResource("43_2fo6c")]
+[node name="BattleArena" parent="Zone06/NavigationRegion3D/island" unique_id=1608580133 instance=ExtResource("43_2fo6c")]
 transform = Transform3D(0.95930237, 0, 0.2823823, 0, 1, 0, -0.2823823, 0, 0.95930237, 0.5958023, 3.8146973e-06, 0.64356995)
 enemy_scene_to_spawn = ExtResource("43_r8j8t")
 portal_scene = ExtResource("44_ykjdn")
-wave_enemy_scenes = Array[PackedScene]([ExtResource("53_weak"), ExtResource("53_weak"), ExtResource("43_r8j8t")])
-waves = Array[int]([2, 3, 4])
-reward_node = NodePath("../../../../Chests/Chest7")
+wave_enemy_scenes = Array[PackedScene]([ExtResource("53_weak"), ExtResource("43_r8j8t"), ExtResource("54_boss")])
+wave_portal_scales = Array[float]([1.0, 1.0, 1.8])
+waves = Array[int]([3, 2, 1])
+reward_ability = &"ground_slam"
 persistent_id = &"level_01_arena"
 
 [node name="MovingPlatformRoot" parent="." unique_id=1566775427 instance=ExtResource("40_c0er0")]
 transform = Transform3D(-0.19149432, 0, 0.9814937, 0, 1, 0, -0.9814937, 0, -0.19149432, 115.63686, -10.036977, 11.050493)
 move_offset = Vector3(-10, 0, 0)
+pause_at_ends = 1.5
+travel_time = 3.2
 
 [node name="MovingPlatformRoot2" parent="." unique_id=2119860378 instance=ExtResource("40_c0er0")]
 transform = Transform3D(-0.5596849, 0, -0.82870567, 0, 1, 0, 0.82870567, 0, -0.5596849, 109.24886, -15.410415, 33.00996)
 move_offset = Vector3(-10, 5, 0)
-preview_progress = 0.817
-is_fragile = true
+pause_at_ends = 1.5
+travel_time = 3.2
 
 [node name="MovingPlatformRoot3" parent="." unique_id=54872993 instance=ExtResource("40_c0er0")]
 transform = Transform3D(-0.35734123, 0, -0.933974, 0, 1, 0, 0.933974, 0, -0.35734123, 103.43285, -18.41615, 46.27477)
 move_offset = Vector3(-10, 2.5, 0)
-preview_progress = 0.735
+pause_at_ends = 1.5
+travel_time = 3.2
+phase = 0.5
 
 [node name="EnemySpawner" parent="." unique_id=1164548512 instance=ExtResource("41_ueypv")]
 
@@ -1625,7 +1623,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, -4.9, -30)
 [node name="AutosaveZones" type="Node3D" parent="." unique_id=180735815]
 
 [node name="Zone04Entry" parent="AutosaveZones" unique_id=1172134540 instance=ExtResource("50_autosave")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, -5, -25.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, -5, -25.5)
 checkpoint_id = &"level_01_zone04"
 
 [node name="PlatformsStart" parent="AutosaveZones" unique_id=1261127664 instance=ExtResource("50_autosave")]
@@ -1633,13 +1631,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109, -9, 2.5)
 checkpoint_id = &"level_01_platforms"
 
 [node name="ArenaGate" parent="AutosaveZones" unique_id=404847127 instance=ExtResource("50_autosave")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, -22, 55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.8, -22, 52.8)
 checkpoint_id = &"level_01_arena_gate"
 
-[node name="CollapseRun" type="Node3D" parent="." unique_id=685397997 node_paths=PackedStringArray("arena")]
+[node name="CollapseRun" type="Node3D" parent="." unique_id=685397997 node_paths=PackedStringArray("arena", "seal", "gate", "seal_hint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, -22, 84.30278)
 script = ExtResource("51_collapse")
 arena = NodePath("../Zone06/NavigationRegion3D/island/BattleArena")
+seal = NodePath("SlamSeal")
+gate = NodePath("GateIsland/LevelGate")
+seal_hint = NodePath("SealHint")
 
 [node name="Stones" type="Node3D" parent="CollapseRun" unique_id=1855007976]
 
@@ -1695,5 +1696,69 @@ respawn_time = 2.5
 [node name="FinalLedge" parent="CollapseRun" unique_id=1587548589 instance=ExtResource("1_uw0fs")]
 transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 36.1034)
 
-[node name="LevelExit" parent="CollapseRun" unique_id=1229359541 instance=ExtResource("52_exit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 34)
+[node name="SlamSeal" parent="CollapseRun" instance=ExtResource("60_seal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -4.8)
+persistent_id = &"level_01_seal"
+
+[node name="SealHint" parent="CollapseRun" instance=ExtResource("38_f0gl8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -4.8)
+action_label_key = "seal_prompt"
+input_action = "first_attack"
+hint_offset = Vector3(0, 2.5, 0)
+
+[node name="DashHint" parent="CollapseRun" instance=ExtResource("38_f0gl8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 40.5)
+action_label_key = "air_dash_prompt"
+input_action = "run"
+hint_offset = Vector3(0, 2.5, 0)
+
+[node name="GateIsland" type="Node3D" parent="CollapseRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 67)
+
+[node name="island" parent="CollapseRun/GateIsland" instance=ExtResource("1_uw0fs")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="LevelGate" parent="CollapseRun/GateIsland" instance=ExtResource("61_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="LevelExit" parent="CollapseRun/GateIsland" node_paths=PackedStringArray("gate") instance=ExtResource("52_exit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 4)
+message_key = &"level_01_restored"
+next_level_path = "res://levels/Level_02_SunkenGardens.tscn"
+delay_before_menu = 1.8
+gate = NodePath("../LevelGate")
+
+[node name="CollisionShape3D" parent="CollapseRun/GateIsland/LevelExit" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_gate")
+
+[node name="Vegetation" type="Node3D" parent="CollapseRun/GateIsland"]
+
+[node name="Tree1_0" parent="CollapseRun/GateIsland/Vegetation" instance=ExtResource("34_8twap")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -9.5, -0.1, -3)
+
+[node name="Tree2_1" parent="CollapseRun/GateIsland/Vegetation" instance=ExtResource("37_d7mo5")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 9.8, -0.1, -1)
+
+[node name="Tree1_2" parent="CollapseRun/GateIsland/Vegetation" instance=ExtResource("34_8twap")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 10, -0.1, 6.5)
+
+[node name="Tree2_3" parent="CollapseRun/GateIsland/Vegetation" instance=ExtResource("37_d7mo5")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -10, -0.1, 5.5)
+
+[node name="Bush1_4" parent="CollapseRun/GateIsland/Vegetation" instance=ExtResource("35_okxh1")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -7.5, -0.1, -6.5)
+
+[node name="Bush2_5" parent="CollapseRun/GateIsland/Vegetation" instance=ExtResource("36_r3wh6")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 7.6, -0.1, -6)
+
+[node name="Bush1_6" parent="CollapseRun/GateIsland/Vegetation" instance=ExtResource("35_okxh1")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 6.5, -0.1, -9)
+
+[node name="Ledge" parent="AutosaveZones" instance=ExtResource("50_autosave")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, -21, 118)
+checkpoint_id = &"level_01_dash_ledge"
+
+[node name="Level01Plants" parent="." instance=ExtResource("62_plants")]
+
+[editable path="CollapseRun/GateIsland/LevelExit"]

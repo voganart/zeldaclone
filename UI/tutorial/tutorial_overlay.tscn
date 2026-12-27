@@ -1,18 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://d2l2i5saam18b"]
+[gd_scene load_steps=3 format=3 uid="uid://d2l2i5saam18b"]
 
 [ext_resource type="Script" uid="uid://doe5vd3wf73ol" path="res://ui/tutorial/tutorial_overlay.gd" id="1_12842"]
 [ext_resource type="PackedScene" uid="uid://2xlqag0oa1i6" path="res://ui/tutorial/TutorialRow.tscn" id="2_ctibj"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ctibj"]
-content_margin_left = 15.0
-content_margin_top = 15.0
-content_margin_right = 15.0
-content_margin_bottom = 15.0
-bg_color = Color(0, 0, 0, 0.70000005)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
 
 [node name="TutorialOverlay" type="Control"]
 layout_mode = 3
@@ -31,13 +20,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_bottom = 50
+theme_override_constants/margin_bottom = 96
 
 [node name="PanelContainer" type="PanelContainer" parent="MarginContainer"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
-theme_override_styles/panel = SubResource("StyleBoxFlat_ctibj")
+theme_type_variation = &"HintPanel"
 
 [node name="TutorialRow" parent="MarginContainer/PanelContainer" instance=ExtResource("2_ctibj")]
 layout_mode = 2

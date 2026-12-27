@@ -13,8 +13,11 @@ extends Node
 
 @export_group("Air Physics")
 @export var air_acceleration: float = 4.0 
-## Трение в воздухе. Ставим маленькое значение, чтобы инерция от платформы сохранялась.
-@export var air_friction: float = 0.5     
+## Торможение в воздухе без ввода. Маленькое, чтобы прыжок не «вяз».
+@export var air_friction: float = 3.0
+## Толчок вперёд при прыжке: с шага и с бега (между ними — плавно по текущей скорости).
+@export var walk_jump_speed: float = 3.8
+@export var run_jump_speed: float = 6.4
 
 @export_group("Physics Interaction")
 @export var push_force: float = 200.0 
@@ -46,14 +49,25 @@ func _ready() -> void:
 	if p and p.get_parent() is CharacterBody3D:
 		actor = p.get_parent()
 
+# Без порога звук приземления срабатывал бы на каждой кочке
+const LAND_SOUND_MIN_AIR_TIME: float = 0.25
+var air_time: float = 0.0
+
+# Скорость, которую прыжок держит в полёте, и скорость платформы, с которой ушли
+var air_speed: float = 0.0
+var air_carry: Vector2 = Vector2.ZERO
+var _floor_velocity: Vector2 = Vector2.ZERO
+
 func init(character: CharacterBody3D) -> void:
 	actor = character
+	# Скорость платформы переносим сами (air_carry), иначе она прибавится дважды
+	actor.platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 
 func unlock_double_jump():
 	max_jump_count = 2
 	print("MovementComponent: Double Jump Unlocked!")
 	
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not actor: return
 	
 	if actor.is_on_floor() and not was_on_floor:
@@ -63,7 +77,15 @@ func _physics_process(_delta: float) -> void:
 		
 		if actor.has_node("/root/VfxPool"):
 			VfxPool.spawn_effect(land_vfx_index, actor.global_position)
-			
+		if air_time > LAND_SOUND_MIN_AIR_TIME and actor.has_method("play_land_feedback"):
+			actor.play_land_feedback()
+	
+	if actor.is_on_floor():
+		air_time = 0.0
+		var platform_velocity: Vector3 = actor.get_platform_velocity()
+		_floor_velocity = Vector2(platform_velocity.x, platform_velocity.z)
+	else:
+		air_time += delta
 	was_on_floor = actor.is_on_floor()
 	_handle_pass_through()
 
@@ -86,6 +108,8 @@ func move(delta: float, input_dir: Vector2, target_speed: float, is_root_motion:
 			current_friction = air_friction # Здесь теперь используется низкое значение (0.5)
 
 		var velocity_2d = Vector2(actor.velocity.x, actor.velocity.z)
+		if not actor.is_on_floor():
+			velocity_2d -= air_carry # управляем относительно платформы, с которой прыгнули
 		
 		if input_dir != Vector2.ZERO:
 			# Если есть ввод, мы управляем персонажем
@@ -97,10 +121,10 @@ func move(delta: float, input_dir: Vector2, target_speed: float, is_root_motion:
 				var fric = max(current_friction, stop_speed)
 				velocity_2d = velocity_2d.move_toward(Vector2.ZERO, fric * delta)
 			else:
-				# В ВОЗДУХЕ тормозим ОЧЕНЬ МЕДЛЕННО (сохраняем инерцию платформы)
-				# velocity_2d.move_toward уменьшает длину вектора.
-				# С маленьким air_friction (0.5) скорость почти не падает.
 				velocity_2d = velocity_2d.move_toward(Vector2.ZERO, current_friction * delta)
+		
+		if not actor.is_on_floor():
+			velocity_2d += air_carry
 			
 		actor.velocity.x = velocity_2d.x
 		actor.velocity.z = velocity_2d.y
@@ -112,42 +136,41 @@ func jump(bonus_jump_allowed: bool = false) -> bool:
 	elif current_jump_count == max_jump_count and bonus_jump_allowed: can_jump = true
 	
 	if can_jump:
-		# === ИНЕРЦИЯ ПЛАТФОРМЫ (ИСПРАВЛЕНО) ===
-		# Мы добавляем скорость платформы к скорости игрока ТОЛЬКО в момент прыжка.
-		# Так как мы уходим с пола, move_and_slide перестанет нас тащить,
-		# но добавленная здесь скорость сохранится в actor.velocity благодаря низкому air_friction.
-		if actor.is_on_floor():
-			var platform_vel = _get_floor_velocity()
-			# Добавляем только X и Z, чтобы не портить высоту прыжка
-			actor.velocity.x += platform_vel.x
-			actor.velocity.z += platform_vel.z
-		# ======================================
-		
 		var multiplier = second_jump_multiplier if current_jump_count >= 1 else 1.0
 		actor.velocity.y = -jump_velocity * multiplier
 		
 		if current_jump_count >= 1:
 			if actor.has_node("/root/VfxPool"):
-				VfxPool.spawn_effect(jump_vfx_index, actor.global_position + Vector3(0, 0.5, 0))
+				VfxPool.spawn_effect(jump_vfx_index, actor.global_position + Vector3(0, 0.05, 0))
 		
 		current_jump_count += 1
 		return true
 	return false
 
-# Хелпер для получения скорости пола (ищем MovingPlatform)
-func _get_floor_velocity() -> Vector3:
-	var col_count = actor.get_slide_collision_count()
-	for i in range(col_count):
-		var col = actor.get_slide_collision(i)
-		var collider = col.get_collider()
-		
-		# Пытаемся найти переменную current_velocity у коллайдера или его родителя
-		if is_instance_valid(collider):
-			if "current_velocity" in collider:
-				return collider.current_velocity
-			elif collider.get_parent() and "current_velocity" in collider.get_parent():
-				return collider.get_parent().current_velocity
-	return Vector3.ZERO
+## Начало полёта. jumped = false — сошли с края или закончили рывок.
+func begin_air(input_dir: Vector2, jumped: bool) -> void:
+	# После рывка игрок давно не на платформе, её скорость уже не нужна
+	air_carry = _floor_velocity if air_time < 0.2 else Vector2.ZERO
+	var velocity_2d := Vector2(actor.velocity.x, actor.velocity.z)
+	
+	if jumped and input_dir.length() > 0.2:
+		var run_ratio := clampf(inverse_lerp(walk_speed, run_speed, velocity_2d.length()), 0.0, 1.0)
+		velocity_2d = input_dir.normalized() * lerpf(walk_jump_speed, run_jump_speed, run_ratio)
+	velocity_2d = velocity_2d.limit_length(run_jump_speed)
+	
+	air_speed = maxf(velocity_2d.length(), walk_speed)
+	_set_air_velocity(velocity_2d)
+
+## Второй прыжок даёт новый толчок и позволяет сменить направление.
+func redirect_air(input_dir: Vector2) -> void:
+	if input_dir.length() <= 0.2:
+		return
+	air_speed = maxf(air_speed, walk_jump_speed)
+	_set_air_velocity(input_dir.normalized() * air_speed)
+
+func _set_air_velocity(velocity_2d: Vector2) -> void:
+	actor.velocity.x = velocity_2d.x + air_carry.x
+	actor.velocity.z = velocity_2d.y + air_carry.y
 
 func rotate_towards(delta: float, direction: Vector2, speed_modifier: float = 1.0) -> void:
 	if not actor: return

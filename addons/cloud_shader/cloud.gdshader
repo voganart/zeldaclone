@@ -76,8 +76,8 @@ vec3 voronoi( in vec3 x ){
 		} else if( d < res.y ) {
 			res.y = d;
 		}
-    }
-    return vec3( sqrt( res ), abs(id) );
+	}
+	return vec3( sqrt( res ), abs(id) );
 }
 
 // https://stackoverflow.com/questions/18558910/direction-vector-to-rotation-matrix

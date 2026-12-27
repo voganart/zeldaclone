@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/environment/generated/moss_stone.png" id="1"]
+
+[resource]
+resource_name = "Mat_gen_moss_stone"
+albedo_texture = ExtResource("1")
+roughness = 0.9
+metallic_specular = 0.3

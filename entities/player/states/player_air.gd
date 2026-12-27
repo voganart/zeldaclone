@@ -17,6 +17,7 @@ func enter() -> void:
 		player.set_jump_state("Start")
 	else:
 		player.set_jump_state("Mid")
+		player.movement_component.begin_air(player.get_movement_vector(), false)
 	
 	_coyote_timer = coyote_time if player.current_jump_count == 0 else 0.0
 
@@ -33,7 +34,7 @@ func physics_update(delta: float) -> void:
 	
 	# Управление в воздухе
 	var input_vec = player.get_movement_vector()
-	player.apply_movement_velocity(delta, input_vec, player.base_speed)
+	player.apply_movement_velocity(delta, input_vec, player.movement_component.air_speed)
 	player.rot_char(delta)
 	player.tilt_character(delta) 
 	# --- ПЕРЕХОДЫ ---
@@ -64,8 +65,10 @@ func physics_update(delta: float) -> void:
 			player.set_jump_state("Start") # Рестарт анимации прыжка
 			
 	# Air Dash
-	if player.input_handler.is_run_pressed: 
+	# По нажатию, а не по удержанию: иначе прыжок на бегу сразу тратит рывок
+	if player.input_handler.is_roll_buffered:
 		if player.air_dash_ability.can_dash():
+			player.input_handler.check_roll()
 			transitioned.emit(self, GameConstants.STATE_DASH)
 			return
 			

@@ -49,8 +49,8 @@ extends CharacterBody3D
 
 @export_group("Perfect Dodge")
 @export var perfect_dodge_window: float = 0.3 # Секунды с начала Roll
-@export var perfect_dodge_slowmo_scale: float = 0.25
-@export var perfect_dodge_slowmo_time: float = 0.35
+@export var perfect_dodge_slowmo_scale: float = 0.45
+@export var perfect_dodge_slowmo_time: float = 0.1
 @export var perfect_charge_damage_multiplier: float = 2.0
 @export var perfect_charge_lifetime: float = 5.0
 @export var perfect_charge_color: Color = Color(1.0, 0.25, 0.08)
@@ -88,6 +88,10 @@ var roll_col_y: float = 0.45
 @onready var sfx_hurt = $SoundBank/SfxHurt
 @onready var sfx_dash = $SoundBank/SfxDash
 @onready var sfx_slam_impact = $SoundBank/SfxSlamImpact
+@onready var sfx_attack_heavy = $SoundBank/SfxAttackHeavy
+@onready var sfx_prop_hit = $SoundBank/SfxPropHit
+@onready var sfx_perfect_dodge = $SoundBank/SfxPerfectDodge
+@onready var sfx_land = $SoundBank/SfxLand
 
 @onready var shape_cast: ShapeCast3D = get_node_or_null("RollSafetyCast")
 @onready var wall_detector: ShapeCast3D = $AttackWallDetector 
@@ -128,6 +132,9 @@ var current_rm_velocity: Vector3 = Vector3.ZERO
 var current_wall_push_velocity: Vector3 = Vector3.ZERO
 
 var root_motion_speed_factor: float = 1.0
+
+const PUNCH_TRAIL_SCRIPT = preload("res://vfx/punch_trail/punch_trail.gd")
+var _punch_trails: Array[Node3D] = []
 
 var cached_camera: Camera3D = null
 var debug_flight_active: bool = false
@@ -236,6 +243,8 @@ func _ready() -> void:
 	last_safe_global_position = global_position 
 	movement_component.init(self)
 	combat_component.init(self)
+	combat_component.hit_landed.connect(_on_hit_landed)
+	_setup_punch_trails()
 	
 	if collision_shape and collision_shape.shape is CapsuleShape3D:
 		default_col_height = collision_shape.shape.height
@@ -279,7 +288,7 @@ func _apply_unlocks() -> void:
 	if combat_component:
 		var has_finisher := debug_unlock_3_hit_combo \
 			or PlayerData.is_ability_unlocked(&"3_hit_combo")
-		combat_component.max_combo_hits = 3 if has_finisher else 2
+		combat_component.max_combo_hits = 3 if has_finisher else 1
 
 
 func refresh_progression_from_player_data() -> void:
@@ -541,9 +550,8 @@ func _check_and_update_safe_position() -> void:
 		
 	var collider = center_result.collider
 	
-	# Если это движущаяся платформа - сразу сохраняем
+	# Платформы и ящики не запоминаем: упавший возвращается на остров, с которого прыгал
 	if collider is AnimatableBody3D or collider is RigidBody3D or (collider is Node3D and "current_velocity" in collider):
-		_save_safe_state(collider)
 		return
 		
 	# Иначе проверяем края
@@ -605,11 +613,10 @@ func _handle_fall_respawn() -> void:
 		SceneManager.fade_screen_to_black(respawn_fade_duration)
 		await get_tree().create_timer(respawn_fade_duration * 0.8).timeout
 	
-	take_damage(fall_damage, Vector3.ZERO, false, true)
-	
-	if health_component.current_health <= 0:
-		is_respawning = false
-		return
+	# Падение отнимает сердце, но последнее оставляет: к точке сохранения отбрасывает только смерть в бою
+	var damage := minf(fall_damage, health_component.current_health - 1.0)
+	if damage > 0.0:
+		take_damage(damage, Vector3.ZERO, false, true)
 
 	if ground_slam_ability:
 		ground_slam_ability.reset_state()
@@ -768,7 +775,12 @@ func perform_jump() -> void:
 	var bonus_jump = false
 	if current_jump_count == 2 and air_dash_ability.bonus_jump_granted:
 		bonus_jump = true
+	var is_first_jump := current_jump_count == 0
 	if movement_component.jump(bonus_jump):
+		if is_first_jump:
+			movement_component.begin_air(get_movement_vector(), true)
+		else:
+			movement_component.redirect_air(get_movement_vector())
 		sfx_jump.play_random()
 
 func reset_air_abilities() -> void:
@@ -784,18 +796,66 @@ func rot_char(delta: float) -> void:
 func tilt_character(delta: float) -> void:
 	movement_component.tilt_character(delta, _mesh, is_running)
 
-func apply_attack_impulse() -> void:
+func apply_attack_impulse() -> Node3D:
 	var target = _find_soft_lock_target()
 	if target:
 		var dir_to_enemy = (target.global_position - global_position).normalized()
 		var target_angle = atan2(dir_to_enemy.x, dir_to_enemy.z)
 		rotation.y = target_angle
+	else:
+		face_input_direction()
 	
 	if state_machine.current_state and not state_machine.current_state.is_root_motion:
 		var attack_dir = global_transform.basis.z.normalized()
 		var impulse = walking_attack_impulse
 		if is_trying_to_run: impulse = running_attack_impulse
 		velocity += attack_dir * impulse
+	return target
+
+# Мгновенный разворот по вводу: удар и перекат идут туда, куда нажал игрок
+func face_input_direction() -> void:
+	var input_dir := get_movement_vector()
+	if input_dir.length_squared() > 0.04:
+		rotation.y = atan2(input_dir.x, input_dir.y)
+
+func play_attack_feedback(step: int) -> void:
+	var is_finisher := step == 2
+	if is_finisher:
+		sfx_attack_heavy.play_random()
+	else:
+		sfx_attack.play_random()
+	
+	stop_punch_trails()
+	if _punch_trails.size() == 2:
+		# Второй удар серии — левой рукой, остальные правой
+		var trail := _punch_trails[1 if step == 1 else 0]
+		trail.width = 0.45 if is_finisher else 0.3
+		trail.lifetime = 0.2 if is_finisher else 0.14
+		trail.color = Color(1.5, 0.63, 0.09, 0.9) if is_finisher else Color(1.3, 1.05, 0.5, 0.85)
+		trail.start()
+
+func stop_punch_trails() -> void:
+	for trail in _punch_trails:
+		trail.stop()
+
+func play_land_feedback() -> void:
+	sfx_land.play_random()
+
+func _setup_punch_trails() -> void:
+	for bone_name: String in ["hand_r", "hand_l"]:
+		var hand := get_node_or_null("character/root/Skeleton3D/" + bone_name)
+		if not hand:
+			push_warning("Punch trail: hand not found: " + bone_name)
+			continue
+		var trail := Node3D.new()
+		trail.set_script(PUNCH_TRAIL_SCRIPT)
+		hand.add_child(trail)
+		_punch_trails.append(trail)
+
+func _on_hit_landed(contact: Vector3, is_heavy: bool, is_prop: bool) -> void:
+	VfxPool.spawn_effect(7 if is_heavy else 6, contact, Vector3(0, global_rotation.y, 0))
+	if is_prop:
+		sfx_prop_hit.play_random()
 
 func _find_soft_lock_target() -> Node3D:
 	var enemies = get_tree().get_nodes_in_group(GameConstants.GROUP_ENEMIES)
@@ -803,7 +863,7 @@ func _find_soft_lock_target() -> Node3D:
 	var min_dist: float = soft_lock_range
 	var search_dir = Vector3.ZERO
 	if input_handler.move_vector.length() > 0.1:
-		var input_vec = input_handler.move_vector
+		var input_vec = get_movement_vector() # с учётом поворота камеры
 		search_dir = Vector3(input_vec.x, 0, input_vec.y).normalized()
 	else:
 		search_dir = global_transform.basis.z.normalized()
@@ -937,8 +997,8 @@ func _try_perfect_dodge() -> void:
 	perfect_dodge_used = true
 	GameManager.hit_stop_smooth(perfect_dodge_slowmo_scale, perfect_dodge_slowmo_time, 0.0, 0.25)
 	GameEvents.camera_shake_requested.emit(0.35, 0.2)
-	VfxPool.spawn_effect(4, global_position + Vector3(0, 1.0, 0))
-	sfx_dash.play_random()
+	VfxPool.spawn_effect(10, global_position + Vector3(0, 1.0, 0))
+	sfx_perfect_dodge.play_random()
 	if roll_ability.current_roll_charges < roll_ability.roll_max_charges and not roll_ability.is_roll_recharging:
 		roll_ability.current_roll_charges += 1
 		roll_ability.roll_charges_changed.emit(roll_ability.current_roll_charges, roll_ability.roll_max_charges, false)

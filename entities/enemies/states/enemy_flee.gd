@@ -9,6 +9,7 @@ func enter() -> void:
 	enemy = entity as Enemy
 	enemy.nav_agent.max_speed = flee_speed
 	timer = flee_duration
+	AIDirector.release_slot(enemy)
 	
 	# --- ANIMATION TREE ---
 	enemy.set_tree_state("alive")

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[sub_resource type="Curve" id="Curve_puff"]
+_data = [Vector2(0, 0.45), 0.0, 3.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_puff"]
+curve = SubResource("Curve_puff")
+
+[sub_resource type="StandardMaterial3D" id="Material_puff"]
+diffuse_mode = 1
+specular_mode = 2
+albedo_color = Color(0.86, 0.79, 0.68, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_puff"]
+material = SubResource("Material_puff")
+radius = 0.2
+height = 0.4
+radial_segments = 8
+rings = 4
+
+[sub_resource type="ParticleProcessMaterial" id="Process_puff"]
+lifetime_randomness = 0.35
+emission_shape_scale = Vector3(0.3, 0.05, 0.15)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+direction = Vector3(0, 0.45, -1)
+spread = 35.0
+initial_velocity_min = 1.2
+initial_velocity_max = 3.0
+gravity = Vector3(0, 0.6, 0)
+damping_min = 3.0
+damping_max = 5.0
+scale_min = 0.5
+scale_max = 1.1
+scale_curve = SubResource("CurveTexture_puff")
+
+[node name="RollDust" type="Node3D"]
+
+[node name="Puffs" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 7
+lifetime = 0.42
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("Process_puff")
+draw_pass_1 = SubResource("Mesh_puff")

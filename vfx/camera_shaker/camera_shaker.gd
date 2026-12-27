@@ -2,8 +2,8 @@ extends Node
 
 @export_group("Settings")
 @export var trauma_decay: float = 2.0
-@export var max_position_shake: Vector3 = Vector3(1.5, 1.5, 1.5)
-@export var max_rotation_shake: Vector3 = Vector3(5.0, 5.0, 5.0)
+@export var max_position_shake: Vector3 = Vector3(0.6, 0.6, 0.6)
+@export var max_rotation_shake: Vector3 = Vector3(2.0, 2.0, 2.0)
 
 var trauma: float = 0.0
 var pcam: PhantomCamera3D

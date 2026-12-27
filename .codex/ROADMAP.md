@@ -56,6 +56,50 @@ Design:
 
 ## Next
 
+### Current Plan (2026-12-27)
+
+Several steps may run in parallel up to a checkpoint, then the user playtests
+(orchestration mode in `AGENTS.md`). The older lists below stay as the detailed
+backlog.
+
+1. Control feel and combat. Second pass done, waiting for the user playtest:
+   punches at 1.05 speed (contact ~0.2 s), jump distance from take-off speed
+   (standing 0, walking 2.45 m, running 3.9 m), older hurt voice, effects
+   prewarmed also when a level starts directly from the editor. Open: free vs
+   fixed camera.
+2. Moving platforms. Done: shared clock, `travel_time` + `phase` keep
+   neighbours in step, path dots, dip before departure.
+3. Enemies. Done: Gogo Runt is a hopping one-eyed biter; Ancient Guardian
+   boss (3 phases) is the last wave of the Level_01 arena. Open: balance by
+   hand, mud spit.
+4. Level_02 Sunken Gardens. First playable version done (8 islands, lily
+   pads, arena, exit). `LevelExit.next_level_path` links the levels. Open:
+   its own boss (`Zone_Arena/BossSpawn`), its own mechanic, balance.
+5. UI. Done: title, loading, game over, HUD kit, theme (ComfyUI sources in
+   `tools/comfyui`), pause menu (`PauseMenu` autoload, action `pause`) and
+   Settings (`GameSettings` autoload, `user://settings.cfg`: volumes, camera
+   sensitivity, language). Open: HUD scale at 1440p, invert Y, graphics preset
+   in Settings.
+6. Generated tiling materials in `assets/materials/generated` are not
+   assigned yet: pick where they replace the old ones.
+7. Performance. Done: lighter HIGH, ULTRA, leaf LOD, pooled falling leaves.
+   Open: cloud count, leaf overdraw near the camera, sky shader using TIME.
+8. Mechanics: Slam stones (Spring, Drill), then the heavy club; the hub with
+   the Keeper of Memory.
+9. Project cleanup: tracked `.tmp` / `.blend1` / `.depren` files, `UI/` vs
+   `res://ui/`, split `player.gd` and `enemy.gd` by responsibility.
+10. Level_01 loop "an ability opens the way" is assembled, waiting for the
+    user playtest: Roll -> Double Jump -> platforms -> arena -> Ground Slam from
+    the Guardian -> `SlamSeal` raises the stones -> Air Dash on the ledge ->
+    gap wider than a double jump -> `LevelGate` -> Level_02. New abilities are
+    announced by `ui/ability_banner`. A fall returns to the last island and
+    never takes the last heart; death by enemies returns to the checkpoint.
+11. Hang on level reload: a Vulkan device created by ProtonScatter Relax
+    (`use_computeshader`, now off in Level_01) deadlocked with overlay layers
+    (RivaTuner, OBS, Steam). Keep that option off in every new scatter.
+12. Decide: Vabo chests close again after a load (only ability chests are
+    remembered), while the rule below says opened chests are permanent.
+
 ### Finish Level_01
 
 - Continue building the complete tutorial/gameplay route.
@@ -68,16 +112,14 @@ Design:
 
 ### Vertical Slice Iterations (agreed 2026-10-28)
 
-Design source: `docs/design/GDD.md`. One iteration per chat, verified in Godot
-before the next one.
+Design source: `docs/design/GDD.md`.
 
 1. Done: free 3D camera by default; F4 camera toggle disabled through
    `GameConstants.CAMERA_TOGGLE_ENABLED` (code kept).
 2. Level_01 flow: arena waves and reward chest, enemies along Zone02-05,
    fill empty Zone04-06 breakables, remove the duplicate `_setup_*` calls.
-3. In progress: Level_01 finale "Сбой" — after the arena, fragile stones
-   rise from the void (`CollapseRun`), crumbling path to `LevelExit`
-   (demo complete -> main menu). Next: richer platforming Zone05 -> Zone06
+3. Done: Level_01 finale "Сбой" (`CollapseRun`, see Current Plan 10).
+   Next: richer platforming Zone05 -> Zone06
    (Jump -> Double Jump -> Dash -> Slam chain). Later: separate prologue
    level with the Great Failure escape on Hearth Isle.
 4. Zone dressing via an editor `@tool` script (deterministic, re-runnable):
@@ -95,8 +137,8 @@ before the next one.
 9. Ability reveal through Vabita's spirit instead of chest drops: a ghostly
    low-poly variant of the player mesh with a glowing ghost shader,
    particles, short memory line; also used at key story beats.
-10. Pause menu (resume, settings, restart from checkpoint, main menu) and a
-    richer main menu.
+10. Done: pause menu (resume, settings, restart from checkpoint, main menu)
+    and a richer main menu.
 11. Enemy AI bug pass and more interesting behaviour; animation polish for
     the player and enemies; general balance tuning.
 
@@ -123,7 +165,7 @@ before the next one.
 - Add runtime object inspection and numeric transform editing to the F10 panel.
 - Balance Vabo farming from respawned enemies and crates.
 - Tune checkpoint spacing after `Level_01` is fully playable.
-- Add unique Memory Node VFX, audio, and activation animation.
+- Own sounds for the shrine, seal, gate and portals (existing files are reused).
 - Add save-slot selection only if the project actually needs multiple slots.
 
 ## Archived / Not Active
@@ -134,8 +176,7 @@ before the next one.
 ### Enemy AI and Tooling (2026-10-28)
 
 - Tier-1 enemy Gogo Runt: `tools/blender/gen_gogo_runt.py` -> `GogoRunt.glb`
-  (own mesh, 20-bone rig, 12 actions named like Monstr for the shared
-  AnimationTree), `entities/enemies/enemy_gogo_runt.tscn`. Hits scripted via
+  (round one-eyed biter with its own small rig, actions named like Monstr), `entities/enemies/enemy_gogo_runt.tscn`. Hits scripted via
   `Enemy.fallback_attack_hit_times` (glTF has no method tracks).
 - AI: slot ring around the player (AIDirector, rotating, flank-aware,
   navmesh/wall-validated), CombatStance waits on its slot and engages only

@@ -226,6 +226,9 @@ func _perform_impact() -> void:
 	var wait_time = anim_len / slam_end_anim_speed
 	
 	_deal_damage() 
+	for seal in actor.get_tree().get_nodes_in_group("slam_seals"):
+		if actor.global_position.distance_to(seal.global_position) < seal.radius:
+			seal.on_ground_slam()
 	
 	if slam_area:
 		slam_area.monitoring = false

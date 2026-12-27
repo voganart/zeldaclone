@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://vfx/shared/burst_star.gdshader" id="1_shader"]
+[ext_resource type="Shader" path="res://vfx/shared/burst_ring.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="Material_Flash"]
+render_priority = 1
+shader = ExtResource("1_shader")
+shader_parameter/core_color = Color(1.05, 1.3, 1.3, 1)
+shader_parameter/edge_color = Color(0.07, 1.2, 1.4, 1)
+shader_parameter/spikes = 8.0
+shader_parameter/inner_radius = 0.32
+shader_parameter/camera_offset = 0.4
+
+[sub_resource type="QuadMesh" id="Mesh_Flash"]
+material = SubResource("Material_Flash")
+size = Vector2(1.6, 1.6)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_still"]
+angle_max = 360.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Material_Ring"]
+render_priority = 0
+shader = ExtResource("2_shader")
+shader_parameter/inner_color = Color(0.07, 0.63, 1.4, 1)
+shader_parameter/outer_color = Color(1.05, 1.3, 1.3, 1)
+shader_parameter/start_scale = 0.25
+shader_parameter/thickness = 0.45
+
+[sub_resource type="QuadMesh" id="Mesh_Ring"]
+material = SubResource("Material_Ring")
+size = Vector2(2.8, 2.8)
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.35, 0.85), -0.6, -0.6, 0, 0, Vector2(1, 0), -1.8, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="StandardMaterial3D" id="Material_Streaks"]
+shading_mode = 0
+disable_fog = true
+disable_receive_shadows = true
+albedo_color = Color(0.07, 1.2, 1.4, 1)
+
+[sub_resource type="PrismMesh" id="Mesh_Streaks"]
+material = SubResource("Material_Streaks")
+size = Vector3(0.07, 1.3, 0.04)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_Streaks"]
+particle_flag_align_y = true
+lifetime_randomness = 0.4
+emission_shape = 1
+emission_sphere_radius = 0.5
+direction = Vector3(0, 0, -1)
+spread = 14.0
+initial_velocity_min = 6.0
+initial_velocity_max = 13.0
+gravity = Vector3(0, 0, 0)
+damping_min = 12.0
+damping_max = 18.0
+scale_min = 0.5
+scale_max = 1.1
+scale_curve = SubResource("CurveTexture_shrink")
+
+[node name="DashBurst" type="Node3D"]
+
+[node name="Flash" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.16
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+visibility_aabb = AABB(-1.6, -1.6, -1.6, 3.2, 3.2, 3.2)
+transform_align = 1
+process_material = SubResource("Process_still")
+draw_pass_1 = SubResource("Mesh_Flash")
+
+[node name="Ring" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.3
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+visibility_aabb = AABB(-2.8, -2.8, -2.8, 5.6, 5.6, 5.6)
+process_material = SubResource("Process_still")
+draw_pass_1 = SubResource("Mesh_Ring")
+
+[node name="Streaks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.34
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+visibility_aabb = AABB(-4.5, -4.5, -4.5, 9, 9, 9)
+process_material = SubResource("Process_Streaks")
+draw_pass_1 = SubResource("Mesh_Streaks")

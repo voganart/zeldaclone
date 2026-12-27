@@ -65,6 +65,10 @@ func trigger_attack(attack_idx: int) -> void:
 	anim_tree.set(P_ATTACK_IDX, idx_str)
 	anim_tree.set(P_ATTACK_SHOT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
+# Плавно убирает незаконченный удар, чтобы его root motion не тянул игрока дальше
+func abort_attack() -> void:
+	anim_tree.set(P_ATTACK_SHOT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
 func set_attack_speed(value: float) -> void:
 	anim_tree.set(P_ATTACK_SPEED, value)
 

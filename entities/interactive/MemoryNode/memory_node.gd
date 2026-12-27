@@ -1,23 +1,50 @@
 class_name MemoryNode
 extends Node3D
 
+const CRYSTAL_HEIGHT := 1.5
+
 @export var checkpoint_id: StringName
+@export var activation_sound: AudioStream
+
+@export_group("Look")
+@export var idle_light := 0.35
+@export var active_light := 1.1
+@export var active_beacon := 0.8
 
 @onready var interaction_area: InteractionArea = $InteractionArea
 @onready var spawn_point: Marker3D = $SpawnPoint
 @onready var light: OmniLight3D = $OmniLight3D
 @onready var crystal: MeshInstance3D = $Crystal
 @onready var activation_vfx: GPUParticles3D = $ActivationVfx
+@onready var base: MeshInstance3D = $Base
+@onready var shards: Node3D = $Shards
+@onready var beacon: MeshInstance3D = $Beacon
+@onready var motes: GPUParticles3D = $Motes
+@onready var wave: GPUParticles3D = $Wave
 
 var _active := false
-var _pulse_tween: Tween
+var _tween: Tween
+var _time := randf() * TAU
+var _power := 0.0 # 0 - спит, 1 - текущая точка сохранения
+var _spin := 0.0 # Добавочное вращение во время активации
+var _lift := 0.0
 
 
 func _ready() -> void:
 	interaction_area.interact_callable = _on_interact
 	if not SaveManager.checkpoint_changed.is_connected(_on_checkpoint_changed):
 		SaveManager.checkpoint_changed.connect(_on_checkpoint_changed)
-	_set_active(PlayerData.active_checkpoint_id == String(checkpoint_id))
+	_active = PlayerData.active_checkpoint_id == String(checkpoint_id)
+	_set_power(1.0 if _active else 0.0)
+	_set_fill(1.0)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	crystal.position.y = CRYSTAL_HEIGHT + sin(_time * 1.4) * 0.045 + _lift
+	crystal.rotate_y((0.25 + 0.45 * _power + _spin) * delta)
+	shards.position.y = CRYSTAL_HEIGHT + sin(_time * 1.1 + 1.0) * 0.06 + _lift * 0.6
+	shards.rotate_y(-(0.15 + 0.6 * _power + _spin * 0.7) * delta)
 
 
 func _on_interact() -> void:
@@ -65,16 +92,62 @@ func _on_checkpoint_changed(new_checkpoint_id: StringName) -> void:
 
 
 func _set_active(value: bool) -> void:
+	if value == _active:
+		return
 	_active = value
-	light.light_energy = 2.0 if value else 0.35
-	crystal.scale = Vector3.ONE * (1.1 if value else 0.9)
+	_restart_tween()
+	_tween.tween_method(_set_power, _power, 1.0 if value else 0.0, 0.8)
 
 
+func _set_power(value: float) -> void:
+	_power = value
+	light.light_energy = lerpf(idle_light, active_light, value)
+	beacon.strength = active_beacon * value
+	motes.amount_ratio = lerpf(0.3, 1.0, minf(value, 1.0))
+	base.set_instance_shader_parameter("power", lerpf(0.06, 1.0, value))
+	crystal.set_instance_shader_parameter("power", value)
+	for shard: MeshInstance3D in shards.get_children():
+		shard.set_instance_shader_parameter("power", value)
+
+
+func _set_fill(value: float) -> void:
+	base.set_instance_shader_parameter("fill", value)
+
+
+func _set_wave(value: float) -> void:
+	base.set_instance_shader_parameter("wave", value)
+
+
+func _set_flash(value: float) -> void:
+	crystal.set_instance_shader_parameter("flash", value)
+
+
+func _restart_tween() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_spin = 0.0
+	_lift = 0.0
+	_set_fill(1.0)
+	_set_wave(-1.0)
+	_set_flash(0.0)
+
+
+# Руны загораются по кругу и по лепесткам, кристалл взлетает и раскручивается, столб вспыхивает
 func _play_activation_feedback() -> void:
-	activation_vfx.restart()
-	activation_vfx.emitting = true
-	if _pulse_tween and _pulse_tween.is_valid():
-		_pulse_tween.kill()
-	_pulse_tween = create_tween()
-	_pulse_tween.tween_property(light, "light_energy", 5.0, 0.15)
-	_pulse_tween.tween_property(light, "light_energy", 2.0, 0.65)
+	AudioManager.play_sfx_3d(activation_sound, global_position, false)
+	_restart_tween()
+	wave.restart()
+	_tween.tween_method(_set_fill, 0.0, 1.0, 0.7)
+	_tween.tween_method(_set_wave, -0.1, 1.4, 0.85)
+	_tween.tween_method(_set_power, _power * 0.5, 1.0, 0.45)
+	_tween.tween_property(self, "_lift", 0.38, 0.55).set_trans(Tween.TRANS_BACK)
+	_tween.tween_property(self, "_spin", 16.0, 0.5).set_ease(Tween.EASE_IN)
+	_tween.tween_property(self, "_spin", 0.0, 0.7).set_delay(0.5)
+	_tween.tween_callback(activation_vfx.restart).set_delay(0.5)
+	_tween.tween_callback(wave.restart).set_delay(0.62)
+	_tween.tween_method(_set_flash, 0.0, 0.6, 0.12).set_delay(0.5)
+	_tween.tween_method(_set_flash, 0.6, 0.0, 0.55).set_delay(0.62)
+	_tween.tween_method(_set_power, 1.0, 2.4, 0.12).set_delay(0.5)
+	_tween.tween_method(_set_power, 2.4, 1.0, 0.6).set_delay(0.62)
+	_tween.tween_property(self, "_lift", 0.0, 0.6).set_delay(0.62).set_trans(Tween.TRANS_BACK)
