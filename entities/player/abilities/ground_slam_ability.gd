@@ -18,6 +18,8 @@ extends Node
 @export var hs_duration: float = 0.15
 @export var camera_shake_strength: float = 0.8
 @export var camera_shake_duration: float = 0.25
+## Тряска при ударе в пустую землю
+@export var empty_shake_strength: float = 0.45
 
 var is_slamming: bool = false
 var is_recovering: bool = false
@@ -225,6 +227,7 @@ func _perform_impact() -> void:
 	
 	var wait_time = anim_len / slam_end_anim_speed
 	
+	_spawn_impact_vfx()
 	_deal_damage() 
 	for seal in actor.get_tree().get_nodes_in_group("slam_seals"):
 		if actor.global_position.distance_to(seal.global_position) < seal.radius:
@@ -241,11 +244,12 @@ func _perform_impact() -> void:
 	
 	is_recovering = false
 	_playing_end_anim = false
-	
-	var vfx = VfxPool.spawn_effect(slam_vfx_index, actor.global_position + Vector3(0, 0.05, 0))
-	if vfx and vfx.has_node("AnimationPlayer"):
-		vfx.get_node("AnimationPlayer").play("play")
-		vfx.get_node("AnimationPlayer").seek(0, true)
+
+func _spawn_impact_vfx() -> void:
+	var vfx = VfxPool.spawn_effect(slam_vfx_index, actor.global_position)
+	if vfx:
+		# Экземпляр общий с боссом и прошлыми ударами: размер задаём каждый раз
+		vfx.radius = slam_radius
 
 func _deal_damage() -> void:
 	if not slam_area: return
@@ -275,3 +279,5 @@ func _deal_damage() -> void:
 	if targets_hit > 0:
 		GameEvents.camera_shake_requested.emit(camera_shake_strength, camera_shake_duration)
 		GameManager.hit_stop_smooth(hs_time_scale, hs_duration, 0.0, 0.1)
+	else:
+		GameEvents.camera_shake_requested.emit(empty_shake_strength, camera_shake_duration)

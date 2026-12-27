@@ -1,7 +1,14 @@
 extends Node3D
 
+signal opened
+
+const SOUND_OPEN := preload("res://assets/audio/sfx/chest/chest_open.wav")
+const SOUND_RUMMAGE := preload("res://assets/audio/sfx/chest/chest_rummage.wav")
+
 @export_group("Settings")
 @export var is_opened: bool = false
+@export_range(0.0, 5.0) var open_time: float = 1.4 ## Сколько секунд Тико возится с замком
+@export var night_only: bool = false ## Лунный сундук: открывается только ночью
 @export var persistent_id: StringName
 
 @export_group("Loot Pool")
@@ -25,6 +32,7 @@ extends Node3D
 @onready var persistent_state: PersistentState = $PersistentState
 
 var _restoring_persistent_state := false
+var _locks: Dictionary[StringName, String] = {} # Причина запрета -> подсказка игроку
 
 
 func _ready() -> void:
@@ -34,6 +42,31 @@ func _ready() -> void:
 		return
 	if interaction_area:
 		interaction_area.interact_callable = Callable(self, "_on_interact")
+	if night_only:
+		_bind_night.call_deferred()
+
+func _bind_night() -> void:
+	var day_night := get_tree().get_first_node_in_group("day_night")
+	if not day_night:
+		return
+	day_night.night_changed.connect(_on_night_changed)
+	_on_night_changed(day_night.is_night())
+
+func _on_night_changed(is_night: bool) -> void:
+	set_lock(&"night", "" if is_night else "chest_moon_locked_prompt")
+
+## Пустая подсказка снимает запрет
+func set_lock(reason: StringName, prompt_key: String) -> void:
+	if prompt_key.is_empty():
+		_locks.erase(reason)
+	else:
+		_locks[reason] = prompt_key
+	if is_opened or not is_instance_valid(interaction_area):
+		return
+	if _locks.is_empty():
+		interaction_area.set_prompt("interact", "ui_open")
+	else:
+		interaction_area.set_prompt("", _locks.values().front())
 
 # Сундук открыли, а способность не подобрали: отдаём её ещё раз, иначе дальше не пройти
 func _has_unclaimed_skill() -> bool:
@@ -47,16 +80,26 @@ func _has_unclaimed_skill() -> bool:
 	return false
 
 func _on_interact() -> void:
-	if is_opened: return
-	open_chest()
+	if is_opened or not _locks.is_empty(): return
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if not player or open_time <= 0.0:
+		open_chest()
+		return
+	player.interaction_cast.begin(self, open_time, "ui_opening_chest", _on_cast_done, SOUND_RUMMAGE)
+
+func _on_cast_done() -> void:
+	if not is_opened and _locks.is_empty():
+		open_chest()
 
 
 func open_chest() -> void:
 	is_opened = true
+	opened.emit()
 	
 	# Запускаем анимацию открытия
 	# ВАЖНО: В анимации должен быть Call Method Track, который вызывает spawn_loot()
 	anim_player.play("Chest_open")
+	AudioManager.play_sfx_3d(SOUND_OPEN, global_position, true, 2.0)
 	
 	# Удаляем зону взаимодействия
 	if is_instance_valid(interaction_area):

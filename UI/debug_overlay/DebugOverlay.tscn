@@ -1,8 +1,10 @@
 [gd_scene load_steps=3 format=3 uid="uid://biv4p35iwqj6n"]
 
 [ext_resource type="Script" uid="uid://7baulf3qbkaa" path="res://ui/debug_overlay/DebugOverlay.gd" id="1_p8xgy"]
+[ext_resource type="FontFile" uid="uid://qcn87qp5uk18" path="res://assets/fonts/Nunito-Bold.ttf" id="2_font"]
 
 [sub_resource type="Theme" id="Theme_qmhhi"]
+default_font = ExtResource("2_font")
 default_font_size = 25
 
 [node name="CanvasLayer" type="CanvasLayer"]

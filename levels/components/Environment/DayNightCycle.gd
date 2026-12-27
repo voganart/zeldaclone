@@ -1,6 +1,11 @@
 @tool
 extends Node3D
 
+signal night_changed(is_night: bool)
+
+const NIGHT_START := 19.0
+const NIGHT_END := 5.0
+
 @export_category("Editor Actions")
 @export var load_defaults: bool = false : set = _on_load_defaults_pressed
 
@@ -48,7 +53,20 @@ var _cached_outline_mat: StandardMaterial3D
 # 64 шага по 0.02 из cloud_volumetric.tres
 const CLOUD_RAY_LENGTH = 1.28
 
+var _was_night := false
+
+func is_night() -> bool:
+	return time_of_day >= NIGHT_START or time_of_day < NIGHT_END
+
+## Сколько настоящих секунд осталось до ночи (днём) или до рассвета (ночью)
+func get_seconds_to_change() -> float:
+	var border := NIGHT_END if is_night() else NIGHT_START
+	return fposmod(border - time_of_day, 24.0) / 24.0 * day_duration_seconds
+
 func _ready():
+	if not Engine.is_editor_hint():
+		add_to_group("day_night")
+		_was_night = is_night()
 	if not sun_light:
 		sun_light = get_node_or_null("DirectionalLight3D")
 	if not moon_light:
@@ -83,6 +101,9 @@ func _hide_dark_lights() -> void:
 
 func _process(delta):
 	if not Engine.is_editor_hint():
+		if _was_night != is_night():
+			_was_night = not _was_night
+			night_changed.emit(_was_night)
 		if is_playing:
 			time_of_day += (delta / day_duration_seconds) * 24.0
 			if time_of_day >= 24.0:

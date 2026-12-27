@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="1"]
+[ext_resource type="Script" path="res://levels/components/MemoryMeeting/first_punch.gd" id="2"]
+[ext_resource type="PackedScene" path="res://entities/npc/vabita/vabita.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/story_line/StoryLine.tscn" id="4"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(17, 3, 4)
+
+[node name="FirstPunch" instance=ExtResource("1")]
+script = ExtResource("2")
+seen_id = &"level01_meeting_punch"
+ability = &"punch"
+praise_key = "vabita_punch_praise"
+fov = 40.0
+
+[node name="Zone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.2)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Zone"]
+shape = SubResource("zone")
+
+[node name="Tiko" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.05, -2.2)
+
+[node name="Crate" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 0.6, 1.7)
+
+[node name="ShotMeet" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.75, 1.6, -5)
+
+[node name="ShotMeetEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.55, 1.45, -4.3)
+
+[node name="ShotFist" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.95, 1.2, -2.75)
+
+[node name="ShotFistEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.85, 1.15, -2.35)
+
+[node name="ShotPunch" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.3, 1.15, 0.6)
+
+[node name="ShotPunchEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.9, 1.1, 0.8)
+
+[node name="Vabita" parent="." instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.1, 0, 0.6)
+
+[node name="Face" type="Marker3D" parent="Vabita"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.1)
+
+[node name="StoryLine" parent="." instance=ExtResource("4")]

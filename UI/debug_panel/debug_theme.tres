@@ -1,5 +1,7 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="FontFile" uid="uid://qcn87qp5uk18" path="res://assets/fonts/Nunito-Bold.ttf" id="font"]
+
 [sub_resource type="StyleBoxFlat" id="n"]
 content_margin_left = 8.0
 content_margin_top = 4.0
@@ -66,6 +68,8 @@ corner_radius_bottom_left = 4
 
 
 [resource]
+default_font = ExtResource("font")
+default_font_size = 24
 Button/colors/font_color = Color(0.93, 0.97, 0.98, 1)
 Button/colors/font_focus_color = Color(0.93, 0.97, 0.98, 1)
 Button/colors/font_hover_color = Color(0.93, 0.97, 0.98, 1)

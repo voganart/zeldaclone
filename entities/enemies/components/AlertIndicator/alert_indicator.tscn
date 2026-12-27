@@ -1,11 +1,14 @@
-[gd_scene load_steps=3 format=3 uid="uid://dkh8rsc2pvxl0"]
+[gd_scene load_steps=4 format=3 uid="uid://dkh8rsc2pvxl0"]
 
 [ext_resource type="Script" uid="uid://brpm6dv43sv6m" path="res://entities/enemies/components/AlertIndicator/alert_indicator.gd" id="1_hb5e3"]
 [ext_resource type="Texture2D" uid="uid://dias7xbaoargj" path="res://entities/enemies/components/AlertIndicator/AlertSprite.png" id="1_ltkcm"]
 
+[ext_resource type="Texture2D" path="res://entities/enemies/components/AlertIndicator/SearchSprite.png" id="search"]
+
 [node name="AlertIndicator" type="Node3D"]
 script = ExtResource("1_hb5e3")
 icon_scale = Vector3(0.5, 0.5, 0.5)
+search_texture = ExtResource("search")
 
 [node name="AlertSprite" type="Sprite3D" parent="."]
 billboard = 1

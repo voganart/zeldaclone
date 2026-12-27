@@ -12,10 +12,10 @@ extends Enemy
 
 @export_group("Death ball")
 @export var ball_radius: float = 0.45
-@export var ball_kick_speed: float = 9.0 ## Скорость, с которой тушка улетает от последнего удара
-@export var ball_kick_up: float = 3.5
-@export var ball_bounce: float = 0.72
-@export var ball_max_time: float = 7.0 ## Дольше этого мяч не катается
+@export var ball_kick_speed: float = 6.0 ## Скорость, с которой тушка улетает от последнего удара
+@export var ball_kick_up: float = 3.0
+@export var ball_bounce: float = 0.6
+@export var ball_max_time: float = 4.0 ## Дольше этого мяч не катается
 
 # Фазы из gen_gogo_runt.py: hop(), 24 кадра, полёт 5-17
 const HOP_TAKEOFF := 5.0 / 24.0
@@ -40,6 +40,9 @@ var _ball: RigidBody3D
 var _ball_visual: Node3D
 var _ball_speed := 0.0
 var _squash: Tween
+
+func _init() -> void:
+	footprint_kind = 2
 
 func _physics_process(delta: float) -> void:
 	_update_hop(delta)
@@ -96,6 +99,7 @@ func _blend_hop(delta: float) -> void:
 		anim_tree.set("parameters/HopSeek/seek_request", _phase * HOP_ANIM_LENGTH)
 
 func _land(speed: float) -> void:
+	Footprints.stamp(self, footprint_kind)
 	if speed < dust_min_speed or not is_instance_valid(player):
 		return
 	if global_position.distance_squared_to(player.global_position) < DUST_DISTANCE_SQ:
@@ -124,8 +128,8 @@ func activate_ragdoll(force_vector: Vector3) -> void:
 	_ball.collision_layer = 0
 	_ball.collision_mask = BALL_MASK
 	_ball.physics_material_override = surface
-	_ball.linear_damp = 0.25
-	_ball.angular_damp = 0.9
+	_ball.linear_damp = 0.9
+	_ball.angular_damp = 3.0
 	_ball.gravity_scale = 1.6
 	_ball.continuous_cd = true
 	_ball.contact_monitor = true
@@ -144,6 +148,9 @@ func activate_ragdoll(force_vector: Vector3) -> void:
 	_ball.angular_velocity = Vector3.UP.cross(direction) * ball_kick_speed / ball_radius * 0.6
 	_ball_speed = ball_kick_speed
 	_ball.body_entered.connect(_on_ball_bumped)
+
+func corpse_center() -> Vector3:
+	return _ball.global_position if _ball else super()
 
 # Ждём, пока мяч докатится: чем сильнее удар, тем дольше он живёт
 func wait_ragdoll_settle() -> void:

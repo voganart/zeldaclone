@@ -63,6 +63,10 @@ func init(character: CharacterBody3D) -> void:
 	# Скорость платформы переносим сами (air_carry), иначе она прибавится дважды
 	actor.platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 
+func _is_slamming() -> bool:
+	var slam = actor.get("ground_slam_ability")
+	return slam != null and (slam.is_slamming or slam.is_recovering)
+
 func unlock_double_jump():
 	max_jump_count = 2
 	print("MovementComponent: Double Jump Unlocked!")
@@ -75,7 +79,8 @@ func _physics_process(delta: float) -> void:
 		if actor.has_method("reset_air_abilities"):
 			actor.reset_air_abilities()
 		
-		if actor.has_node("/root/VfxPool"):
+		# У удара о землю своя пыль
+		if actor.has_node("/root/VfxPool") and not _is_slamming():
 			VfxPool.spawn_effect(land_vfx_index, actor.global_position)
 		if air_time > LAND_SOUND_MIN_AIR_TIME and actor.has_method("play_land_feedback"):
 			actor.play_land_feedback()

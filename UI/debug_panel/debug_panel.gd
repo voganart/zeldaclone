@@ -339,6 +339,8 @@ func _build_extra_controls() -> void:
 	)
 
 	var levels := _add_section(&"debug_category_levels")
+	_add_button(levels, &"debug_open_playground", DebugTools.open_playground)
+	_add_button(levels, &"playground_switch_time", DebugTools.toggle_day_night)
 	_add_button(levels, &"debug_open_ai_arena", DebugTools.open_ai_test_arena)
 	_add_button(
 		levels,

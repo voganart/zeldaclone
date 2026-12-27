@@ -25,6 +25,39 @@ size = Vector3(1.75, 0.7, 0.5)
 height = 3.4
 radius = 0.14
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_tk2bf"]
+size = Vector3(0.22, 0.22, 1.8999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nephf"]
+size = Vector3(0.22, 0.22, 1.2532333)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mbn62"]
+size = Vector3(0.22, 0.22, 1.2858452)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sa2ua"]
+size = Vector3(0.22, 0.22, 1.3306018)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5wnxy"]
+size = Vector3(0.22, 0.22, 1.3613615)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t755u"]
+size = Vector3(0.22, 0.22, 1.3613615)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tcfi8"]
+size = Vector3(0.22, 0.22, 1.3306018)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3a364"]
+size = Vector3(0.22, 0.22, 1.2858452)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ucqtk"]
+size = Vector3(0.22, 0.22, 1.2532333)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ahvtj"]
+size = Vector3(0.22, 0.22, 1.8999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_twy7x"]
+size = Vector3(0.16, 0.16, 7)
+
 [node name="Body" type="StaticBody3D" unique_id=1349427692]
 collision_layer = 64
 collision_mask = 0
@@ -58,3 +91,51 @@ shape = SubResource("BoxShape3D_hev5g")
 [node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=317427680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.7, 0)
 shape = SubResource("CylinderShape3D_t755u")
+
+[node name="GlassBody" type="StaticBody3D" parent="." unique_id=1837971100 groups=["see_through"]]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="GlassBody" unique_id=581039132]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, -3.5, 1.65, 0)
+shape = SubResource("BoxShape3D_tk2bf")
+
+[node name="Shape1" type="CollisionShape3D" parent="GlassBody" unique_id=1847810286]
+transform = Transform3D(0, -0.9771421, -0.21258737, 0, 0.21258737, -0.9771421, 1, 0, 0, -3.3667893, 3.2122934, 0)
+shape = SubResource("BoxShape3D_nephf")
+
+[node name="Shape2" type="CollisionShape3D" parent="GlassBody" unique_id=901553021]
+transform = Transform3D(0, -0.80737144, -0.5900436, 0, 0.5900436, -0.80737144, 1, 0, 0, -2.854226, 4.343664, 0)
+shape = SubResource("BoxShape3D_mbn62")
+
+[node name="Shape3" type="CollisionShape3D" parent="GlassBody" unique_id=1360382869]
+transform = Transform3D(0, -0.52132285, -0.8533595, 0, 0.8533595, -0.52132285, 1, 0, 0, -1.9071329, 5.209578, 0)
+shape = SubResource("BoxShape3D_sa2ua")
+
+[node name="Shape4" type="CollisionShape3D" parent="GlassBody" unique_id=857642084]
+transform = Transform3D(0, -0.17892794, -0.9838622, 0, 0.9838622, -0.17892794, 1, 0, 0, -0.66969603, 5.6782074, 0)
+shape = SubResource("BoxShape3D_5wnxy")
+
+[node name="Shape5" type="CollisionShape3D" parent="GlassBody" unique_id=1934581730]
+transform = Transform3D(0, 0.17892794, -0.9838622, 0, 0.9838622, 0.17892794, 1, 0, 0, 0.66969603, 5.6782074, 0)
+shape = SubResource("BoxShape3D_t755u")
+
+[node name="Shape6" type="CollisionShape3D" parent="GlassBody" unique_id=225155255]
+transform = Transform3D(0, 0.52132285, -0.8533595, 0, 0.8533595, 0.52132285, 1, 0, 0, 1.9071329, 5.209578, 0)
+shape = SubResource("BoxShape3D_tcfi8")
+
+[node name="Shape7" type="CollisionShape3D" parent="GlassBody" unique_id=1763299896]
+transform = Transform3D(0, 0.80737144, -0.5900436, 0, 0.5900436, 0.80737144, 1, 0, 0, 2.854226, 4.343664, 0)
+shape = SubResource("BoxShape3D_3a364")
+
+[node name="Shape8" type="CollisionShape3D" parent="GlassBody" unique_id=594869706]
+transform = Transform3D(0, 0.9771421, -0.21258737, 0, 0.21258737, 0.9771421, 1, 0, 0, 3.3667893, 3.2122934, 0)
+shape = SubResource("BoxShape3D_ucqtk")
+
+[node name="Shape9" type="CollisionShape3D" parent="GlassBody" unique_id=347138147]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 3.5, 1.65, 0)
+shape = SubResource("BoxShape3D_ahvtj")
+
+[node name="Shape10" type="CollisionShape3D" parent="GlassBody" unique_id=1402398137]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 3.4, 0)
+shape = SubResource("BoxShape3D_twy7x")

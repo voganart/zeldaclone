@@ -1,0 +1,148 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://entities/npc/vabita/vabita.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/vabita/vabita.glb" id="2_model"]
+[ext_resource type="Shader" path="res://entities/npc/vabita/vabita.gdshader" id="3_shader"]
+[ext_resource type="AnimationLibrary" path="res://entities/npc/vabita/vabita_anims.tres" id="4_anims"]
+
+[sub_resource type="ShaderMaterial" id="mat_color"]
+render_priority = 1
+shader = ExtResource("3_shader")
+shader_parameter/depth_only = false
+
+[sub_resource type="ShaderMaterial" id="mat_depth"]
+render_priority = 0
+next_pass = SubResource("mat_color")
+shader = ExtResource("3_shader")
+shader_parameter/depth_only = true
+
+[sub_resource type="Gradient" id="glow_gradient"]
+offsets = PackedFloat32Array(0, 0.28, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.95, 1, 0.55, 0.6, 0.85, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow_texture"]
+gradient = SubResource("glow_gradient")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="spark_material"]
+render_priority = 2
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.45, 1.1, 1.9, 1)
+albedo_texture = SubResource("glow_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="spark_quad"]
+material = SubResource("spark_material")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="Curve" id="spark_curve"]
+_data = [Vector2(0, 0), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="spark_scale"]
+curve = SubResource("spark_curve")
+
+[sub_resource type="ParticleProcessMaterial" id="sparks_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 1.1
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 25.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.22
+gravity = Vector3(0, 0.08, 0)
+scale_min = 0.45
+scale_max = 1.0
+scale_curve = SubResource("spark_scale")
+turbulence_enabled = true
+turbulence_noise_strength = 0.35
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.06
+
+[sub_resource type="ParticleProcessMaterial" id="burst_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 1.5
+emission_ring_radius = 0.38
+emission_ring_inner_radius = 0.0
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 0.35
+initial_velocity_max = 1.1
+gravity = Vector3(0, 0.5, 0)
+damping_min = 0.2
+damping_max = 0.5
+scale_min = 0.5
+scale_max = 1.5
+scale_curve = SubResource("spark_scale")
+turbulence_enabled = true
+turbulence_noise_strength = 0.8
+turbulence_noise_scale = 2.5
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.1
+
+[node name="Vabita" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+
+[node name="Vabita_mesh" parent="Model/root/Skeleton3D" index="0"]
+layers = 2
+cast_shadow = 0
+material_override = SubResource("mat_depth")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+deterministic = true
+root_node = NodePath("../Model")
+root_motion_track = NodePath("root/Skeleton3D:c_traj")
+root_motion_local = true
+libraries = {
+&"": ExtResource("4_anims")
+}
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.35)
+light_color = Color(0.5, 0.8, 1, 1)
+light_energy = 0.0
+light_specular = 0.0
+omni_range = 3.5
+omni_attenuation = 1.2
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 2.6
+visibility_aabb = AABB(-1.5, -1.5, -1.5, 3, 4, 3)
+process_material = SubResource("sparks_process")
+draw_pass_1 = SubResource("spark_quad")
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.45
+visibility_aabb = AABB(-2, -2, -2, 4, 6, 4)
+process_material = SubResource("burst_process")
+draw_pass_1 = SubResource("spark_quad")
+
+[editable path="Model"]

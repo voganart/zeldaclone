@@ -4,8 +4,10 @@ signal state_changed
 
 const PANEL_SCENE_PATH := "res://ui/debug_panel/debug_panel.tscn"
 const AI_TEST_ARENA_PATH := "res://levels/test_level/ai_test_arena.tscn"
+const PLAYGROUND_PATH := "res://levels/test_level/playground.tscn"
 const ARENA_SPAWN_GROUP := "ai_arena_spawn_points"
 const ABILITY_NAMES: Array[StringName] = [
+	&"punch",
 	&"roll_ability",
 	&"double_jump",
 	&"ground_slam",
@@ -42,6 +44,7 @@ var _level_return_snapshot: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_debug_enabled = OS.is_debug_build()
+	get_tree().scene_changed.connect(_on_scene_changed)
 	if not OS.is_debug_build():
 		set_process_input(false)
 		set_process(false)
@@ -518,12 +521,47 @@ func teleport_to_node(node: Node3D) -> bool:
 
 # Снимок прогресса в памяти, чтобы арена не испортила Level 01 (сейв не пишем)
 func open_ai_test_arena() -> void:
+	_open_test_level(AI_TEST_ARENA_PATH)
+
+
+func open_playground() -> void:
+	_open_test_level(PLAYGROUND_PATH)
+
+
+func _open_test_level(path: String) -> void:
 	var current_scene := get_tree().current_scene
-	if current_scene and current_scene.scene_file_path == AI_TEST_ARENA_PATH:
+	if current_scene and current_scene.scene_file_path == path:
 		return
-	_level_return_snapshot = PlayerData.create_snapshot()
+	# С одного тестового уровня на другой: снимок настоящего прогресса уже есть
+	if _level_return_snapshot.is_empty():
+		_level_return_snapshot = PlayerData.create_snapshot()
+	SaveManager.writes_blocked = true
 	set_panel_open(false)
-	SceneManager.change_scene_with_loading(AI_TEST_ARENA_PATH)
+	SceneManager.change_scene_with_loading(path)
+
+
+# С полигона ушли через паузу или меню: возвращаем настоящий прогресс и сохранения
+func _on_scene_changed() -> void:
+	var scene := get_tree().current_scene
+	# Загрузка и экран смерти ещё могут вернуть на полигон, поэтому ждём меню или настоящий уровень
+	if not scene or not (
+		scene.scene_file_path == SceneManager.MAIN_MENU_PATH
+		or scene.scene_file_path.begins_with("res://levels/")
+	):
+		return
+	if scene.scene_file_path in [PLAYGROUND_PATH, AI_TEST_ARENA_PATH]:
+		return
+	SaveManager.writes_blocked = false
+	if not _level_return_snapshot.is_empty():
+		PlayerData.apply_snapshot(_level_return_snapshot)
+		_level_return_snapshot = {}
+
+
+## Посмотреть любой уровень ночью. Время не идёт, враги остаются дневными
+func toggle_day_night() -> void:
+	var day_night := get_tree().get_first_node_in_group("day_night")
+	if day_night:
+		day_night.time_of_day = 10.0 if day_night.is_night() else 23.0
 
 
 func return_to_level_01() -> void:

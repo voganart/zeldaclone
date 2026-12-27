@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_search.gd" id="st_search"]
 [ext_resource type="Script" path="res://entities/enemies/gogo_runt/gogo_runt.gd" id="1_ksmh7"]
 [ext_resource type="PackedScene" uid="uid://dkh8rsc2pvxl0" path="res://entities/enemies/components/AlertIndicator/alert_indicator.tscn" id="2_lmmiu"]
 [ext_resource type="PackedScene" uid="uid://b72gnkqh5atrs" path="res://ui/HealthBar3D/health_bar_3d.tscn" id="2_twyc1"]
@@ -199,6 +200,7 @@ collision_layer = 4
 collision_mask = 91
 collision_priority = 0.6
 script = ExtResource("1_ksmh7")
+bestiary_id = &"gogo_runt"
 fallback_attack_hit_times = {
 "Monstr_attack_1": 0.633,
 "Monstr_attack_2": 0.733
@@ -276,9 +278,9 @@ retreat_interrupt_range = 2.0
 
 [node name="VisionComponent" type="Node3D" parent="Components" unique_id=1500280612]
 script = ExtResource("7_56i32")
-sight_range = 9.0
+sight_range = 7.0
 lost_sight_range = 8.0
-sight_angle = 140.0
+sight_angle = 110.0
 proximity_detection_range = 3.0
 scan_interval = 0.2
 
@@ -313,6 +315,9 @@ script = ExtResource("15_4teby")
 [node name="Flee" type="Node" parent="StateMachine" unique_id=570451414]
 script = ExtResource("17_wy1il")
 flee_speed = 1.0
+
+[node name="Search" type="Node" parent="StateMachine"]
+script = ExtResource("st_search")
 
 [node name="CombatStance" type="Node" parent="StateMachine" unique_id=1497436335]
 script = ExtResource("17_53k0f")

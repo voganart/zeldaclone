@@ -1,0 +1,6 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/shop/row_ring.png" id="1"]
+
+[resource]
+texture = ExtResource("1")

@@ -5,6 +5,7 @@ const DEFAULT_SAVE_PATH := "user://savegame.json"
 
 var save_path: String = DEFAULT_SAVE_PATH
 var invalid_save_recovered: bool = false
+var writes_blocked: bool = false # На тестовых уровнях сохранение игрока не трогаем
 var _player_data: Node
 
 signal checkpoint_changed(checkpoint_id: StringName)
@@ -109,6 +110,8 @@ func clear_save() -> Error:
 
 
 func _write_snapshot() -> Error:
+	if writes_blocked:
+		return OK
 	var data := _data()
 	if not data:
 		return ERR_UNCONFIGURED

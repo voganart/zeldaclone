@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://ui/menus/pause_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/menus/settings_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/bestiary/bestiary_page.tscn" id="3"]
+[ext_resource type="Script" path="res://ui/bestiary/bestiary_watcher.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/book.png" id="book"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/tiko_plain.png" id="tiko"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/heart.png" id="heart"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/vabo.png" id="vabo"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -23,59 +29,173 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.07, 0.12, 0.6)
+color = Color(0.094, 0.118, 0.243, 0.55)
 
-[node name="Center" type="CenterContainer" parent="Root"]
+[node name="Center" type="Control" parent="Root"]
+custom_minimum_size = Vector2(1920, 1080)
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset = Vector2(960, 540)
 
-[node name="Panel" type="PanelContainer" parent="Root/Center"]
+[node name="Book" type="TextureRect" parent="Root/Center"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 28.0
+offset_right = 1860.0
+offset_bottom = 1052.0
+texture = ExtResource("book")
+expand_mode = 1
+
+[node name="LevelName" type="Label" parent="Root/Center"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 160.0
+offset_top = 96.0
+offset_right = 880.0
+offset_bottom = 186.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+
+[node name="Drawing" type="TextureRect" parent="Root/Center"]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 200.0
+offset_right = 840.0
+offset_bottom = 850.0
+texture = ExtResource("tiko")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stats" type="HBoxContainer" parent="Root/Center"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 876.0
+offset_right = 880.0
+offset_bottom = 946.0
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="HeartIcon" type="TextureRect" parent="Root/Center/Stats"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+texture = ExtResource("heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Hearts" type="Label" parent="Root/Center/Stats"]
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 50
+
+[node name="Gap" type="Control" parent="Root/Center/Stats"]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel"]
+[node name="VaboIcon" type="TextureRect" parent="Root/Center/Stats"]
+custom_minimum_size = Vector2(44, 56)
 layout_mode = 2
-theme_override_constants/separation = 4
+texture = ExtResource("vabo")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Title" type="Label" parent="Root/Center/Panel/VBox"]
+[node name="Vabo" type="Label" parent="Root/Center/Stats"]
+auto_translate_mode = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.98, 1, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.07, 0.12, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 50
+
+[node name="Title" type="Label" parent="Root/Center"]
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 96.0
+offset_right = 1760.0
+offset_bottom = 200.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 84
 text = "ui_pause"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Root/Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
+[node name="Buttons" type="VBoxContainer" parent="Root/Center"]
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 212.0
+offset_right = 1760.0
+offset_bottom = 640.0
+theme_override_constants/separation = 0
 
-[node name="BtnResume" type="Button" parent="Root/Center/Panel/VBox"]
-custom_minimum_size = Vector2(360, 0)
+[node name="BtnResume" type="Button" parent="Root/Center/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
 text = "ui_resume"
 
-[node name="BtnRestart" type="Button" parent="Root/Center/Panel/VBox"]
-custom_minimum_size = Vector2(360, 0)
+[node name="BtnRestart" type="Button" parent="Root/Center/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
 text = "ui_restart_checkpoint"
 
-[node name="BtnSettings" type="Button" parent="Root/Center/Panel/VBox"]
-custom_minimum_size = Vector2(360, 0)
+[node name="BtnBestiary" type="Button" parent="Root/Center/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
+text = "bestiary_title"
+
+[node name="BtnSettings" type="Button" parent="Root/Center/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
 text = "ui_settings"
 
-[node name="BtnMenu" type="Button" parent="Root/Center/Panel/VBox"]
-custom_minimum_size = Vector2(360, 0)
+[node name="BtnMenu" type="Button" parent="Root/Center/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
 text = "ui_menu"
+
+[node name="AbilitiesTitle" type="Label" parent="Root/Center"]
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 672.0
+offset_right = 1760.0
+offset_bottom = 730.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 42
+text = "ui_abilities"
+horizontal_alignment = 1
+
+[node name="Abilities" type="HBoxContainer" parent="Root/Center"]
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 740.0
+offset_right = 1760.0
+offset_bottom = 940.0
+theme_override_constants/separation = 8
+alignment = 1
 
 [node name="SettingsPanel" parent="Root" instance=ExtResource("2")]
 layout_mode = 1
+
+[node name="BestiaryPage" parent="Root" instance=ExtResource("3")]
+layout_mode = 1
+
+[node name="BestiaryWatcher" type="Timer" parent="."]
+process_mode = 1
+script = ExtResource("4")

@@ -1,283 +1,199 @@
-[gd_scene load_steps=16 format=3 uid="uid://b6nelwbpeak8a"]
+[gd_scene format=3 uid="uid://b6nelwbpeak8a"]
 
-[ext_resource type="Shader" uid="uid://cnxuikwvwd4kn" path="res://assets/shaders/Cracks.gdshader" id="1_us532"]
-[ext_resource type="Texture2D" uid="uid://ittdhwhhwu8w" path="res://assets/textures/vfx/Ground_slam.png" id="2_xsjy0"]
+[ext_resource type="Script" path="res://vfx/VfxGroundSlam/vfx_ground_slam.gd" id="script"]
+[ext_resource type="Shader" path="res://vfx/VfxGroundSlam/slam_ground.gdshader" id="sh_ground"]
+[ext_resource type="Shader" path="res://vfx/VfxGroundSlam/slam_crest.gdshader" id="sh_crest"]
+[ext_resource type="Shader" path="res://vfx/VfxGroundSlam/slam_rock.gdshader" id="sh_rock"]
+[ext_resource type="Shader" path="res://vfx/VfxGroundSlam/slam_puff.gdshader" id="sh_puff"]
+[ext_resource type="Texture2D" path="res://vfx/VfxGroundSlam/slam_cracks.png" id="cracks"]
+[ext_resource type="ArrayMesh" path="res://vfx/VfxGroundSlam/slam_slab.obj" id="slab"]
+[ext_resource type="ArrayMesh" path="res://vfx/VfxGroundSlam/slam_chunk.obj" id="chunk"]
+[ext_resource type="ArrayMesh" path="res://vfx/VfxGroundSlam/slam_puff.obj" id="puff"]
 
-[sub_resource type="Animation" id="Animation_us532"]
-length = 0.001
+[sub_resource type="Animation" id="Animation_play"]
+resource_name = "play"
+length = 2.3
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Cracks:mesh:material:shader_parameter/progress")
+tracks/0/path = NodePath(".:time")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0, 2.3),
+"transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [0.0]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Cracks:mesh:material:shader_parameter/dissolve")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [0.0]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("DustRing:emitting")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [false]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("GrassCollision:scale")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector3(1, 1, 1)]
-}
-tracks/4/type = "value"
-tracks/4/imported = false
-tracks/4/enabled = true
-tracks/4/path = NodePath("Cracks:surface_material_override/0:shader_parameter/progress")
-tracks/4/interp = 1
-tracks/4/loop_wrap = true
-tracks/4/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [0.0]
-}
-tracks/5/type = "value"
-tracks/5/imported = false
-tracks/5/enabled = true
-tracks/5/path = NodePath("Cracks:surface_material_override/0:shader_parameter/dissolve")
-tracks/5/interp = 1
-tracks/5/loop_wrap = true
-tracks/5/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [0.0]
+"values": [0.0, 2.3]
 }
 
-[sub_resource type="Animation" id="Animation_xsjy0"]
-resource_name = "VfxGroundSlamPlay"
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Cracks:mesh:material:shader_parameter/progress")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.10000001),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [0.0, 1.0]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Cracks:mesh:material:shader_parameter/dissolve")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.4, 1),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [0.0, 0.9333334, 1.0]
-}
-tracks/2/type = "method"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath(".")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(),
-"transitions": PackedFloat32Array(),
-"values": []
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("DustRing:emitting")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0, 1),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [true, false]
-}
-tracks/4/type = "value"
-tracks/4/imported = false
-tracks/4/enabled = true
-tracks/4/path = NodePath("GrassCollision:scale")
-tracks/4/interp = 1
-tracks/4/loop_wrap = true
-tracks/4/keys = {
-"times": PackedFloat32Array(0, 1),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Vector3(0.1, 0.1, 0.1), Vector3(5, 5, 5)]
-}
-tracks/5/type = "value"
-tracks/5/imported = false
-tracks/5/enabled = true
-tracks/5/path = NodePath("Cracks:surface_material_override/0:shader_parameter/progress")
-tracks/5/interp = 1
-tracks/5/loop_wrap = true
-tracks/5/keys = {
-"times": PackedFloat32Array(0, 0.10000001),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [0.0, 1.0]
-}
-tracks/6/type = "value"
-tracks/6/imported = false
-tracks/6/enabled = true
-tracks/6/path = NodePath("Cracks:surface_material_override/0:shader_parameter/dissolve")
-tracks/6/interp = 1
-tracks/6/loop_wrap = true
-tracks/6/keys = {
-"times": PackedFloat32Array(0, 0.4, 1),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [0.0, 0.9333334, 1.0]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_u35oc"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_slam"]
 _data = {
-&"RESET": SubResource("Animation_us532"),
-&"play": SubResource("Animation_xsjy0")
+&"play": SubResource("Animation_play")
 }
 
-[sub_resource type="QuadMesh" id="QuadMesh_k8bem"]
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+size = Vector2(2, 2)
+subdivide_width = 23
+subdivide_depth = 23
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_h2j1y"]
+[sub_resource type="ShaderMaterial" id="Mat_ground"]
 resource_local_to_scene = true
 render_priority = 0
-shader = ExtResource("1_us532")
-shader_parameter/crack_texture = ExtResource("2_xsjy0")
-shader_parameter/color_inner = Color(1.7765642, 1.4293482, 0, 1)
-shader_parameter/color_outer = Color(4.203, 0.39999992, 0, 1)
-shader_parameter/progress = 0.0
-shader_parameter/dissolve = 0.0
-shader_parameter/emission_strength = 5.0
+shader = ExtResource("sh_ground")
+shader_parameter/cracks = ExtResource("cracks")
 
-[sub_resource type="Gradient" id="Gradient_sq17s"]
-colors = PackedColorArray(2.1519775, 1.8914768, 1.3857988, 1, 0.7769773, 0.7769773, 0.7769773, 0)
+[sub_resource type="CylinderMesh" id="Mesh_crest"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 64
+rings = 0
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_h2j1y"]
-gradient = SubResource("Gradient_sq17s")
-use_hdr = true
+[sub_resource type="ShaderMaterial" id="Mat_crest"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_crest")
 
-[sub_resource type="Curve" id="Curve_k8bem"]
-_data = [Vector2(0, 0.41069162), 0.0, 3.1958742, 0, 0, Vector2(0.2674303, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.3941152, 0.0, 0, 0]
+[sub_resource type="MultiMesh" id="Multi_slabs"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+instance_count = 15
+mesh = ExtResource("slab")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Mat_slabs"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_rock")
+
+[sub_resource type="MultiMesh" id="Multi_debris"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+instance_count = 14
+mesh = ExtResource("chunk")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Mat_debris"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_rock")
+shader_parameter/flying = true
+
+[sub_resource type="MultiMesh" id="Multi_dust"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+instance_count = 22
+mesh = ExtResource("puff")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Mat_dust"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_puff")
+shader_parameter/cracks = ExtResource("cracks")
+
+[sub_resource type="Curve" id="Curve_spark"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.5, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="CurveTexture_tm15h"]
-curve = SubResource("Curve_k8bem")
+[sub_resource type="CurveTexture" id="Tex_spark"]
+curve = SubResource("Curve_spark")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sq17s"]
-emission_shape_offset = Vector3(0, 0.11, 0)
-emission_shape_scale = Vector3(0.5, 0, 0.5)
-emission_shape = 6
-emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 1.0
-emission_ring_radius = 2.0
-emission_ring_inner_radius = 3.0
-emission_ring_cone_angle = 90.0
-angle_min = 1.0728835e-05
-angle_max = 1.0728835e-05
+[sub_resource type="ParticleProcessMaterial" id="Process_spark"]
+particle_flag_align_y = true
+lifetime_randomness = 0.4
+emission_shape = 1
+emission_sphere_radius = 0.35
 direction = Vector3(0, 1, 0)
-spread = 90.0
-initial_velocity_min = 3.0
-initial_velocity_max = 4.0
-orbit_velocity_min = 0.7370001
-orbit_velocity_max = 1.2480001
-radial_velocity_min = 0.09997764
-radial_velocity_max = 0.99997765
-gravity = Vector3(0, 5, 0)
-linear_accel_min = 0.66999775
-linear_accel_max = 8.719997
-radial_accel_min = -2.2351742e-06
-radial_accel_max = -2.2351742e-06
-damping_min = 40.605003
-damping_max = 44.967003
-scale_min = 0.5
-scale_curve = SubResource("CurveTexture_tm15h")
-color_ramp = SubResource("GradientTexture1D_h2j1y")
-collision_mode = 1
-collision_friction = 0.06
-collision_bounce = 0.0
-collision_use_scale = true
+spread = 62.0
+initial_velocity_min = 5.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, -16, 0)
+damping_min = 1.0
+damping_max = 3.0
+scale_min = 0.6
+scale_max = 1.3
+scale_curve = SubResource("Tex_spark")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k8bem"]
-transparency = 1
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.8149938, 0.75533986, 0.68191963, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_spark"]
+shading_mode = 0
+albedo_color = Color(1.6, 0.75, 0.2, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_tm15h"]
-material = SubResource("StandardMaterial3D_k8bem")
-radius = 0.3
-height = 0.6
-radial_segments = 12
-rings = 6
+[sub_resource type="CylinderMesh" id="Mesh_spark"]
+material = SubResource("Mat_spark")
+top_radius = 0.0
+bottom_radius = 0.035
+height = 0.34
+radial_segments = 4
+rings = 0
 
-[sub_resource type="SphereMesh" id="SphereMesh_xsjy0"]
+[sub_resource type="SphereMesh" id="Mesh_grass"]
 radial_segments = 16
 rings = 8
 
 [node name="VfxGroundSlam" type="Node3D"]
+script = ExtResource("script")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
-&"": SubResource("AnimationLibrary_u35oc")
+&"": SubResource("AnimationLibrary_slam")
 }
 
 [node name="Cracks" type="MeshInstance3D" parent="."]
-transform = Transform3D(3, 0, 0, 0, -1.3113416e-07, 3, 0, -3, -1.3113416e-07, 0, 0.036811493, 0)
-mesh = SubResource("QuadMesh_k8bem")
+material_override = SubResource("Mat_ground")
 cast_shadow = 0
-surface_material_override/0 = SubResource("ShaderMaterial_h2j1y")
+custom_aabb = AABB(-7, -5, -7, 14, 11, 14)
+mesh = SubResource("Mesh_ground")
 
-[node name="DustRing" type="GPUParticles3D" parent="."]
+[node name="Crest" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_crest")
+cast_shadow = 0
+custom_aabb = AABB(-7, -5, -7, 14, 11, 14)
+sorting_offset = 1.0
+mesh = SubResource("Mesh_crest")
+
+[node name="Slabs" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Mat_slabs")
+custom_aabb = AABB(-7, -5, -7, 14, 11, 14)
+multimesh = SubResource("Multi_slabs")
+
+[node name="Debris" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Mat_debris")
+custom_aabb = AABB(-7, -5, -7, 14, 11, 14)
+multimesh = SubResource("Multi_debris")
+
+[node name="DustRing" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Mat_dust")
+cast_shadow = 0
+custom_aabb = AABB(-7, -5, -7, 14, 11, 14)
+multimesh = SubResource("Multi_dust")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 cast_shadow = 0
 emitting = false
-amount = 32
-lifetime = 0.8
+amount = 14
+lifetime = 0.7
 one_shot = true
-explosiveness = 0.9
-visibility_aabb = AABB(-5, -2, -5, 10, 5, 10)
-local_coords = true
-process_material = SubResource("ParticleProcessMaterial_sq17s")
-draw_pass_1 = SubResource("SphereMesh_tm15h")
+explosiveness = 1.0
+visibility_aabb = AABB(-6, -4, -6, 12, 10, 12)
+process_material = SubResource("Process_spark")
+draw_pass_1 = SubResource("Mesh_spark")
 
-[node name="GPUParticlesCollisionBox3D" type="GPUParticlesCollisionBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-size = Vector3(4, 1, 4)
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+light_color = Color(1, 0.48, 0.16, 1)
+light_energy = 2.5
+light_specular = 0.0
+omni_range = 5.1
 
 [node name="GrassCollision" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 layers = 65536
 cast_shadow = 0
-mesh = SubResource("SphereMesh_xsjy0")
+mesh = SubResource("Mesh_grass")

@@ -69,6 +69,7 @@ var is_attacking: bool = false
 var can_attack: bool = true
 var combo_count: int = 0
 var current_attack_damage: float = 1.0
+var damage_multiplier: float = 1.0 # Сила удара из Лавки памяти
 
 # === НОВОЕ: Максимальное количество ударов в серии (по дефолту 2) ===
 var max_combo_hits: int = 2 
@@ -176,6 +177,27 @@ func _process_hitbox_check() -> void:
 	var hits_occurred = false
 	if punch_hand_r: hits_occurred = _check_hand_overlap(punch_hand_r) or hits_occurred
 	if punch_hand_l: hits_occurred = _check_hand_overlap(punch_hand_l) or hits_occurred
+	if faction == Faction.PLAYER:
+		for hand in [punch_hand_r, punch_hand_l]:
+			if hand and hand.monitoring:
+				_check_glass(hand)
+
+# Стекло тонкое, и кулак проскакивает сквозь него между кадрами — ищем лучом от тела до кулака
+func _check_glass(hand: Area3D) -> void:
+	var forward := actor.global_basis.z
+	var reach := hand.global_position + forward * 0.35
+	var from := Vector3(actor.global_position.x, reach.y, actor.global_position.z)
+	if forward.dot(reach - from) < 0.4: # Отведённая назад рука
+		return
+	var query := PhysicsRayQueryParameters3D.create(from, reach, BreakableGlass.LAYER)
+	var hit := actor.get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit or not hit.collider is BreakableGlass or hit_enemies_current_attack.has(hit.collider.get_instance_id()):
+		return
+	hit_enemies_current_attack[hit.collider.get_instance_id()] = "prop"
+	var is_finisher := current_attack_damage > 1.5
+	hit.collider.break_at(hit.position, hit.collider.heavy_radius if is_finisher else 0.0, forward * current_knockback_strength)
+	GameManager.hit_stop_smooth(hs_prop_time_scale, hs_prop_duration, 0.0, 0.0)
+	GameEvents.camera_shake_requested.emit(0.15, 0.08)
 
 func _check_hand_overlap(hand: Area3D) -> bool:
 	if not hand.monitoring: return false
@@ -247,7 +269,7 @@ func _apply_hit(body: Node3D, is_prop: bool, contact: Vector3) -> void:
 	
 	if body.has_method("take_damage"):
 		var is_finisher = (current_attack_damage > 1.5) 
-		var damage := current_attack_damage
+		var damage := current_attack_damage * damage_multiplier
 		var empowered := false
 		if not is_prop and faction == Faction.PLAYER and actor.has_method("consume_perfect_charge"):
 			empowered = actor.call("consume_perfect_charge")

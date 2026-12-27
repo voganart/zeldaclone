@@ -39,6 +39,8 @@
 [ext_resource type="PackedScene" uid="uid://bewqr6llcw7gv" path="res://common/interaction/InteractionArea.tscn" id="38_f0gl8"]
 [ext_resource type="ArrayMesh" uid="uid://c8cionhhjm4tk" path="res://assets/models/environment/grass_Plane.res" id="39_omflf"]
 [ext_resource type="Script" uid="uid://2juaclm8gc1n" path="res://addons/simplegrasstextured/grass.gd" id="40_5jg2n"]
+[ext_resource type="PackedScene" path="res://levels/components/WakeUpCutscene/WakeUpCutscene.tscn" id="wake_up"]
+[ext_resource type="PackedScene" path="res://levels/components/MemoryMeeting/FirstPunch.tscn" id="first_punch"]
 [ext_resource type="PackedScene" uid="uid://bpblln46bvwd8" path="res://levels/components/MovingPlatform/MovingPlatform.tscn" id="40_c0er0"]
 [ext_resource type="PackedScene" uid="uid://d0uiwhqnc58mf" path="res://levels/test_level/enemy_spawner.tscn" id="41_ueypv"]
 [ext_resource type="Script" uid="uid://ch65agniubjdx" path="res://common/utils/occlusion_fader.gd" id="41_w7r3u"]
@@ -635,16 +637,25 @@ geometry_parsed_geometry_type = 1
 agent_height = 2.25
 region_min_size = 4.0
 
-[node name="Level01" type="Node3D" unique_id=219459109 node_paths=PackedStringArray("player_start", "phantom_camera", "hud", "tutorial_manager")]
+[node name="Level01" type="Node3D" unique_id=219459109 node_paths=PackedStringArray("player_start", "phantom_camera", "hud", "tutorial_manager", "wake_up")]
 script = ExtResource("1_4p2fq")
 player_scene = ExtResource("8_ykjdn")
 player_start = NodePath("PlayerStart")
 phantom_camera = NodePath("PhantomCamera3D")
 hud = NodePath("PlayerHUD")
 tutorial_manager = NodePath("TutorialManager")
+wake_up = NodePath("WakeUpCutscene")
+teaches_punch = true
 
 [node name="TutorialManager" type="Node" parent="." unique_id=1848019878]
 script = ExtResource("3_jygyi")
+
+[node name="WakeUpCutscene" parent="." instance=ExtResource("wake_up")]
+
+[node name="FirstPunch" parent="." node_paths=PackedStringArray("crates", "hint") instance=ExtResource("first_punch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26.2, -3.05, 4.4)
+crates = [NodePath("../Zone02/breakable_object/WoodenCrate"), NodePath("../Zone02/breakable_object/WoodenCrate2"), NodePath("../Zone02/breakable_object/WoodenCrate7"), NodePath("../Zone02/breakable_object/WoodenCrate4"), NodePath("../Zone02/breakable_object/WoodenCrate5"), NodePath("../Zone02/breakable_object/WoodenCrate3"), NodePath("../Zone02/breakable_object/WoodenCrate17"), NodePath("../Zone02/breakable_object/WoodenCrate18"), NodePath("../Zone02/breakable_object/WoodenCrate24"), NodePath("../Zone02/breakable_object/WoodenCrate25"), NodePath("../Zone02/breakable_object/WoodenCrate19"), NodePath("../Zone02/breakable_object/WoodenCrate20")]
+hint = NodePath("../Tutorials/InteractionArea2")
 
 [node name="PlayerStart" type="Marker3D" parent="." unique_id=313089551]
 
@@ -774,31 +785,26 @@ shape = SubResource("Resource_aow8p")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.521053, -0.06467056, 3.4960823)
 action_label_key = "tutorial_jump_prompt"
 input_action = "jump"
-hint_offset = Vector3(0, 2.5, 0)
 
 [node name="InteractionArea2" parent="Tutorials" unique_id=525641139 instance=ExtResource("38_f0gl8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.955648, -2.8937373, 4.4891195)
 action_label_key = "tutorial_attack_prompt"
 input_action = "first_attack"
-hint_offset = Vector3(0, 2.5, 0)
 
 [node name="InteractionArea3" parent="Tutorials" unique_id=949651627 instance=ExtResource("38_f0gl8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.372253, -2.8937373, -15.696906)
 action_label_key = "tutorial_roll_prompt"
 input_action = "run"
-hint_offset = Vector3(0, 2.5, 0)
 
 [node name="InteractionArea4" parent="Tutorials" unique_id=1986974929 instance=ExtResource("38_f0gl8")]
 transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 76.615776, -2.8937373, -20.933903)
 action_label_key = "tutorial_jump_prompt"
 input_action = "jump"
-hint_offset = Vector3(0, 2.5, 0)
 
 [node name="InteractionArea5" parent="Tutorials" unique_id=1140074431 instance=ExtResource("38_f0gl8")]
 transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 98.957664, -4.8937373, -14.619238)
 action_label_key = "tutorial_double_jump_prompt"
 input_action = "jump"
-hint_offset = Vector3(0, 2.5, 0)
 
 [node name="Chests" type="Node3D" parent="." unique_id=1393766150]
 
@@ -1586,7 +1592,8 @@ enemy_scene_to_spawn = ExtResource("43_r8j8t")
 portal_scene = ExtResource("44_ykjdn")
 wave_enemy_scenes = Array[PackedScene]([ExtResource("53_weak"), ExtResource("43_r8j8t"), ExtResource("54_boss")])
 wave_portal_scales = Array[float]([1.0, 1.0, 1.8])
-waves = Array[int]([3, 2, 1])
+waves = Array[int]([4, 3, 1])
+max_active_enemies = 3
 reward_ability = &"ground_slam"
 persistent_id = &"level_01_arena"
 
@@ -1627,6 +1634,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.704285, -2.900001, -21.130
 
 [node name="Enemy_Zone04_A" parent="Enemies" unique_id=555561257 instance=ExtResource("43_r8j8t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.5, -4.9, -30)
+
+[node name="Enemy_Zone02_C" parent="Enemies" instance=ExtResource("53_weak")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, -2.9, 8)
+
+[node name="Enemy_Zone04_B" parent="Enemies" instance=ExtResource("53_weak")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101, -4.9, -26)
 
 [node name="AutosaveZones" type="Node3D" parent="." unique_id=180735815]
 
@@ -1698,13 +1711,11 @@ persistent_id = &"level_01_seal"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -4.8)
 action_label_key = "seal_prompt"
 input_action = "first_attack"
-hint_offset = Vector3(0, 2.5, 0)
 
 [node name="DashHint" parent="CollapseRun" instance=ExtResource("38_f0gl8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 40.5)
 action_label_key = "air_dash_prompt"
 input_action = "run"
-hint_offset = Vector3(0, 2.5, 0)
 
 [node name="GateIsland" type="Node3D" parent="CollapseRun"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 67)
@@ -1760,7 +1771,7 @@ checkpoint_id = &"level_01_dash_ledge"
 [node name="CratesYard" parent="EnemyZones" node_paths=PackedStringArray("enemies", "memory_node") instance=ExtResource("63_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, -3.2, 3.5)
 size = Vector3(14, 4, 17)
-enemies = [NodePath("../../Enemies/Enemy_Zone02_A"), NodePath("../../Enemies/Enemy_Zone02_B")]
+enemies = [NodePath("../../Enemies/Enemy_Zone02_A"), NodePath("../../Enemies/Enemy_Zone02_B"), NodePath("../../Enemies/Enemy_Zone02_C")]
 memory_node = NodePath("../../MemoryNodes/AfterCrates")
 
 [node name="RollRoom" parent="EnemyZones" node_paths=PackedStringArray("enemies", "memory_node") instance=ExtResource("63_zone")]
@@ -1772,7 +1783,7 @@ memory_node = NodePath("../../MemoryNodes/Obstacles")
 [node name="GuardedIsland" parent="EnemyZones" node_paths=PackedStringArray("enemies") instance=ExtResource("63_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99, -5.5, -28)
 size = Vector3(12, 5, 14)
-enemies = [NodePath("../../Enemies/Enemy_Zone04_A")]
+enemies = [NodePath("../../Enemies/Enemy_Zone04_A"), NodePath("../../Enemies/Enemy_Zone04_B")]
 
 [node name="FragilePath" type="Node3D" parent="."]
 

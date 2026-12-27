@@ -2,9 +2,10 @@ extends Node
 
 signal quality_changed(settings: Dictionary)
 
-enum Quality { LOW, MEDIUM, HIGH, ULTRA }
+enum Quality { MINIMAL, LOW, MEDIUM, HIGH, ULTRA }
 
 var current_quality: Quality = Quality.HIGH
+var settings_path: String = SETTINGS_PATH
 
 # Имя группы для объектов, которые должны исчезать
 const GROUP_DETAIL_OBJECTS = "level_detail_objects"
@@ -17,8 +18,44 @@ const FoliageLod = preload("res://common/utils/foliage_lod.gd")
 const FallingLeaves = preload("res://vfx/falling_leaves/falling_leaves.gd")
 
 var _foliage_lod: Node
+var _project_max_fps := Engine.max_fps
+var _level_ambient := {} # Рассеянный свет уровня до правки пресетом
+
+# Без SDFGI небо заливает тени синим: вместо него ровный рассеянный свет, похожий на отскок от камня и травы
+const FLAT_AMBIENT_COLOR := Color(0.62, 0.74, 0.86)
+const FLAT_AMBIENT_ENERGY := 0.42
 
 var presets = {
+	# Для слабых компьютеров и телефонов: только солнце, ближние тени и уменьшенная картинка
+	Quality.MINIMAL: {
+		"scale_3d": 0.7,
+		"msaa": Viewport.MSAA_DISABLED,
+		"fxaa": true,
+		"vsync": DisplayServer.VSYNC_ENABLED,
+		"max_fps": 60,
+		
+		"shadow_size": 1024,
+		"shadow_filter": RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
+		"shadow_16_bits": true,
+		"pos_shadow_size": 0,
+		
+		"sun_shadow_mode": DirectionalLight3D.SHADOW_ORTHOGONAL,
+		"sun_max_dist": 32.0,
+		"sun_blend_splits": false,
+		
+		"ssao": false, "ssil": false, "sdfgi": false, "ssr": false, "glow": false, "volumetric_fog": false,
+		"gi_half_res": true, "fog_volume_size": 64, "cloud_steps": 12,
+		
+		"lod_threshold": 4.0,
+		"grass_distance": 32.0, "grass_level": 6.0,
+		"vis_range": 160.0, "vis_margin": 30.0,
+		"leaf_lod_dists": [10.0, 22.0] as Array[float], "falling_leaf_dist": 0.0,
+		
+		"ai_anim_lod_dists_sq": [5.0*5.0, 10.0*10.0, 15.0*15.0] as Array[float],
+		"ai_anim_lod_skips": [2, 4, 10] as Array[int],
+		"ai_phys_lod_dist_sq": 15.0 * 15.0,
+		"ai_phys_lod_skip": 25,
+	},
 	Quality.LOW: {
 		# --- ОБЩИЕ ---
 		"scale_3d": 0.85,
@@ -39,18 +76,19 @@ var presets = {
 		"sun_blend_splits": false,
 		
 		# --- ЭФФЕКТЫ ---
-		"ssao": true, "ssil": false, "sdfgi": false, "ssr": false, "glow": false, "volumetric_fog": false,
+		# Туман, свечение и отскок света есть везде: без них уровень меняет цвет, а стоят они мало
+		"ssao": true, "ssil": false, "sdfgi": true, "ssr": false, "glow": true, "volumetric_fog": true,
 		"gi_half_res": true, "fog_volume_size": 64, "cloud_steps": 24,
 		
 		# --- LOD ---
-		"lod_threshold": 3.0,
-		"grass_distance": 40.0, "grass_level": 4.0,
-		"vis_range": 80.0, "vis_margin": 20.0,
-		"leaf_lod_dists": [12.0, 25.0] as Array[float], "leaf_shadow_dist": 10.0, "falling_leaf_dist": 0.0,
+		"lod_threshold": 2.0,
+		"grass_distance": 65.0, "grass_level": 10.0,
+		"vis_range": 300.0, "vis_margin": 50.0,
+		"leaf_lod_dists": [18.0, 38.0] as Array[float], "falling_leaf_dist": 18.0,
 		
 		# --- AI LOD ---
 		"ai_anim_lod_dists_sq": [5.0*5.0, 10.0*10.0, 15.0*15.0] as Array[float],
-		"ai_anim_lod_skips": [3, 8, 20] as Array[int],
+		"ai_anim_lod_skips": [2, 4, 10] as Array[int],
 		"ai_phys_lod_dist_sq": 15.0 * 15.0,
 		"ai_phys_lod_skip": 25,
 	},
@@ -74,18 +112,18 @@ var presets = {
 		"sun_blend_splits": false,
 		
 		# --- ЭФФЕКТЫ ---
-		"ssao": true, "ssil": false, "sdfgi": false, "ssr": false, "glow": true, "volumetric_fog": false,
+		"ssao": true, "ssil": false, "sdfgi": true, "ssr": false, "glow": true, "volumetric_fog": true,
 		"gi_half_res": true, "fog_volume_size": 64, "cloud_steps": 32,
 		
 		# --- LOD ---
 		"lod_threshold": 1.0,
-		"grass_distance": 80.0, "grass_level": 12.0,
-		"vis_range": 150.0, "vis_margin": 30.0,
-		"leaf_lod_dists": [22.0, 45.0] as Array[float], "leaf_shadow_dist": 25.0, "falling_leaf_dist": 25.0,
+		"grass_distance": 90.0, "grass_level": 15.0,
+		"vis_range": 300.0, "vis_margin": 50.0,
+		"leaf_lod_dists": [25.0, 50.0] as Array[float], "falling_leaf_dist": 25.0,
 
 		# --- AI LOD ---
 		"ai_anim_lod_dists_sq": [7.0*7.0, 12.0*12.0, 18.0*18.0] as Array[float],
-		"ai_anim_lod_skips": [2, 6, 18] as Array[int],
+		"ai_anim_lod_skips": [2, 4, 8] as Array[int],
 		"ai_phys_lod_dist_sq": 22.0 * 22.0,
 		"ai_phys_lod_skip": 15,
 	},
@@ -118,15 +156,15 @@ var presets = {
 		"lod_threshold": 1.0,
 		"grass_distance": 120.0, "grass_level": 20.0,
 		"vis_range": 300.0, "vis_margin": 50.0,
-		"leaf_lod_dists": [35.0, 70.0] as Array[float], "leaf_shadow_dist": 45.0, "falling_leaf_dist": 32.0,
+		"leaf_lod_dists": [35.0, 70.0] as Array[float], "falling_leaf_dist": 32.0,
 
 		# --- AI LOD ---
 		"ai_anim_lod_dists_sq": [8.0*8.0, 15.0*15.0, 20.0*20.0] as Array[float],
-		"ai_anim_lod_skips": [2, 5, 15] as Array[int],
+		"ai_anim_lod_skips": [2, 3, 6] as Array[int],
 		"ai_phys_lod_dist_sq": 30.0 * 30.0,
 		"ai_phys_lod_skip": 10,
 	},
-	# Без клавиши: F4 занята toggle_camera. Включается через preset="ULTRA" в user://settings.cfg
+	# Без клавиши: F4 занята toggle_camera. Включается в настройках
 	Quality.ULTRA: {
 		# --- ОБЩИЕ ---
 		"scale_3d": 1.0,
@@ -154,11 +192,11 @@ var presets = {
 		"lod_threshold": 0.5,
 		"grass_distance": 120.0, "grass_level": 20.0,
 		"vis_range": 300.0, "vis_margin": 50.0,
-		"leaf_lod_dists": [60.0, 110.0] as Array[float], "leaf_shadow_dist": 80.0, "falling_leaf_dist": 35.0,
+		"leaf_lod_dists": [60.0, 110.0] as Array[float], "falling_leaf_dist": 35.0,
 
 		# --- AI LOD ---
 		"ai_anim_lod_dists_sq": [8.0*8.0, 15.0*15.0, 20.0*20.0] as Array[float],
-		"ai_anim_lod_skips": [2, 5, 15] as Array[int],
+		"ai_anim_lod_skips": [2, 3, 6] as Array[int],
 		"ai_phys_lod_dist_sq": 30.0 * 30.0,
 		"ai_phys_lod_skip": 10,
 	}
@@ -195,13 +233,13 @@ func select_preset(quality: Quality) -> void:
 	apply_preset(quality)
 	var config = ConfigFile.new()
 	# Сначала загрузка, чтобы не затереть чужие секции файла
-	config.load(SETTINGS_PATH)
+	config.load(settings_path)
 	config.set_value(SETTINGS_SECTION, SETTINGS_KEY, Quality.keys()[quality])
-	config.save(SETTINGS_PATH)
+	config.save(settings_path)
 
 func _load_quality() -> Quality:
 	var config = ConfigFile.new()
-	if config.load(SETTINGS_PATH) != OK:
+	if config.load(settings_path) != OK:
 		return Quality.HIGH
 	var index = Quality.keys().find(config.get_value(SETTINGS_SECTION, SETTINGS_KEY, "HIGH"))
 	return Quality.HIGH if index < 0 else index as Quality
@@ -210,6 +248,7 @@ func apply_preset(quality: Quality) -> void:
 	current_quality = quality
 	var p = presets[quality]
 	DisplayServer.window_set_vsync_mode(p["vsync"])
+	Engine.max_fps = p.get("max_fps", _project_max_fps)
 	var viewport = get_viewport()
 	
 	# 1. Viewport
@@ -251,6 +290,16 @@ func _apply_environment_settings(p: Dictionary) -> void:
 	env.ssr_enabled = p["ssr"]
 	env.glow_enabled = p["glow"]
 	env.volumetric_fog_enabled = p["volumetric_fog"]
+	
+	if _level_ambient.get("env") != env:
+		_level_ambient = {
+			"env": env, "source": env.ambient_light_source,
+			"color": env.ambient_light_color, "energy": env.ambient_light_energy,
+		}
+	var flat: bool = not p["sdfgi"]
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if flat else _level_ambient["source"]
+	env.ambient_light_color = FLAT_AMBIENT_COLOR if flat else _level_ambient["color"]
+	env.ambient_light_energy = FLAT_AMBIENT_ENERGY if flat else _level_ambient["energy"]
 
 func _apply_sun_settings(p: Dictionary) -> void:
 	var directional_lights = get_viewport().find_children("*", "DirectionalLight3D", true, false)

@@ -3,11 +3,13 @@
 [ext_resource type="Script" uid="uid://bla6r21sf80vj" path="res://ui/menus/game_over.gd" id="1_vdn5i"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/game_over_bg.png" id="bg"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/mote.png" id="mote"]
-[ext_resource type="FontFile" uid="uid://qcn87qp5uk18" path="res://assets/fonts/Nunito-Bold.ttf" id="1_nunito"]
+[ext_resource type="FontFile" path="res://assets/fonts/Caveat.ttf" id="1_caveat"]
 
 [sub_resource type="FontVariation" id="font"]
-base_font = ExtResource("1_nunito")
-variation_embolden = 0.6
+base_font = ExtResource("1_caveat")
+variation_opentype = {
+"wght": 700
+}
 
 [sub_resource type="Gradient" id="mote_fade"]
 offsets = PackedFloat32Array(0, 0.25, 0.75, 1)

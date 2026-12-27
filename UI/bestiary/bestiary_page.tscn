@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/bestiary/bestiary_page.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/book.png" id="book"]
+
+[node name="BestiaryPage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Center" type="Control" parent="."]
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(960, 540)
+
+[node name="Book" type="TextureRect" parent="Center"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 28.0
+offset_right = 1860.0
+offset_bottom = 1052.0
+texture = ExtResource("book")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Center"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 96.0
+offset_right = 880.0
+offset_bottom = 200.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 76
+text = "bestiary_title"
+horizontal_alignment = 1
+
+[node name="Cards" type="GridContainer" parent="Center"]
+layout_mode = 0
+offset_left = 166.0
+offset_top = 216.0
+offset_right = 874.0
+offset_bottom = 910.0
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="BtnBack" type="Button" parent="Center"]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 916.0
+offset_right = 640.0
+offset_bottom = 986.0
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 44
+text = "ui_back"
+
+[node name="Portrait" type="TextureRect" parent="Center"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 1050.0
+offset_top = 96.0
+offset_right = 1730.0
+offset_bottom = 636.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MonsterName" type="Label" parent="Center"]
+layout_mode = 0
+offset_left = 1020.0
+offset_top = 646.0
+offset_right = 1760.0
+offset_bottom = 746.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 76
+horizontal_alignment = 1
+
+[node name="About" type="Label" parent="Center"]
+layout_mode = 0
+offset_left = 1026.0
+offset_top = 746.0
+offset_right = 1754.0
+offset_bottom = 984.0
+theme_type_variation = &"PaperLabel"
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+autowrap_mode = 2

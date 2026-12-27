@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/kit/mote.png" id="mote"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/divider.png" id="divider"]
 [ext_resource type="PackedScene" path="res://ui/menus/settings_panel.tscn" id="settings"]
-[ext_resource type="FontFile" uid="uid://qcn87qp5uk18" path="res://assets/fonts/Nunito-Bold.ttf" id="1_nunito"]
+[ext_resource type="FontFile" path="res://assets/fonts/Caveat.ttf" id="1_caveat"]
 
 [sub_resource type="ShaderMaterial" id="bg_mat"]
 shader = ExtResource("bg_shader")
@@ -22,8 +22,10 @@ shader_parameter/glow_radius = 0.22
 shader = ExtResource("logo_shader")
 
 [sub_resource type="FontVariation" id="font"]
-base_font = ExtResource("1_nunito")
-variation_embolden = 0.7
+base_font = ExtResource("1_caveat")
+variation_opentype = {
+"wght": 700
+}
 
 [sub_resource type="Gradient" id="mote_fade"]
 offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
@@ -43,7 +45,7 @@ font_size = 96
 font_color = Color(1, 1, 1, 1)
 stacked_outline_count = 2
 stacked_outline_0/size = 14
-stacked_outline_0/color = Color(0.051, 0.133, 0.2, 1)
+stacked_outline_0/color = Color(0.11, 0.125, 0.25, 1)
 stacked_outline_1/size = 8
 stacked_outline_1/color = Color(0.93, 0.97, 0.98, 1)
 shadow_size = 22
@@ -56,7 +58,7 @@ font_size = 42
 font_color = Color(0.76, 0.98, 1, 1)
 stacked_outline_count = 1
 stacked_outline_0/size = 10
-stacked_outline_0/color = Color(0.051, 0.133, 0.2, 1)
+stacked_outline_0/color = Color(0.11, 0.125, 0.25, 1)
 shadow_size = 10
 shadow_color = Color(0.03, 0.1, 0.16, 0.45)
 shadow_offset = Vector2(0, 8)
@@ -170,6 +172,10 @@ visible = false
 layout_mode = 2
 text = "ui_new_game"
 
+[node name="BtnPlayground" type="Button" parent="UI_Layer/Margin/VBox/ButtonsVBox"]
+layout_mode = 2
+text = "level_name_playground"
+
 [node name="BtnSettings" type="Button" parent="UI_Layer/Margin/VBox/ButtonsVBox" unique_id=1074500772]
 layout_mode = 2
 text = "ui_settings"
@@ -186,7 +192,7 @@ layout_mode = 2
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
-theme_override_colors/font_outline_color = Color(0.051, 0.133, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.125, 0.25, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 
@@ -196,7 +202,7 @@ size_flags_horizontal = 0
 theme_override_colors/font_color = Color(0.93, 0.97, 0.98, 0.75)
 theme_override_colors/font_outline_color = Color(0.051, 0.133, 0.2, 0.6)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 26
 text = "ver 0.1 demo"
 
 [node name="SettingsPanel" parent="UI_Layer" instance=ExtResource("settings")]

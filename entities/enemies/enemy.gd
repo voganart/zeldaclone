@@ -11,6 +11,9 @@ extends CharacterBody3D
 @export_group("Debug")
 @export var show_debug_label: bool = true
 
+@export_group("Bestiary")
+@export var bestiary_id: StringName ## Страница в дневнике, пусто — без страницы
+
 @export_group("AI Settings")
 @export var can_flee: bool = true
 @export_range(0.0, 1.0) var flee_health_threshold: float = 0.25
@@ -53,6 +56,16 @@ extends CharacterBody3D
 @export var knockback_strength: float = 2.0
 @export var knockback_duration: float = 0.5
 
+@export_group("Corpse")
+@export var corpse_push: float = 4.5 ## Скорость, с которой тушку отбрасывает от удара
+@export var corpse_lift: float = 2.5
+@export var corpse_max_speed: float = 7.0 ## Быстрее ни одна часть тела не летит
+@export var corpse_max_time: float = 3.0 ## Дольше тушка не катается
+
+@export_group("Footprints")
+@export_enum("None:-1", "Boot:0", "Paw:1", "Blob:2") var footprint_kind: int = 1
+@export var footprint_scale: float = 1.0
+
 @export_group("Animation Blending")
 @export var walk_run_blend_smoothing: float = 4.0
 @export_range(0.0, 1.0) var idle_turn_blend: float = 0.2
@@ -90,6 +103,7 @@ var friction: float:
 @onready var alert_indicator = $AlertIndicator
 
 @onready var anim_player: AnimationPlayer = $Monstr/AnimationPlayer
+@onready var skeleton_for_ragdoll: Node = bone_simulator.get_parent() if bone_simulator else null
 @onready var anim_tree: AnimationTree = $Monstr/AnimationTree 
 
 var vfx_pull: Node3D
@@ -104,7 +118,6 @@ var vfx_pull: Node3D
 # ============================================================================
 # SHARED DATA
 # ============================================================================
-var last_known_player_pos: Vector3 = Vector3.ZERO
 var is_elite: bool = false
 var _in_combat_music: bool = false
 var patrol_origin: Vector3 = Vector3.ZERO
@@ -115,6 +128,8 @@ var current_movement_blend: float = 0.0
 var current_strafe_blend: float = 0.0
 var is_knocked_back: bool = false
 var pending_death: bool = false
+var _death_push: Vector3 = Vector3.ZERO
+var _corpse_bones: Array[PhysicalBone3D] = []
 var knockback_timer: float = 0.0
 var is_ai_locked: bool = false
 
@@ -148,6 +163,8 @@ func _ready() -> void:
 	
 	if not is_in_group(GameConstants.GROUP_ENEMIES):
 		add_to_group(GameConstants.GROUP_ENEMIES)
+	if not bestiary_id.is_empty():
+		add_to_group("bestiary")
 	
 	state_machine.init(self)
 	
@@ -175,6 +192,7 @@ func _ready() -> void:
 	physics_update_counter = randi() % physics_lod_skip_frames
 	
 	AIDirector.register_enemy(self)
+	_stow_ragdoll()
 
 func _on_quality_changed(settings: Dictionary):
 	if settings.has("ai_phys_lod_dist_sq"):
@@ -258,6 +276,10 @@ func _physics_process(delta: float) -> void:
 	if movement_component:
 		movement_component.handle_pushing(false)
 
+## Удар и получение удара видно всегда: их анимацию не прореживаем
+func needs_smooth_animation() -> bool:
+	return is_knocked_back or hurt_lock_timer > 0.0 or state_machine.current_state.name == &"Attack"
+
 func set_animation_process_mode(is_manual: bool):
 	if anim_tree:
 		if is_manual:
@@ -281,6 +303,10 @@ func _on_visible_on_screen_notifier_3d_screen_exited():
 # ============================================================================
 # MOVEMENT HELPERS
 # ============================================================================
+## Видит игрока прямо сейчас. Сквозь стены не чует даже вплотную
+func sees_player() -> bool:
+	return is_instance_valid(player) and vision_component.can_see_target(player)
+
 ## Игрок рядом по прямой, но идти к нему в обход: между нами стена
 func is_player_walled_off(detour_ratio: float = 1.6) -> bool:
 	if not is_instance_valid(player):
@@ -441,6 +467,7 @@ func take_damage(amount: float, knockback_force: Vector3, is_heavy_attack: bool 
 		hurt_lock_timer = 0.5
 		# died приходит прямо из health_component.take_damage: рэгдолл берёт направление из velocity
 		velocity = Vector3(knockback_force.x, 0.0, knockback_force.z).normalized() * 5.0
+		_death_push = velocity
 	elif not is_lethal:
 		if is_heavy_attack:
 			# Тяжелая атака всегда сбивает врага с ног и прерывает атаку
@@ -599,6 +626,15 @@ func _update_debug_info() -> void:
 	elif state_name.to_lower() == "patrol": debug_label.modulate = Color.GREEN
 	else: debug_label.modulate = Color.WHITE
 	
+# Кости рэгдолла нужны только мёртвому: у живого полтора десятка тел зря ездят за скелетом
+func _stow_ragdoll() -> void:
+	if bone_simulator and bone_simulator.get_parent() == skeleton_for_ragdoll:
+		skeleton_for_ragdoll.remove_child(bone_simulator)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(bone_simulator) and not bone_simulator.is_inside_tree():
+		bone_simulator.free()
+
 func activate_ragdoll(force_vector: Vector3) -> void:
 	$CollisionShape3D.set_deferred("disabled", true)
 	nav_agent.velocity = Vector3.ZERO
@@ -609,22 +645,52 @@ func activate_ragdoll(force_vector: Vector3) -> void:
 		anim_player.stop()
 	
 	if bone_simulator:
-		bone_simulator.physical_bones_start_simulation()
-		
-		var pushed = false
+		if not bone_simulator.is_inside_tree():
+			skeleton_for_ragdoll.add_child(bone_simulator)
+		if not _death_push.is_zero_approx():
+			force_vector = _death_push
+		var push := Vector3(force_vector.x, 0.0, force_vector.z).normalized()
+		var spin := Vector3.UP.cross(push) * 1.5
 		for child in bone_simulator.get_children():
 			if child is PhysicalBone3D:
-				if "Hips" in child.name or "Spine" in child.name or "Pelvis" in child.name:
-					child.apply_central_impulse(force_vector * 30.0)
-					pushed = true
-					break
-		
-		if not pushed and bone_simulator.get_child_count() > 0:
-			var first_bone = bone_simulator.get_child(0) as PhysicalBone3D
-			if first_bone:
-				first_bone.apply_central_impulse(force_vector * 30.0)
+				_corpse_bones.append(child)
+				child.bounce = 0.0
+				child.friction = 0.9
+				child.linear_damp = 0.4
+				child.angular_damp = 3.0
+		bone_simulator.physical_bones_start_simulation()
+		# Толкаем всё тело сразу: толчок в одну кость растягивает суставы
+		var center := global_position + Vector3.UP * 0.6
+		for bone in _corpse_bones:
+			bone.linear_velocity = push * corpse_push + Vector3.UP * corpse_lift + spin.cross(bone.global_position - center)
 	else:
 		printerr("ERROR: PhysicalBoneSimulator3D не найден! Проверь путь в скрипте!")
+
+func corpse_center() -> Vector3:
+	return _corpse_bones[0].global_position if not _corpse_bones.is_empty() else global_position + Vector3.UP * 0.5
+
+# Тушка улеглась или вышло время — замирает, чтобы не дрожать
+func wait_ragdoll_settle() -> void:
+	if _corpse_bones.is_empty():
+		await get_tree().create_timer(4.0).timeout
+		return
+	var elapsed := 0.0
+	var rest := 0.0
+	while elapsed < corpse_max_time and rest < 0.4:
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		var delta := get_physics_process_delta_time()
+		var fastest := 0.0
+		for bone in _corpse_bones:
+			bone.linear_velocity = bone.linear_velocity.limit_length(corpse_max_speed)
+			bone.angular_velocity = bone.angular_velocity.limit_length(12.0)
+			fastest = maxf(fastest, bone.linear_velocity.length())
+		elapsed += delta
+		rest = rest + delta if fastest < 0.35 else 0.0
+	for bone in _corpse_bones:
+		PhysicsServer3D.body_set_mode(bone.get_rid(), PhysicsServer3D.BODY_MODE_STATIC)
+	await get_tree().create_timer(1.0).timeout
 
 
 # Элита: заряжена Ткакамчей — крупнее, крепче, быстрее, щедрее на Вабо.
@@ -656,6 +722,10 @@ func is_unaware() -> bool:
 	if is_dead() or _in_combat_music or not state_machine.current_state:
 		return false
 	return state_machine.current_state.name.to_lower() in ["idle", "patrol"]
+
+## Потерял игрока и бежит туда, где видел его в последний раз
+func is_hunting() -> bool:
+	return state_machine.states.has(GameConstants.STATE_SEARCH) and state_machine.current_state.name.to_lower() == GameConstants.STATE_CHASE and not sees_player()
 
 func is_in_combat() -> bool:
 	return _in_combat_music

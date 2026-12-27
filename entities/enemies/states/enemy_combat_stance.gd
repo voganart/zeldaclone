@@ -14,6 +14,7 @@ extends State
 @export_range(0.0, 1.0) var feint_chance: float = 0.3
 @export var feint_step: float = 1.5
 @export var path_update_interval: float = 0.2
+@export var lose_sight_time: float = 0.6 ## Не видит игрока дольше — идёт его искать
 @export var wall_check_interval: float = 0.3 ## Как часто проверять, не зашёл ли игрок за стену
 
 var enemy: Enemy
@@ -22,6 +23,7 @@ var change_dir_timer: float = 0.0
 var attack_delay_timer: float = 0.0
 var path_timer: float = 0.0
 var wall_check_timer: float = 0.0
+var unseen_timer: float = 0.0
 var engaging: bool = false
 var engage_timer: float = 0.0
 var feint_timer: float = 0.0
@@ -30,6 +32,7 @@ func enter() -> void:
 	enemy = entity as Enemy
 	engaging = false
 	feint_timer = 0.0
+	unseen_timer = 0.0
 	path_timer = 0.0
 	wall_check_timer = randf() * wall_check_interval
 	change_dir_timer = randf_range(change_dir_time_min, change_dir_time_max)
@@ -50,6 +53,15 @@ func physics_update(delta: float) -> void:
 	if dist > disengage_distance:
 		transitioned.emit(self, GameConstants.STATE_CHASE)
 		return
+
+	if enemy.sees_player():
+		unseen_timer = 0.0
+		AIDirector.report_player(enemy.player)
+	else:
+		unseen_timer += delta
+		if unseen_timer > lose_sight_time:
+			transitioned.emit(self, GameConstants.STATE_CHASE)
+			return
 
 	# Игрок ушёл за стену: не топчемся у неё, а бежим в обход
 	wall_check_timer -= delta

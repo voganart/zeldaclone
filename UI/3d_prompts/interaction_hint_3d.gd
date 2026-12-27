@@ -3,6 +3,8 @@ extends Node3D
 @onready var icon: Sprite3D = $Icon
 @onready var label: Label3D = $Label
 
+const GAP := 0.007 ## Между значком и словом, в долях экрана
+
 var current_action: String = ""
 # Переменная для целевого размера (по умолчанию 1.0)
 var target_scale_val: Vector3 = Vector3.ONE
@@ -38,6 +40,19 @@ func _update_icon():
 		icon.visible = true
 	else:
 		icon.visible = false
+	_layout()
+
+## Значок и слово одной строкой по центру; размер на экране не зависит от расстояния
+func _layout() -> void:
+	var font := label.font if label.font else ThemeDB.fallback_font
+	var text_width := font.get_string_size(
+		label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size
+	).x * label.pixel_size
+	var icon_width := 0.0
+	if icon.visible:
+		icon_width = icon.texture.get_width() * icon.pixel_size + GAP
+		icon.offset.x = -(GAP + text_width) * 0.5 / icon.pixel_size
+	label.offset.x = (icon_width - text_width) * 0.5 / label.pixel_size
 
 func close():
 	InputHelper.device_changed.disconnect(_on_device_changed)

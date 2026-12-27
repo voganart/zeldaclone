@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/WakeUpCutscene/wake_up_cutscene.gd" id="1"]
+[ext_resource type="Animation" path="res://entities/player/animations/boy_wake_up.res" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/cloth1.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/movement/footstep_grass_02.wav" id="4"]
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="5"]
+
+[node name="WakeUpCutscene" instance=ExtResource("5")]
+script = ExtResource("1")
+animation = ExtResource("2")
+cloth_sound = ExtResource("3")
+step_sound = ExtResource("4")
+
+[node name="Shot1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.5, 2.3)
+
+[node name="Shot2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.8, 2.4)
+
+[node name="Shot3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 1.25, 2.9)

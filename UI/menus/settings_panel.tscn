@@ -24,13 +24,11 @@ layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
+theme_type_variation = &"PaperLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.98, 1, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.07, 0.12, 1)
-theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 40
 text = "ui_settings"
 horizontal_alignment = 1
@@ -42,6 +40,7 @@ theme_override_constants/v_separation = 6
 columns = 3
 
 [node name="MasterLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ui_volume_master"
@@ -56,6 +55,7 @@ step = 5.0
 value = 100.0
 
 [node name="MasterValue" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 custom_minimum_size = Vector2(76, 0)
 auto_translate_mode = 2
 layout_mode = 2
@@ -63,6 +63,7 @@ text = "100%"
 horizontal_alignment = 2
 
 [node name="MusicLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ui_volume_music"
@@ -77,6 +78,7 @@ step = 5.0
 value = 100.0
 
 [node name="MusicValue" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 custom_minimum_size = Vector2(76, 0)
 auto_translate_mode = 2
 layout_mode = 2
@@ -84,6 +86,7 @@ text = "100%"
 horizontal_alignment = 2
 
 [node name="SfxLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ui_volume_sfx"
@@ -98,6 +101,7 @@ step = 5.0
 value = 100.0
 
 [node name="SfxValue" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 custom_minimum_size = Vector2(76, 0)
 auto_translate_mode = 2
 layout_mode = 2
@@ -105,6 +109,7 @@ text = "100%"
 horizontal_alignment = 2
 
 [node name="LookLabel" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ui_look_sensitivity"
@@ -119,27 +124,61 @@ step = 5.0
 value = 100.0
 
 [node name="LookValue" type="Label" parent="Center/Panel/VBox/Grid"]
+theme_type_variation = &"PaperLabel"
 custom_minimum_size = Vector2(76, 0)
 auto_translate_mode = 2
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
+[node name="CameraRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/CameraRow"]
+theme_type_variation = &"PaperLabel"
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ui_auto_camera"
+
+[node name="BtnCamera" type="Button" parent="Center/Panel/VBox/CameraRow"]
+theme_type_variation = &"PaperButton"
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+text = "ui_on"
+
+[node name="GraphicsRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/GraphicsRow"]
+theme_type_variation = &"PaperLabel"
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ui_graphics"
+
+[node name="BtnGraphics" type="Button" parent="Center/Panel/VBox/GraphicsRow"]
+theme_type_variation = &"PaperButton"
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+text = "ui_graphics_high"
+
 [node name="LanguageRow" type="HBoxContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Center/Panel/VBox/LanguageRow"]
+theme_type_variation = &"PaperLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "ui_language"
 
 [node name="BtnLanguage" type="Button" parent="Center/Panel/VBox/LanguageRow"]
+theme_type_variation = &"PaperButton"
 custom_minimum_size = Vector2(240, 0)
 auto_translate_mode = 2
 layout_mode = 2
 text = "English"
 
 [node name="BtnBack" type="Button" parent="Center/Panel/VBox"]
+theme_type_variation = &"PaperButton"
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 size_flags_horizontal = 4

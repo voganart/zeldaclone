@@ -60,6 +60,13 @@ global uniform vec3 sgt_wind_direction = vec3(1.0, 0.0, 0.0);
 global uniform float sgt_wind_strength = 0.15;
 global uniform float sgt_wind_turbulence = 1.0;
 global uniform vec3 sgt_wind_movement = vec3(0.0, 0.0, 0.0);
+// Следы: до какого времени трава в этой клетке мира примята (common/autoload/footprints.gd)
+global uniform sampler2D trail_map : repeat_enable, filter_linear, hint_default_black;
+global uniform float trail_now;
+const float TRAIL_MAP_SIZE = 64.0;
+const float TRAIL_FADE = 8.0;
+const float TRAIL_VIEW = 30.0; // Карта повторяется каждые 64 м, дальше следы не показываем
+
 global uniform sampler2D sgt_wind_pattern : source_color, repeat_enable, filter_linear, hint_default_white;
 
 varying vec2 uv_align;
@@ -131,6 +138,11 @@ void vertex() {
 		VERTEX.xz += norm_mov.xy * (sin(time * time * 15.0) / 2.0) * (1.0 - time);
 		VERTEX.xz += norm_mov.xy * 0.5;
 		VERTEX.y -= (VERTEX.y - NODE_POSITION_WORLD.y) * norm_mov.b * interactive_level_y;
+	}
+	if (distance(NODE_POSITION_WORLD.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz) < TRAIL_VIEW) {
+		float pressed = smoothstep(0.0, TRAIL_FADE, textureLod(trail_map, NODE_POSITION_WORLD.xz / TRAIL_MAP_SIZE, 0.0).r - trail_now);
+		VERTEX.y -= (VERTEX.y - NODE_POSITION_WORLD.y) * pressed * 0.72;
+		VERTEX.xz += vec2(cos(rand), sin(rand)) * lev * pressed * 0.12;
 	}
 	v_normal_grass = (MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 1.0)).xyz - NODE_POSITION_VIEW;
 }

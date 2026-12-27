@@ -6,6 +6,7 @@ extends Node
 var move_vector: Vector2 = Vector2.ZERO
 var is_run_pressed: bool = false
 var is_run_just_released: bool = false
+var is_crouch_just_pressed: bool = false
 
 # Таймеры буфера
 var _jump_buffer_timer: float = 0.0
@@ -38,6 +39,7 @@ func _physics_process(delta: float) -> void:
 	
 	is_run_pressed = Input.is_action_pressed(GameConstants.INPUT_RUN)
 	is_run_just_released = Input.is_action_just_released(GameConstants.INPUT_RUN)
+	is_crouch_just_pressed = Input.is_action_just_pressed(GameConstants.INPUT_CROUCH)
 	if _skip_run_release and not is_run_pressed:
 		_skip_run_release = false
 		is_run_just_released = false
@@ -62,6 +64,7 @@ func _clear_input() -> void:
 	move_vector = Vector2.ZERO
 	is_run_pressed = false
 	is_run_just_released = false
+	is_crouch_just_pressed = false
 	_jump_buffer_timer = 0.0
 	_attack_buffer_timer = 0.0
 	_roll_buffer_timer = 0.0

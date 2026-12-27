@@ -1,0 +1,456 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 6
+loop_mode = 1
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Model/Keeper/Torso:rotation:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.25, 0.01188, 0.022689, -0.25, -0, 0.5, 0, -0.022689, -0.5, -0, 0.5, 0, 0.022689, -0.5, -0, 0.5, 0, -0.022689, -0.5, -0, 0.25, 0, -1.1115e-17, -0.25, -0.01188, 0, 0),
+"times": PackedFloat32Array(0, 0.75, 2.25, 3.75, 5.25, 6)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Model/Keeper/Torso:rotation:z")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0.008207, -0, -0, 0.3, 0.0035487, 0.013963, -0.3, -0, 1, 0, -0.013963, -1, -0, 0.7, 0, 0.008207, -0.7, -0.0082804, 0, 0),
+"times": PackedFloat32Array(0, 0.9, 3.9, 6)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Model/Keeper/Torso:scale:y")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(1.0073, -0, -0, 0.6, 0.0066477, 0.991, -0.6, -0, 0.5, 0, 1.009, -0.5, -0, 0.5, 0, 0.991, -0.5, -0, 0.4, 0, 1.0073, -0.4, -0.0044318, 0, 0),
+"times": PackedFloat32Array(0, 1.8, 3.3, 4.8, 6)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Model/Keeper/Torso/Neck/Head:rotation:x")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-0.0040524, -0, -0, 0.37, 0.017747, 0.048869, -0.37, -0, 0.5, 0, -0.013963, -0.5, -0, 0.5, 0, 0.048869, -0.5, -0, 0.5, 0, -0.013963, -0.5, -0, 0.13, 0, -0.0040524, -0.13, -0.0062353, 0, 0),
+"times": PackedFloat32Array(0, 1.11, 2.61, 4.11, 5.61, 6)
+}
+tracks/4/type = "bezier"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Model/Keeper/Torso/Neck/Head:rotation:z")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(-0.022569, -0, -0, 0.7, 0.022771, 0.038397, -0.7, -0, 1, 0, -0.038397, -1, -0, 0.3, 0, -0.022569, -0.3, -0.0097591, 0, 0),
+"times": PackedFloat32Array(0, 2.1, 5.1, 6)
+}
+tracks/5/type = "bezier"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Model/Keeper/Torso/Neck/Head/Beard:rotation:x")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-0.045379, -0, -0, 0.5, 2.9098e-18, 0.045379, -0.5, -0, 0.5, 0, -0.045379, -0.5, -0, 0.5, 0, 0.045379, -0.5, -0, 0.5, 0, -0.045379, -0.5, 2.0368e-17, 0, -0),
+"times": PackedFloat32Array(0, 1.5, 3, 4.5, 6)
+}
+tracks/6/type = "bezier"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Model/Keeper/Torso/Neck/Head/Beard:rotation:z")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-0.044575, -0, -0, 0.94, 0.0083702, 0.045379, -0.94, -0, 1.06, 0, -0.044575, -1.06, -0.0094387, 0, 0),
+"times": PackedFloat32Array(0, 2.82, 6)
+}
+tracks/7/type = "bezier"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Model/Keeper/Torso/ArmL:rotation:x")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-0.018466, -0, -0, 0.35, 0.018631, 0.031416, -0.35, -0, 0.5, 0, -0.031416, -0.5, -0, 0.5, 0, 0.031416, -0.5, -0, 0.5, 0, -0.031416, -0.5, -0, 0.15, 0, -0.018466, -0.15, -0.0079847, 0, 0),
+"times": PackedFloat32Array(0, 1.05, 2.55, 4.05, 5.55, 6)
+}
+tracks/8/type = "bezier"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Model/Keeper/Torso/ArmL/PalmCrystal:position:y")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-0.08337, -0, 0, 0.45, -0.0081548, -0.138, -0.45, -0, 0.5, 0, -0.082, -0.5, -0, 0.5, 0, -0.138, -0.5, -0, 0.55, 0, -0.08337, -0.55, 0.0099669, 0, -0),
+"times": PackedFloat32Array(0, 1.35, 2.85, 4.35, 6)
+}
+tracks/9/type = "bezier"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Model/Keeper/Torso/ArmL/PalmCrystal:rotation:y")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0, -0, 2, 2.0944, 6.2832, -2, -2.0944, 0, 0),
+"times": PackedFloat32Array(0, 6)
+}
+tracks/10/type = "bezier"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Model/Keeper/Staff:rotation:x")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0, -0, 2, 0, 0, -2, -0, 0, 0),
+"times": PackedFloat32Array(0, 6)
+}
+tracks/11/type = "bezier"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Model/Keeper/Staff:position:y")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0, -0, 2, 0, 0, -2, -0, 0, 0),
+"times": PackedFloat32Array(0, 6)
+}
+tracks/12/type = "bezier"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Model/Keeper/Torso/Hang1:rotation:z")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0.095236, -0, -0, 0.52, 0.013103, -0.095993, -0.52, -0, 0.5, 0, 0.095993, -0.5, -0, 0.5, 0, -0.095993, -0.5, -0, 0.48, 0, 0.095236, -0.48, -0.012095, 0, 0),
+"times": PackedFloat32Array(0, 1.56, 3.06, 4.56, 6)
+}
+tracks/13/type = "bezier"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Model/Keeper/Torso/Hang1:rotation:x")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0.040569, -0, 0, 0.88, -0.014802, -0.043633, -0.88, -0, 1, 0, 0.043633, -1, -0, 0.12, 0, 0.040569, -0.12, 0.0020185, 0, -0),
+"times": PackedFloat32Array(0, 2.64, 5.64, 6)
+}
+tracks/14/type = "bezier"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Model/Keeper/Torso/Hang2:rotation:z")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0.019532, -0, 0, 0.29, -0.046204, -0.07854, -0.29, -0, 0.5, 0, 0.07854, -0.5, -0, 0.5, 0, -0.07854, -0.5, -0, 0.5, 0, 0.07854, -0.5, -0, 0.21, 0, 0.019532, -0.21, 0.033458, 0, -0),
+"times": PackedFloat32Array(0, 0.87, 2.37, 3.87, 5.37, 6)
+}
+tracks/15/type = "bezier"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Model/Keeper/Torso/Hang2:rotation:x")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(-0.029869, -0, 0, 0.26, -0.0086602, -0.043633, -0.26, -0, 1, 0, 0.043633, -1, -0, 0.74, 0, -0.029869, -0.74, 0.024648, 0, -0),
+"times": PackedFloat32Array(0, 0.78, 3.78, 6)
+}
+tracks/16/type = "bezier"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Model/Keeper/Torso/Hang3:rotation:z")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-0.089252, -0, 0, 0.56, -0.041446, 0.095993, -0.56, -0, 0.5, 0, -0.095993, -0.5, -0, 0.5, 0, 0.095993, -0.5, -0, 0.44, 0, -0.089252, -0.44, 0.032565, 0, -0),
+"times": PackedFloat32Array(0, 1.68, 3.18, 4.68, 6)
+}
+tracks/17/type = "bezier"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Model/Keeper/Torso/Hang3:rotation:x")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(-0.018578, -0, -0, 0.64, 0.02646, 0.043633, -0.64, -0, 1, 0, -0.043633, -1, -0, 0.36, 0, -0.018578, -0.36, -0.014884, 0, 0),
+"times": PackedFloat32Array(0, 1.92, 4.92, 6)
+}
+tracks/18/type = "bezier"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Model/Keeper/Torso/Hang4:rotation:z")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-0.037837, -0, -0, 0.33, 0.047568, 0.07854, -0.33, -0, 0.5, 0, -0.07854, -0.5, -0, 0.5, 0, 0.07854, -0.5, -0, 0.5, 0, -0.07854, -0.5, -0, 0.17, 0, -0.037837, -0.17, -0.024505, 0, 0),
+"times": PackedFloat32Array(0, 0.99, 2.49, 3.99, 5.49, 6)
+}
+tracks/19/type = "bezier"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Model/Keeper/Torso/Hang4:rotation:x")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.043547, -0, -0, 1.02, 0.0029264, -0.043633, -1.02, -0, 0.98, 0, 0.043547, -0.98, -0.0028117, 0, 0),
+"times": PackedFloat32Array(0, 3.06, 6)
+}
+
+[sub_resource type="Animation" id="trade"]
+resource_name = "trade"
+length = 1.7
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Model/Keeper/Torso:rotation:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.18333, 0, 0.19199, -0.18333, -0, 0.15, 0, 0.15708, -0.15, -0, 0.23333, 0, 0, -0.23333, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.55, 1, 1.7)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Model/Keeper/Torso:rotation:z")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.56667, 0, 0, -0.56667, -0, 0, 0),
+"times": PackedFloat32Array(0, 1.7)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Model/Keeper/Torso:scale:y")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(1, -0, -0, 0.56667, 0, 1, -0.56667, -0, 0, 0),
+"times": PackedFloat32Array(0, 1.7)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Model/Keeper/Torso/Neck/Head:rotation:x")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0.017453, -0, -0, 0.21667, 0, 0.2618, -0.21667, -0, 0.13333, 0, 0.20944, -0.13333, -0, 0.21667, 0, 0.017453, -0.21667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.65, 1.05, 1.7)
+}
+tracks/4/type = "bezier"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Model/Keeper/Torso/Neck/Head:rotation:z")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.23333, 0, -0.087266, -0.23333, -0, 0.33333, 0, 0, -0.33333, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.7, 1.7)
+}
+tracks/5/type = "bezier"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Model/Keeper/Torso/Neck/Head/Beard:rotation:x")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.15, 0, 0.13963, -0.15, -0, 0.13333, 0, -0.15708, -0.13333, -0, 0.13333, 0, 0.069813, -0.13333, -0, 0.15, 0, 0, -0.15, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.45, 0.85, 1.25, 1.7)
+}
+tracks/6/type = "bezier"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Model/Keeper/Torso/Neck/Head/Beard:rotation:z")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.56667, 0, 0, -0.56667, -0, 0, 0),
+"times": PackedFloat32Array(0, 1.7)
+}
+tracks/7/type = "bezier"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Model/Keeper/Torso/ArmL:rotation:x")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.066667, 0, 0.087266, -0.066667, -0, 0.15, 0, -0.34907, -0.15, -0, 0.13333, 0, -0.29671, -0.13333, -0, 0.21667, 0, 0, -0.21667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.2, 0.65, 1.05, 1.7)
+}
+tracks/8/type = "bezier"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Model/Keeper/Torso/ArmL/PalmCrystal:position:y")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(-0.11, -0, -0, 0.21667, 0, 0.05, -0.21667, -0, 0.13333, 0, 0.03, -0.13333, -0, 0.21667, 0, -0.11, -0.21667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.65, 1.05, 1.7)
+}
+tracks/9/type = "bezier"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Model/Keeper/Torso/ArmL/PalmCrystal:rotation:y")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.56667, 0, 12.566, -0.56667, -0, 0, 0),
+"times": PackedFloat32Array(0, 1.7)
+}
+tracks/10/type = "bezier"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Model/Keeper/Staff:position:y")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.14, 0, 0.09, -0.14, -0, 0.06, 0, 0, -0.06, -0, 0.36667, 0, 0, -0.36667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.42, 0.6, 1.7)
+}
+tracks/11/type = "bezier"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Model/Keeper/Staff:rotation:x")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.14, 0, -0.034907, -0.14, -0, 0.066667, 0, 0.02618, -0.066667, -0, 0.36, 0, 0, -0.36, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.42, 0.62, 1.7)
+}
+tracks/12/type = "bezier"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Model/Keeper/Torso/Hang1:rotation:z")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.23333, 0, 0.15708, -0.23333, -0, 0.13333, 0, -0.10472, -0.13333, -0, 0.2, 0, 0, -0.2, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.7, 1.1, 1.7)
+}
+tracks/13/type = "bezier"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Model/Keeper/Torso/Hang1:rotation:x")
+tracks/13/interp = 1
+tracks/13/loop_wrap = false
+tracks/13/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.16667, 0, -0.24435, -0.16667, -0, 0.15, 0, 0.15708, -0.15, -0, 0.13333, 0, -0.069813, -0.13333, -0, 0.11667, 0, 0, -0.11667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.5, 0.95, 1.35, 1.7)
+}
+tracks/14/type = "bezier"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Model/Keeper/Torso/Hang2:rotation:z")
+tracks/14/interp = 1
+tracks/14/loop_wrap = false
+tracks/14/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.23333, 0, -0.15708, -0.23333, -0, 0.13333, 0, 0.10472, -0.13333, -0, 0.2, 0, 0, -0.2, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.7, 1.1, 1.7)
+}
+tracks/15/type = "bezier"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Model/Keeper/Torso/Hang2:rotation:x")
+tracks/15/interp = 1
+tracks/15/loop_wrap = false
+tracks/15/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.16667, 0, -0.24435, -0.16667, -0, 0.15, 0, 0.15708, -0.15, -0, 0.13333, 0, -0.069813, -0.13333, -0, 0.11667, 0, 0, -0.11667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.5, 0.95, 1.35, 1.7)
+}
+tracks/16/type = "bezier"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Model/Keeper/Torso/Hang3:rotation:z")
+tracks/16/interp = 1
+tracks/16/loop_wrap = false
+tracks/16/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.23333, 0, 0.15708, -0.23333, -0, 0.13333, 0, -0.10472, -0.13333, -0, 0.2, 0, 0, -0.2, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.7, 1.1, 1.7)
+}
+tracks/17/type = "bezier"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Model/Keeper/Torso/Hang3:rotation:x")
+tracks/17/interp = 1
+tracks/17/loop_wrap = false
+tracks/17/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.16667, 0, -0.24435, -0.16667, -0, 0.15, 0, 0.15708, -0.15, -0, 0.13333, 0, -0.069813, -0.13333, -0, 0.11667, 0, 0, -0.11667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.5, 0.95, 1.35, 1.7)
+}
+tracks/18/type = "bezier"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Model/Keeper/Torso/Hang4:rotation:z")
+tracks/18/interp = 1
+tracks/18/loop_wrap = false
+tracks/18/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.23333, 0, -0.15708, -0.23333, -0, 0.13333, 0, 0.10472, -0.13333, -0, 0.2, 0, 0, -0.2, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.7, 1.1, 1.7)
+}
+tracks/19/type = "bezier"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Model/Keeper/Torso/Hang4:rotation:x")
+tracks/19/interp = 1
+tracks/19/loop_wrap = false
+tracks/19/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0, -0, 0.16667, 0, -0.24435, -0.16667, -0, 0.15, 0, 0.15708, -0.15, -0, 0.13333, 0, -0.069813, -0.13333, -0, 0.11667, 0, 0, -0.11667, -0, 0, 0),
+"times": PackedFloat32Array(0, 0.5, 0.95, 1.35, 1.7)
+}
+
+[resource]
+_data = {
+&"idle": SubResource("idle"),
+&"trade": SubResource("trade")
+}

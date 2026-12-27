@@ -4,6 +4,8 @@ extends Node
 # MultiMesh листвы общий для всех деревьев одного типа, поэтому visible_instance_count
 # трогать нельзя: вместо этого узлу подменяется весь MultiMesh на прореженный вариант,
 # тоже общий для всех деревьев этого типа.
+# Тень листва даёт на любом расстоянии: меш Crown её не заменяет, шейдер листа
+# вырезает его почти целиком.
 
 const DETAIL_GROUP = "level_detail_objects"
 const LEAVES_PATH = "Crown/LeavesMultiMesh"
@@ -20,7 +22,6 @@ const LOD_LEAF_SCALE: Array[float] = [1.0, 1.12, 1.3]
 const TRANSFORM_FLOATS = 12
 
 var _lod_dists: Array[float] = [35.0, 70.0]
-var _shadow_dist: float = 45.0
 
 var _entries: Array[Dictionary] = []
 var _known_ids: Dictionary = {}
@@ -36,7 +37,6 @@ func _process(delta: float) -> void:
 
 func configure(settings: Dictionary) -> void:
 	_lod_dists = settings["leaf_lod_dists"]
-	_shadow_dist = settings["leaf_shadow_dist"]
 	_collect_trees()
 	_time_left = UPDATE_INTERVAL
 	_update_lods()
@@ -64,7 +64,6 @@ func _collect_trees() -> void:
 			"variants": _get_variants(leaves.multimesh),
 			"position": leaves.global_transform * leaves.get_aabb().get_center(),
 			"lod": 0,
-			"shadow": true,
 		})
 
 func _update_lods() -> void:
@@ -85,16 +84,6 @@ func _update_lods() -> void:
 		if lod != entry["lod"]:
 			entry["lod"] = lod
 			leaves.multimesh = entry["variants"][lod]
-
-		# Тень вдали остаётся: её даёт меш Crown в режиме SHADOWS_ONLY
-		var shadow_limit = _shadow_dist if entry["shadow"] else _shadow_dist * HYSTERESIS
-		var shadow = dist < shadow_limit
-		if shadow != entry["shadow"]:
-			entry["shadow"] = shadow
-			leaves.cast_shadow = (
-				GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow
-				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			)
 
 func _pick_lod(dist: float, current: int) -> int:
 	var lod = 0

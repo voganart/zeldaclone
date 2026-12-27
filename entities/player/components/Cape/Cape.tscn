@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/player/components/Cape/cape.gd" id="1_cape"]
+[ext_resource type="Material" path="res://entities/player/components/Cape/cape_mat.tres" id="2_cape"]
+
+[node name="Cape" type="Node3D"]
+script = ExtResource("1_cape")
+material = ExtResource("2_cape")

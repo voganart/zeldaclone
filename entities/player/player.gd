@@ -36,6 +36,8 @@ extends CharacterBody3D
 
 @export_group("Auto Run")
 @export var auto_run_latch_time: float = 0.3
+@export var crouch_speed: float = 1.8 ## Скорость в приседе
+@export var crouch_footstep_db: float = -11.0 ## Насколько тише шаги в приседе
 
 @export_group("Animation Blending")
 @export var blend_value_walk: float = 0.5 
@@ -72,9 +74,17 @@ var roll_col_y: float = 0.45
 
 # Abilities
 @onready var air_dash_ability: AirDashAbility = $Abilities/AirDashAbility
+## Следы, см. Footprints.Kind
+var footprint_kind := 0
+var footprint_scale := 1.0
+
+@onready var interaction_cast: Node = $InteractionCast
+@onready var cape: Node3D = $character/root/Skeleton3D/Cape
 @onready var ground_slam_ability: GroundSlamAbility = $Abilities/GroundSlamAbility
+@onready var amulet: AmuletGlow = $character/root/Skeleton3D/AmuletGlow
 @onready var roll_ability: RollAbility = $Abilities/RollAbility
 # ------------------
+var _upgrade_base: Dictionary[StringName, float] = {} # Значения из инспектора, до покупок
 
 @onready var anim_player: AnimationPlayer = $character/AnimationPlayer
 @onready var anim_tree: AnimationTree = $character/AnimationTree
@@ -82,6 +92,7 @@ var roll_col_y: float = 0.45
 @onready var attack_timer: Timer = $FirstAttackTimer
 
 @onready var sfx_footsteps = $SoundBank/SfxFootsteps
+@onready var _footstep_volume: float = sfx_footsteps.volume_db
 @onready var sfx_attack = $SoundBank/SfxAttack
 @onready var sfx_jump = $SoundBank/SfxJump
 @onready var sfx_roll = $SoundBank/SfxRoll
@@ -107,10 +118,13 @@ var movement_input: Vector2 = Vector2.ZERO
 var is_running: bool = false
 var is_trying_to_run: bool = false
 var is_auto_running: bool = false
+var is_crouching: bool = false
+var crouch_after_roll: bool = false
 var is_stopping: bool = false
 var shift_pressed_time: float = 0.0
 
 var is_rolling: bool = false 
+var roll_progress: float = 0.0 ## 0 — начало кувырка, 1 — конец
 var is_invincible: bool = false
 var roll_threshold: float = 0.18 
 var roll_start_msec: int = 0
@@ -156,7 +170,7 @@ var is_attacking: bool:
 		combat_component.is_attacking = val
 		if wall_detector: wall_detector.enabled = val 
 var can_attack: bool:
-	get: return combat_component.can_attack
+	get: return combat_component.can_attack and PlayerData.is_ability_unlocked(&"punch")
 	set(val): combat_component.can_attack = val
 var combo_count: int:
 	get: return combat_component.combo_count
@@ -282,6 +296,7 @@ func _apply_unlocks() -> void:
 	if air_dash_ability:
 		air_dash_ability.is_unlocked = debug_unlock_air_dash \
 			or PlayerData.is_ability_unlocked(&"air_dash")
+		cape.visible = air_dash_ability.is_unlocked # Плащ и есть рывок в полёте
 	if ground_slam_ability:
 		ground_slam_ability.is_unlocked = debug_unlock_ground_slam \
 			or PlayerData.is_ability_unlocked(&"ground_slam")
@@ -292,6 +307,33 @@ func _apply_unlocks() -> void:
 		var has_finisher := debug_unlock_3_hit_combo \
 			or PlayerData.is_ability_unlocked(&"3_hit_combo")
 		combat_component.max_combo_hits = 3 if has_finisher else 1
+	apply_upgrades()
+
+
+## Улучшения из Лавки памяти: всегда от исходных значений, повторный вызов ничего не удваивает
+func apply_upgrades() -> void:
+	if health_component:
+		health_component.max_health = PlayerData.max_health
+	if combat_component:
+		combat_component.damage_multiplier = get_upgrade_value(&"power", PlayerData.get_upgrade_level(&"power"))
+	for id: StringName in [&"slam_radius", &"slam_cooldown", &"slam_damage"]:
+		ground_slam_ability.set(id, get_upgrade_value(id, PlayerData.get_upgrade_level(id)))
+	air_dash_ability.air_dash_distance = get_upgrade_value(&"dash_distance", PlayerData.get_upgrade_level(&"dash_distance"))
+
+
+## Чему равно улучшаемое значение на этом уровне покупки
+func get_upgrade_value(id: StringName, level: int) -> float:
+	if id == &"heart":
+		return PlayerData.max_health + level - PlayerData.get_upgrade_level(id)
+	if _upgrade_base.is_empty():
+		_upgrade_base = {
+			&"power": combat_component.damage_multiplier,
+			&"slam_radius": ground_slam_ability.slam_radius,
+			&"slam_cooldown": ground_slam_ability.slam_cooldown,
+			&"slam_damage": ground_slam_ability.slam_damage,
+			&"dash_distance": air_dash_ability.air_dash_distance,
+		}
+	return _upgrade_base[id] * PlayerData.get_upgrade_factor(id, level)
 
 
 func refresh_progression_from_player_data() -> void:
@@ -307,6 +349,9 @@ func unlock_ability(ability_name: String) -> bool:
 		return false
 
 	match normalized_name:
+		"punch":
+			pass # Спрашивает can_attack
+
 		"roll_ability":
 			if roll_ability: roll_ability.is_unlocked = true
 		
@@ -318,6 +363,7 @@ func unlock_ability(ability_name: String) -> bool:
 				
 		"air_dash":
 			if air_dash_ability: air_dash_ability.is_unlocked = true
+			cape.unfold()
 			
 		"3_hit_combo":
 			if combat_component: 
@@ -810,6 +856,7 @@ func get_movement_vector() -> Vector2:
 func play_footstep_event() -> void:
 	if is_on_floor() and velocity.length() > 0.1:
 		if sfx_footsteps:
+			sfx_footsteps.volume_db = _footstep_volume + (crouch_footstep_db if is_crouching else 0.0)
 			sfx_footsteps.play_random()
 			
 func apply_gravity(delta: float) -> void:

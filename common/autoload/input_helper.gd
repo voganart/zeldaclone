@@ -117,6 +117,8 @@ func _get_joy_btn_texture(btn_idx: int) -> Texture2D:
 			JOY_BUTTON_B: file = "playstation_button_circle.png"
 			JOY_BUTTON_X: file = "playstation_button_square.png"
 			JOY_BUTTON_Y: file = "playstation_button_triangle.png"
+			JOY_BUTTON_LEFT_STICK: file = "playstation_stick_l_press.png"
+			JOY_BUTTON_RIGHT_STICK: file = "playstation_stick_r_press.png"
 			JOY_BUTTON_LEFT_SHOULDER: file = "playstation_trigger_l1.png"
 			JOY_BUTTON_RIGHT_SHOULDER: file = "playstation_trigger_r1.png"
 			JOY_BUTTON_START: file = "playstation3_button_start.png" # Или options для PS4/5
@@ -128,6 +130,8 @@ func _get_joy_btn_texture(btn_idx: int) -> Texture2D:
 			JOY_BUTTON_B: file = "xbox_button_b.png"
 			JOY_BUTTON_X: file = "xbox_button_x.png"
 			JOY_BUTTON_Y: file = "xbox_button_y.png"
+			JOY_BUTTON_LEFT_STICK: file = "xbox_stick_l_press.png"
+			JOY_BUTTON_RIGHT_STICK: file = "xbox_stick_r_press.png"
 			JOY_BUTTON_LEFT_SHOULDER: file = "xbox_lb.png"
 			JOY_BUTTON_RIGHT_SHOULDER: file = "xbox_rb.png"
 			JOY_BUTTON_START: file = "xbox_button_start.png" # Или menu

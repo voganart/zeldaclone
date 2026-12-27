@@ -1,0 +1,13 @@
+[gd_resource type="AudioStreamRandomizer" load_steps=5 format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crate/crate_break_01.wav" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crate/crate_break_02.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crate/crate_break_03.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crate/crate_break_04.wav" id="4"]
+
+[resource]
+streams_count = 4
+stream_0/stream = ExtResource("1")
+stream_1/stream = ExtResource("2")
+stream_2/stream = ExtResource("3")
+stream_3/stream = ExtResource("4")

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://olyc8t8relpj"
+path="res://.godot/imported/slam_puff.obj-6f97863bea3ac91e5f8067c72ce6c591.mesh"
+
+[deps]
+
+files=["res://.godot/imported/slam_puff.obj-6f97863bea3ac91e5f8067c72ce6c591.mesh"]
+
+source_file="res://vfx/VfxGroundSlam/slam_puff.obj"
+dest_files=["res://.godot/imported/slam_puff.obj-6f97863bea3ac91e5f8067c72ce6c591.mesh", "res://.godot/imported/slam_puff.obj-6f97863bea3ac91e5f8067c72ce6c591.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

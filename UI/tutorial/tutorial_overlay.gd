@@ -1,55 +1,61 @@
 class_name TutorialOverlay
 extends Control
 
-# Ссылка на вложенную сцену строки
-@onready var row = $MarginContainer/PanelContainer/TutorialRow
-@onready var panel = $MarginContainer/PanelContainer
+## Подсказка на мазке кисти внизу экрана: значок кнопки и пара слов.
+## Подсказка места, у которого стоит игрок, важнее обучающей.
 
-var current_action_name: String = ""
-var current_text_key: String = ""
+@onready var row = $Panel/TutorialRow
+
 var tween: Tween
+var _tutorial: Dictionary = {} # action, text_key
+var _areas: Array[Dictionary] = [] # area, action, text_key
+var _shown: Dictionary = {}
 
 func _ready() -> void:
-	# Скрываем при старте (прозрачность 0)
 	modulate.a = 0.0
-	
-	# Подписываемся на смену управления (клава/геймпад)
-	# InputHelper сам скажет, когда устройство сменилось
-	InputHelper.device_changed.connect(_on_device_changed)
+	InputHelper.device_changed.connect(func(_device, _id): _fill())
 
 func show_prompt(action: String, text_key: String) -> void:
-	current_action_name = action
-	current_text_key = text_key
-	
-	# 1. Получаем данные через InputHelper
-	var icon = InputHelper.get_icon(action)
-	var text = tr(text_key)
-	
-	# 2. Обновляем наш TutorialRow
-	# У TutorialRow есть метод update_display, который мы писали ранее
-	if row.has_method("update_display"):
-		row.update_display(icon, text)
-	
-	# 3. Анимация появления (Fade In)
-	if tween: tween.kill()
-	tween = create_tween()
-	tween.tween_property(self, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_CUBIC)
+	_tutorial = {"action": action, "text_key": text_key}
+	_refresh()
 
 func hide_prompt() -> void:
-	# Анимация исчезновения (Fade Out)
+	_tutorial = {}
+	_refresh()
+
+func show_area_prompt(area: Object, action: String, text_key: String) -> void:
+	for entry in _areas:
+		if entry["area"] == area:
+			entry["action"] = action
+			entry["text_key"] = text_key
+			_refresh()
+			return
+	_areas.append({"area": area, "action": action, "text_key": text_key})
+	_refresh()
+
+func hide_area_prompt(area: Object) -> void:
+	_areas = _areas.filter(func(entry): return entry["area"] != area)
+	_refresh()
+
+func _refresh() -> void:
+	var next: Dictionary = _areas.back() if not _areas.is_empty() else _tutorial
+	# Текст не стираем, чтобы он не пропал раньше, чем погаснет мазок
+	if not next.is_empty():
+		_shown = next
+		_fill()
 	if tween: tween.kill()
 	tween = create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.5).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(self, "modulate:a", 0.0 if next.is_empty() else 1.0, 0.25)
+
+func _fill() -> void:
+	if _shown.is_empty():
+		return
+	var action: String = _shown["action"]
+	var icon: Texture2D = null
+	if not action.is_empty():
+		icon = InputHelper.get_icon(action)
+	row.update_display(icon, tr(_shown["text_key"]))
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and current_text_key != "":
-		if row.has_method("update_display"):
-			row.update_display(InputHelper.get_icon(current_action_name), tr(current_text_key))
-
-# Автоматическое обновление иконки при смене геймпада/клавиатуры
-func _on_device_changed(_device, _id):
-	# Если плашка видна и действие задано
-	if modulate.a > 0.01 and current_action_name != "":
-		var icon = InputHelper.get_icon(current_action_name)
-		if row.has_method("update_icon"):
-			row.update_icon(icon)
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_fill()

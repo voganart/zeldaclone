@@ -11,6 +11,9 @@ size = Vector3(3.05, 0.5, 0.34)
 [sub_resource type="BoxShape3D" id="BoxShape3D_awrnu"]
 size = Vector3(2, 0.5, 0.34)
 
+[sub_resource type="BoxShape3D" id="Shape_pillar"]
+size = Vector3(1.3, 3.9, 2.1)
+
 [node name="Body" type="StaticBody3D" unique_id=1834383637]
 collision_layer = 64
 collision_mask = 0
@@ -29,3 +32,7 @@ shape = SubResource("BoxShape3D_m48o4")
 [node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1004495587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.24, 1.36)
 shape = SubResource("BoxShape3D_awrnu")
+
+[node name="Pillar" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, -2.65, 0)
+shape = SubResource("Shape_pillar")

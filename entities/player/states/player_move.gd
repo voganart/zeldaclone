@@ -73,6 +73,11 @@ func physics_update(delta: float) -> void:
 		transitioned.emit(self, GameConstants.STATE_AIR)
 		return
 
+	if player.input_handler.is_crouch_just_pressed:
+		_stop_dance_logic()
+		transitioned.emit(self, GameConstants.STATE_CROUCH)
+		return
+
 	# 3. РОЛЛ / БЕГ
 	var run_just_released = player.input_handler.is_run_just_released
 	

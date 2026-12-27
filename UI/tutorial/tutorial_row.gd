@@ -8,6 +8,7 @@ extends HBoxContainer
 func update_display(icon: Texture2D, text: String) -> void:
 	if icon_rect:
 		icon_rect.texture = icon
+		icon_rect.visible = icon != null
 	if label:
 		label.text = text
 

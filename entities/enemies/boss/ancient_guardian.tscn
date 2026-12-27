@@ -159,6 +159,7 @@ height = 2.6
 collision_layer = 4
 collision_mask = 91
 script = ExtResource("boss")
+bestiary_id = &"ancient_guardian"
 can_flee = false
 elite_chance = 0.0
 show_debug_label = false

@@ -5,7 +5,7 @@
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_hjwrb"]
 height = 1.2
-radius = 0.85
+radius = 0.92
 
 [node name="Body" type="StaticBody3D" unique_id=1203146465]
 collision_layer = 64

@@ -1,5 +1,11 @@
 [gd_scene format=3 uid="uid://c364awakh0qqj"]
 
+[ext_resource type="PackedScene" path="res://entities/player/components/Cape/Cape.tscn" id="cape_scene"]
+[ext_resource type="PackedScene" path="res://entities/player/components/AmuletGlow/AmuletGlow.tscn" id="amulet_glow"]
+[ext_resource type="Script" path="res://entities/player/states/player_crouch.gd" id="st_crouch"]
+[ext_resource type="Script" path="res://entities/player/components/crouch_pose.gd" id="crouch_pose"]
+[ext_resource type="Script" path="res://entities/player/components/interact_pose.gd" id="interact_pose"]
+[ext_resource type="Script" path="res://entities/player/components/interaction_cast.gd" id="interaction_cast"]
 [ext_resource type="Script" uid="uid://pvqa8xdknxqq" path="res://entities/player/player.gd" id="1_1hmtu"]
 [ext_resource type="PackedScene" uid="uid://bh7ppnkyaubf7" path="res://vfx/hit_flash/HitFlash.tscn" id="2_8fjmc"]
 [ext_resource type="PackedScene" uid="uid://k5os7k8wlcvf" path="res://entities/player/character.tscn" id="2_635qg"]
@@ -451,6 +457,9 @@ movement_speed = 2.0
 animation_speed = 1.0
 clearance_hold_time = 0.0
 
+[node name="Crouch" type="Node" parent="StateMachine"]
+script = ExtResource("st_crouch")
+
 [node name="Dash" type="Node" parent="StateMachine" unique_id=518102643]
 script = ExtResource("13_gx6sm")
 
@@ -465,7 +474,22 @@ mesh_path = NodePath("../character/root/Skeleton3D/Character_mesh")
 flash_color = Color(1, 0.16328245, 0.16328245, 1)
 flash_time = 0.2
 
+[node name="InteractionCast" type="Node" parent="."]
+script = ExtResource("interaction_cast")
+
 [node name="character" parent="." unique_id=1768389996 instance=ExtResource("2_635qg")]
+
+[node name="CrouchPose" type="SkeletonModifier3D" parent="character/root/Skeleton3D" node_paths=PackedStringArray("player")]
+script = ExtResource("crouch_pose")
+player = NodePath("../../../..")
+
+[node name="InteractPose" type="SkeletonModifier3D" parent="character/root/Skeleton3D" node_paths=PackedStringArray("player")]
+script = ExtResource("interact_pose")
+player = NodePath("../../../..")
+
+[node name="Cape" parent="character/root/Skeleton3D" instance=ExtResource("cape_scene")]
+
+[node name="AmuletGlow" parent="character/root/Skeleton3D" instance=ExtResource("amulet_glow")]
 
 [node name="punch_hand_r" parent="character/HitboxesContainer" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4339347, 0.55587995, -0.09830213)

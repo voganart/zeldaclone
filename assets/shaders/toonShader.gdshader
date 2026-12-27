@@ -17,6 +17,9 @@ uniform int cuts : hint_range(1, 8) = 3;
 uniform float wrap : hint_range(-2.0, 2.0) = 0.0;
 uniform float steepness : hint_range(1.0, 8.0) = 1.0;
 
+// Мягкость границ между ступенями света: 0 - жёсткие, как были
+uniform float band_softness : hint_range(0.0, 1.0) = 0.45;
+
 uniform bool use_attenuation = true;
 
 uniform bool use_specular = true;
@@ -182,17 +185,18 @@ void light() {
 	float raw_light = (NdotL + wrap) / (1.0 + wrap);
 
 	// 2. Применяем затухание (умножаем, а не вычитаем!)
-	float diffuse_amount = raw_light * attenuation;
+	// Тень солнца и луны накладываем после ступеней: иначе они режут её мягкий край на пиксели
+	float shadow = LIGHT_IS_DIRECTIONAL ? attenuation : 1.0;
+	float diffuse_amount = raw_light * (LIGHT_IS_DIRECTIONAL ? 1.0 : attenuation);
 
 	// 3. Применяем steepness (резкость перехода)
 	// Делаем переход более жестким вокруг 0.5
 	diffuse_amount = (diffuse_amount - 0.5) * steepness + 0.5;
 
 	float cuts_inv = 1.0 / float(cuts);
-	float diffuse_stepped = clamp(
-		diffuse_amount + mod(1.0 - diffuse_amount, cuts_inv),
-		0.0, 1.0
-	);
+	float band = diffuse_amount / cuts_inv;
+	float band_edge = smoothstep(0.0, max(band_softness, 0.001), fract(band));
+	float diffuse_stepped = clamp((floor(band) + band_edge) * cuts_inv, 0.0, 1.0);
 
 	float border = 0.0;
 	if (use_borders) {
@@ -206,6 +210,8 @@ void light() {
 		diffuse *= texture(ramp, vec2(diffuse_stepped * (1.0 - border), 0.0)).rgb;
 	else
 		diffuse *= diffuse_stepped * (1.0 - border);
+
+	diffuse *= shadow;
 
 	if (clamp_diffuse_to_max)
 		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, diffuse);

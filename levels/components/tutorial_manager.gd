@@ -8,6 +8,8 @@ enum Step {
 	MOVE,
 	CAMERA_TOGGLE,
 	CAMERA_LOOK,
+	RUN,
+	CROUCH,
 	JUMP,
 	FINISHED
 }
@@ -15,6 +17,9 @@ enum Step {
 var current_step: Step = Step.MOVE
 var step_timer: float = 0.0
 var is_active: bool = false
+var crouch_wait: float = 0.0
+
+const CROUCH_PROMPT_TIME := 15.0 # Присед не обязателен: подсказка уходит сама
 
 func _ready() -> void:
 	set_process(false)
@@ -66,8 +71,23 @@ func _process(delta: float) -> void:
 			# Общая проверка завершения
 			if step_timer > 1.0: # Покрутил камерой 1 секунду
 				_complete_step()
+				_start_run_step()
+
+		# 4. БЕГ (зажатая кнопка)
+		Step.RUN:
+			if player.is_running and player.velocity.length() > 1.0:
+				step_timer += delta
+			if step_timer > 1.2:
+				_complete_step()
+				_start_crouch_step()
+
+		# 5. ПРИСЕД
+		Step.CROUCH:
+			crouch_wait += delta
+			if player.is_crouching or crouch_wait > CROUCH_PROMPT_TIME:
+				_complete_step()
 				# Дальше туториал замирает и ждет триггеров на уровне (например, прыжок)
-				current_step = Step.JUMP 
+				current_step = Step.JUMP
 
 func _input(event: InputEvent) -> void:
 	# Логика для МЫШИ в этапе обзора
@@ -95,6 +115,14 @@ func _start_camera_toggle_step():
 func _start_camera_look_step():
 	current_step = Step.CAMERA_LOOK
 	if overlay: overlay.show_prompt("camera", "tutorial_cam_look_prompt")
+
+func _start_run_step():
+	current_step = Step.RUN
+	if overlay: overlay.show_prompt(GameConstants.INPUT_RUN, "tutorial_run_prompt")
+
+func _start_crouch_step():
+	current_step = Step.CROUCH
+	if overlay: overlay.show_prompt(GameConstants.INPUT_CROUCH, "tutorial_crouch_prompt")
 
 # --- ПУБЛИЧНЫЕ МЕТОДЫ (для триггеров зон) ---
 func trigger_jump_tutorial():

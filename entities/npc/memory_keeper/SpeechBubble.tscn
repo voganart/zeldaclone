@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/npc/memory_keeper/speech_bubble.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/bubble.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/bubble_tail.png" id="3"]
+
+[sub_resource type="StyleBoxTexture" id="paper"]
+content_margin_left = 40.0
+content_margin_top = 24.0
+content_margin_right = 40.0
+content_margin_bottom = 26.0
+texture = ExtResource("2")
+texture_margin_left = 76.0
+texture_margin_top = 76.0
+texture_margin_right = 76.0
+texture_margin_bottom = 76.0
+
+[node name="SpeechBubble" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Box" type="PanelContainer" parent="Root"]
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("paper")
+
+[node name="Text" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+visible_characters_behavior = 1
+
+[node name="Tail" type="TextureRect" parent="Root"]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("3")

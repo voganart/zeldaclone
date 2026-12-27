@@ -1,8 +1,17 @@
 extends State
 
+## Ближе этого к камере тушка становится прозрачной и не закрывает обзор
+const CAMERA_CLEAR := 1.4
+const CAMERA_FADE := 3.0
+
 var enemy: Enemy
+var _corpse_meshes: Array[MeshInstance3D] = []
+
+func _ready() -> void:
+	set_process(false)
 
 func enter() -> void:
+	set_process(true)
 	enemy = entity as Enemy
 	if enemy.has_node("AlertIndicator"):
 		enemy.get_node("AlertIndicator").queue_free()
@@ -15,6 +24,8 @@ func enter() -> void:
 	# Выключаем хитбоксы атаки
 	if enemy.combat_component:
 		enemy.combat_component._stop_hitbox_monitoring()
+	
+	_collect_meshes(enemy, _corpse_meshes)
 	
 	# --- RAGDOLL START ---
 	
@@ -37,6 +48,18 @@ func enter() -> void:
 		await get_tree().create_timer(4.0).timeout
 	
 	_fade_out_and_free()
+
+# Свой _process: машину состояний у оглушённого врага останавливают
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera or not enemy.is_inside_tree():
+		return
+	var distance := camera.global_position.distance_to(enemy.corpse_center())
+	var hidden := 1.0 - smoothstep(CAMERA_CLEAR, CAMERA_FADE, distance)
+	for mesh in _corpse_meshes:
+		if is_instance_valid(mesh):
+			mesh.transparency = hidden
+
 func _fade_out_and_free() -> void:
 	var meshes_to_fade: Array[MeshInstance3D] = []
 	var materials_to_fade: Array[Material] = []

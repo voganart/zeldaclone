@@ -12,10 +12,15 @@ extends Node3D
 # Теперь тип TutorialManager должен быть виден (если файл сохранен)
 @export var tutorial_manager: TutorialManager 
 
+@export var teaches_punch := false ## Здесь Вабита ещё только научит Тико бить
+@export var wake_up: WakeUpCutscene ## Ролик в начале игры, необязательно
+
 var _spawned_at_autosave := false
 
 func _ready() -> void:
 	PlayerData.current_level_path = scene_file_path
+	if not teaches_punch:
+		PlayerData.set_ability_unlocked(&"punch", true)
 	# ... (Код поиска камеры, как был раньше) ...
 	var main_cam = get_viewport().get_camera_3d()
 	if not main_cam:
@@ -36,6 +41,10 @@ func _ready() -> void:
 	if current_player:
 		_setup_camera(current_player)
 		_setup_hud(current_player)
+		
+		if wake_up and wake_up.should_play():
+			SceneManager.prewarm_direct_start()
+			await wake_up.play(current_player, hud, phantom_camera.get_node("CameraInput"))
 		
 		# 3. ЗАПУСК ТУТОРИАЛА
 		# Проверяем, что все компоненты на месте

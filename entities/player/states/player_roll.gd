@@ -14,6 +14,7 @@ func enter() -> void:
 	player.roll_start_msec = Time.get_ticks_msec()
 	player.perfect_dodge_used = false
 	elapsed_time = 0.0
+	player.roll_progress = 0.0
 	is_collider_shrunk = false
 	
 	# Гарантируем, что визуально мы не приседаем на старте
@@ -47,6 +48,7 @@ func enter() -> void:
 func physics_update(delta: float) -> void:
 	elapsed_time += delta
 	var progress = clamp(elapsed_time / roll_duration, 0.0, 1.0)
+	player.roll_progress = progress
 	
 	if elapsed_time < roll_duration:
 		var can_leave_roll := player.can_restore_collider()
@@ -67,13 +69,14 @@ func physics_update(delta: float) -> void:
 		if player.can_restore_collider():
 			player.restore_collider()
 			is_collider_shrunk = false
-			transitioned.emit(self, GameConstants.STATE_MOVE)
+			transitioned.emit(self, GameConstants.STATE_CROUCH if player.crouch_after_roll else GameConstants.STATE_MOVE)
 		else:
 			transitioned.emit(self, GameConstants.STATE_LOW_PASSAGE)
 
 func exit() -> void:
 	player.is_rolling = false
 	player.is_invincible = false
+	player.crouch_after_roll = false
 	player.root_motion_speed_factor = 1.0
 	
 	if is_collider_shrunk and player.can_restore_collider():

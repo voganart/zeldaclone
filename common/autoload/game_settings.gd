@@ -18,6 +18,9 @@ var settings_path: String = GraphicsManager.SETTINGS_PATH
 ## Множитель к чувствительности, заданной в сцене уровня
 var look_sensitivity: float = 1.0
 
+## С геймпада камера сама заходит за спину
+var auto_camera: bool = true
+
 var _volumes: Dictionary[String, float] = {"master": 1.0, "music": 1.0, "sfx": 1.0}
 # Громкость шин из default_bus_layout: 100% в настройках означает именно её
 var _base_volumes_db: Dictionary[String, float] = {}
@@ -63,6 +66,7 @@ func load_settings() -> void:
 	look_sensitivity = clampf(
 		float(config.get_value(SECTION_CONTROLS, "look_sensitivity", 1.0)), 0.2, 3.0
 	)
+	auto_camera = bool(config.get_value(SECTION_CONTROLS, "auto_camera", true))
 	# Пока игрок не выбрал язык сам, остаётся язык системы
 	set_language(String(config.get_value(SECTION_GENERAL, "language", "")))
 
@@ -74,5 +78,6 @@ func save_settings() -> void:
 	for key in BUSES:
 		config.set_value(SECTION_AUDIO, key, _volumes[key])
 	config.set_value(SECTION_CONTROLS, "look_sensitivity", look_sensitivity)
+	config.set_value(SECTION_CONTROLS, "auto_camera", auto_camera)
 	config.set_value(SECTION_GENERAL, "language", get_language())
 	config.save(settings_path)

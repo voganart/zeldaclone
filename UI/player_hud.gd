@@ -5,12 +5,13 @@ extends Control
 @export_category("References")
 @export var player_path: NodePath
 @onready var tutorial_overlay: TutorialOverlay = $TutorialOverlay 
+@onready var cast_bar: TextureProgressBar = $CastBar
 @onready var save_feedback: Label = $SaveFeedback
 @onready var vabo_value: Label = \
-	$HealthContainer/HealthStack/VaboOffset/VaboContainer/VaboValue
+	$HealthContainer/VaboStroke/VaboContainer/VaboValue
 @onready var hearts_container: HBoxContainer = \
-	$HealthContainer/HealthStack/HeartsLayout
-@onready var roll_container: HBoxContainer = \
+	$HealthContainer/HeartsStroke/HeartsLayout
+@onready var roll_container: Control = \
 	$ActionsContainer/AbilityStrip/RollContainer
 @onready var double_jump_icon: TextureRect = \
 	$ActionsContainer/AbilityStrip/DoubleJumpIcon
@@ -19,30 +20,24 @@ extends Control
 @onready var air_dash_bar: TextureProgressBar = \
 	$ActionsContainer/AbilityStrip/AirDashIcon
 @onready var combo_bar: TextureProgressBar = \
-	$ActionsContainer/AbilityStrip/ComboIcon
+	$ActionsContainer/ComboIcon
 
 @onready var pips: Array[TextureProgressBar] = [
-	$ActionsContainer/AbilityStrip/RollContainer/Pip1,
-	$ActionsContainer/AbilityStrip/RollContainer/Pip2,
-	$ActionsContainer/AbilityStrip/RollContainer/Pip3,
+	$ActionsContainer/AbilityStrip/RollContainer/PipsStroke/Pips/Pip1,
+	$ActionsContainer/AbilityStrip/RollContainer/PipsStroke/Pips/Pip2,
+	$ActionsContainer/AbilityStrip/RollContainer/PipsStroke/Pips/Pip3,
 ]
 
 @export_category("Visual Settings")
-@export var pip_texture: Texture2D 
-@export var slam_texture: Texture2D
 @export var heart_texture: Texture2D 
-@export var heart_size: Vector2 = Vector2(32, 32) ## Размер иконки сердца
+@export var heart_empty_texture: Texture2D
+@export var heart_size: Vector2 = Vector2(64, 64) ## Размер иконки сердца
 
 @export_group("Colors")
 @export var color_ready: Color = Color("ffffff")
 @export var color_recharging: Color = Color("ffffff80")
-@export var color_background: Color = Color("00000060")
 @export var color_penalty: Color = Color("ff4d4d")
 @export var color_unavailable: Color = Color("777777cc")
-
-@export_group("Health Colors")
-@export var color_heart_full: Color = Color("ff3333")
-@export var color_heart_empty: Color = Color("33000080")
 
 # --- ПРЕВЬЮ В РЕДАКТОРЕ ---
 @export_group("Editor Preview")
@@ -58,13 +53,13 @@ var player: Player
 var hearts: Array[TextureRect] = []
 var save_feedback_tween: Tween
 
+const EYE_TOP := 22.0
+const MESSAGE_TOP := 140.0
+
 func _ready() -> void:
-	# Настройка иконок
-	if pip_texture:
-		for pip in pips: _setup_progress_bar(pip, pip_texture)
-	if slam_texture:
-		_setup_progress_bar(slam_bar, slam_texture)
-	
+	resized.connect(_fit_to_view)
+	_fit_to_view()
+
 	# === ЛОГИКА РЕДАКТОРА ===
 	if Engine.is_editor_hint():
 		# Просто рисуем превью и выходим, не ищем игрока
@@ -80,6 +75,7 @@ func _ready() -> void:
 		GameEvents.save_feedback_requested.connect(
 			_on_save_feedback_requested
 		)
+	$AbilityBanner.height_changed.connect(_on_banner_height_changed)
 	await get_tree().process_frame
 	if not player:
 		_find_player()
@@ -88,6 +84,22 @@ func _ready() -> void:
 	if player and player.health_component:
 		_setup_hearts(player.health_component.max_health)
 		_update_hearts(player.health_component.current_health)
+
+
+# HUD нарисован под высоту 1080: в проекте нет window/stretch, поэтому углы масштабируем сами
+func _fit_to_view() -> void:
+	var fit := Vector2.ONE * clampf(size.y / 1080.0, 0.6, 2.5)
+	for block: Control in [$HealthContainer, $ActionsContainer, $DayClock, $TutorialOverlay/Panel, cast_bar, save_feedback]:
+		block.scale = fit
+	if not Engine.is_editor_hint():
+		$NoticeEye.base_scale = fit.x
+
+
+# Пока вверху висит подсказка о способности, глаз и сообщения уступают ей место
+func _on_banner_height_changed(height: float) -> void:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property($NoticeEye, "position:y", EYE_TOP + height, 0.3)
+	tween.tween_property(save_feedback, "position:y", MESSAGE_TOP + height, 0.3)
 
 
 func _connect_progress_signals() -> void:
@@ -104,11 +116,11 @@ func _connect_progress_signals() -> void:
 func _sync_progress_feedback() -> void:
 	_on_vabo_changed(PlayerData.current_vabo)
 	var indicators: Dictionary = {
+		&"punch": combo_bar,
 		&"roll_ability": roll_container,
 		&"double_jump": double_jump_icon,
 		&"ground_slam": slam_bar,
 		&"air_dash": air_dash_bar,
-		&"3_hit_combo": combo_bar,
 	}
 	for ability_name: StringName in indicators:
 		var indicator: Control = indicators[ability_name]
@@ -166,15 +178,6 @@ func setup_player(new_player: Player) -> void:
 func _on_roll_charges_changed_from_player(_current: int, _max_val: int, _is_penalty: bool) -> void:
 	# Мы просто вызываем обновление UI, так как оно берет данные из переменной player
 	_update_roll_pips()
-func _setup_progress_bar(bar: TextureProgressBar, tex: Texture2D) -> void:
-	bar.texture_under = tex
-	bar.texture_progress = tex
-	bar.fill_mode = TextureProgressBar.FILL_CLOCKWISE
-	bar.tint_under = color_background
-	bar.tint_progress = color_ready
-	bar.min_value = 0.0
-	bar.max_value = 1.0
-	bar.step = 0.0
 
 func _setup_hearts(max_hp: float) -> void:
 	# Если контейнер еще не готов (бывает при загрузке сцены), пропускаем
@@ -225,10 +228,7 @@ func _on_health_changed(current: float, _max: float) -> void:
 func _update_hearts(current_hp: float) -> void:
 	for i in range(hearts.size()):
 		var heart = hearts[i]
-		if (i + 1) <= current_hp:
-			heart.modulate = color_heart_full
-		else:
-			heart.modulate = color_heart_empty
+		heart.texture = heart_texture if (i + 1) <= current_hp else heart_empty_texture
 
 func _update_roll_pips() -> void:
 	if not player.roll_ability or not player.roll_ability.is_unlocked:
@@ -300,9 +300,7 @@ func _update_air_dash_bar() -> void:
 
 func _update_combo_bar() -> void:
 	if not PlayerData.is_ability_unlocked(&"3_hit_combo"):
-		combo_bar.visible = false
 		return
-	combo_bar.visible = true
 	if not player.combat_component:
 		return
 	var timer: Timer = player.combat_component.combo_cooldown_timer

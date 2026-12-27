@@ -1,15 +1,62 @@
 [gd_scene format=3 uid="uid://bu1lpanm3apd7"]
 
 [ext_resource type="Script" uid="uid://374j6hiru2t7" path="res://ui/player_hud.gd" id="1_vctn3"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/ground_slam.png" id="2_mk51h"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/roll.png" id="3_0y4xh"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/heart.png" id="4_ry604"]
+[ext_resource type="Script" path="res://ui/notice_eye/notice_eye.gd" id="2_eye"]
 [ext_resource type="PackedScene" uid="uid://d2l2i5saam18b" path="res://ui/tutorial/tutorial_overlay.tscn" id="5_7pawb"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/double_jump.png" id="6_double_jump"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/air_dash.png" id="7_air_dash"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/combo.png" id="8_combo"]
 [ext_resource type="PackedScene" path="res://ui/ability_banner/AbilityBanner.tscn" id="10_banner"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/kit/vabo.png" id="9_vabo"]
+[ext_resource type="PackedScene" path="res://ui/day_clock/DayClock.tscn" id="11_clock"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/heart.png" id="heart"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/heart_empty.png" id="heart_empty"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/vabo.png" id="vabo"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/roll.png" id="roll"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/double_jump.png" id="double_jump"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/ground_slam.png" id="ground_slam"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/air_dash.png" id="air_dash"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/fists.png" id="fists"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/dot.png" id="dot"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/dot_empty.png" id="dot_empty"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/stroke.png" id="stroke"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/eye_closed.png" id="eye_closed"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/eye_open.png" id="eye_open"]
+
+[ext_resource type="Script" path="res://ui/crouch_vignette/crouch_vignette.gd" id="vignette"]
+[ext_resource type="Script" path="res://ui/key_hint/key_hint.gd" id="key_hint"]
+[ext_resource type="PackedScene" path="res://ui/cast_bar/CastBar.tscn" id="cast_bar"]
+[ext_resource type="Shader" path="res://ui/crouch_vignette/crouch_vignette.gdshader" id="vignette_shader"]
+
+[sub_resource type="ShaderMaterial" id="vignette_mat"]
+shader = ExtResource("vignette_shader")
+
+[sub_resource type="StyleBoxTexture" id="edge_stroke"]
+content_margin_left = 112.0
+content_margin_top = 8.0
+content_margin_right = 68.0
+content_margin_bottom = 10.0
+texture = ExtResource("stroke")
+texture_margin_left = 70.0
+texture_margin_top = 20.0
+texture_margin_right = 70.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="pips_stroke"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("stroke")
+texture_margin_left = 24.0
+texture_margin_right = 24.0
+
+[sub_resource type="StyleBoxTexture" id="message_stroke"]
+content_margin_left = 64.0
+content_margin_top = 8.0
+content_margin_right = 64.0
+content_margin_bottom = 12.0
+texture = ExtResource("stroke")
+texture_margin_left = 70.0
+texture_margin_top = 20.0
+texture_margin_right = 70.0
+texture_margin_bottom = 20.0
 
 [node name="PlayerHUD" type="Control" unique_id=1859927311 groups=["hud"]]
 layout_mode = 3
@@ -18,194 +65,321 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_vctn3")
-pip_texture = ExtResource("3_0y4xh")
-slam_texture = ExtResource("2_mk51h")
-heart_texture = ExtResource("4_ry604")
-color_recharging = Color(0.8659084, 1, 0.773583, 0.89411765)
-color_background = Color(0.5488783, 0.5488783, 0.5488783, 0.46666667)
-debug_hearts_count = 9
+heart_texture = ExtResource("heart")
+heart_empty_texture = ExtResource("heart_empty")
 
-[node name="ActionsContainer" type="MarginContainer" parent="." unique_id=1163889829]
+[node name="CrouchVignette" type="ColorRect" parent="."]
+visible = false
+material = SubResource("vignette_mat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("vignette")
+
+[node name="ActionsContainer" type="Control" parent="." unique_id=1163889829]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -500.0
-offset_top = -84.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
+mouse_filter = 2
 
 [node name="AbilityStrip" type="HBoxContainer" parent="ActionsContainer" unique_id=262214182]
-custom_minimum_size = Vector2(472, 64)
-layout_mode = 2
-theme_override_constants/separation = 4
-alignment = 2
+layout_mode = 0
+offset_left = -238.0
+offset_top = -72.0
+offset_right = -238.0
+offset_bottom = -72.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 14
 
-[node name="RollContainer" type="HBoxContainer" parent="ActionsContainer/AbilityStrip" unique_id=1256819236]
+[node name="RollContainer" type="TextureRect" parent="ActionsContainer/AbilityStrip" unique_id=1256819236]
 visible = false
-custom_minimum_size = Vector2(192, 64)
+custom_minimum_size = Vector2(108, 108)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
+size_flags_vertical = 8
+mouse_filter = 2
+texture = ExtResource("roll")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Pip3" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip/RollContainer" unique_id=2052380895]
-custom_minimum_size = Vector2(64, 64)
+[node name="PipsStroke" type="PanelContainer" parent="ActionsContainer/AbilityStrip/RollContainer"]
+layout_mode = 0
+offset_left = -20.0
+offset_top = -38.0
+offset_right = 128.0
+offset_bottom = 2.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pips_stroke")
+
+[node name="Pips" type="HBoxContainer" parent="ActionsContainer/AbilityStrip/RollContainer/PipsStroke"]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Pip1" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip/RollContainer/PipsStroke/Pips" unique_id=936387377]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+mouse_filter = 2
 max_value = 1.0
 step = 0.0
 fill_mode = 4
 nine_patch_stretch = true
-texture_under = ExtResource("3_0y4xh")
-texture_progress = ExtResource("3_0y4xh")
-tint_under = Color(0.5488783, 0.5488783, 0.5488783, 0.46666667)
+texture_under = ExtResource("dot_empty")
+texture_progress = ExtResource("dot")
 
-[node name="Pip2" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip/RollContainer" unique_id=1781062474]
-custom_minimum_size = Vector2(64, 64)
+[node name="Pip2" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip/RollContainer/PipsStroke/Pips" unique_id=1781062474]
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
+mouse_filter = 2
 max_value = 1.0
 step = 0.0
 fill_mode = 4
 nine_patch_stretch = true
-texture_under = ExtResource("3_0y4xh")
-texture_progress = ExtResource("3_0y4xh")
-tint_under = Color(0.5488783, 0.5488783, 0.5488783, 0.46666667)
+texture_under = ExtResource("dot_empty")
+texture_progress = ExtResource("dot")
 
-[node name="Pip1" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip/RollContainer" unique_id=936387377]
-custom_minimum_size = Vector2(64, 64)
+[node name="Pip3" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip/RollContainer/PipsStroke/Pips" unique_id=2052380895]
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
+mouse_filter = 2
 max_value = 1.0
 step = 0.0
 fill_mode = 4
 nine_patch_stretch = true
-texture_under = ExtResource("3_0y4xh")
-texture_progress = ExtResource("3_0y4xh")
-tint_under = Color(0.5488783, 0.5488783, 0.5488783, 0.46666667)
+texture_under = ExtResource("dot_empty")
+texture_progress = ExtResource("dot")
+
+[node name="Keys" type="HBoxContainer" parent="ActionsContainer/AbilityStrip/RollContainer"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 100.0
+offset_right = 108.0
+offset_bottom = 146.0
+theme_override_constants/separation = 0
+script = ExtResource("key_hint")
+actions = PackedStringArray("run")
+key_size = 46.0
 
 [node name="DoubleJumpIcon" type="TextureRect" parent="ActionsContainer/AbilityStrip" unique_id=865689938]
 visible = false
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(108, 108)
 layout_mode = 2
-texture = ExtResource("6_double_jump")
+size_flags_vertical = 8
+mouse_filter = 2
+texture = ExtResource("double_jump")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Keys" type="HBoxContainer" parent="ActionsContainer/AbilityStrip/DoubleJumpIcon"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 100.0
+offset_right = 108.0
+offset_bottom = 146.0
+theme_override_constants/separation = 0
+script = ExtResource("key_hint")
+actions = PackedStringArray("jump", "jump")
+key_size = 46.0
 
 [node name="SlamIcon" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip" unique_id=195360492]
 visible = false
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(108, 108)
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 4
+size_flags_vertical = 8
+mouse_filter = 2
 max_value = 1.0
 step = 0.0
+value = 1.0
 fill_mode = 4
 nine_patch_stretch = true
-texture_under = ExtResource("2_mk51h")
-texture_progress = ExtResource("2_mk51h")
-tint_under = Color(0.5488783, 0.5488783, 0.5488783, 0.46666667)
+texture_under = ExtResource("ground_slam")
+texture_progress = ExtResource("ground_slam")
+tint_under = Color(0.55, 0.55, 0.6, 0.6)
+
+[node name="Keys" type="HBoxContainer" parent="ActionsContainer/AbilityStrip/SlamIcon"]
+layout_mode = 0
+offset_left = -6.0
+offset_top = 100.0
+offset_right = 114.0
+offset_bottom = 146.0
+theme_override_constants/separation = 0
+script = ExtResource("key_hint")
+actions = PackedStringArray("jump", "jump", "first_attack")
+key_size = 40.0
 
 [node name="AirDashIcon" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip" unique_id=1489623538]
 visible = false
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(108, 108)
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 4
+size_flags_vertical = 8
+mouse_filter = 2
 max_value = 1.0
 step = 0.0
 value = 1.0
 fill_mode = 4
 nine_patch_stretch = true
-texture_under = ExtResource("7_air_dash")
-texture_progress = ExtResource("7_air_dash")
-tint_under = Color(0.5488783, 0.5488783, 0.5488783, 0.46666667)
+texture_under = ExtResource("air_dash")
+texture_progress = ExtResource("air_dash")
+tint_under = Color(0.55, 0.55, 0.6, 0.6)
 
-[node name="ComboIcon" type="TextureProgressBar" parent="ActionsContainer/AbilityStrip" unique_id=1042705201]
-visible = false
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 4
+[node name="Keys" type="HBoxContainer" parent="ActionsContainer/AbilityStrip/AirDashIcon"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 100.0
+offset_right = 108.0
+offset_bottom = 146.0
+theme_override_constants/separation = 0
+script = ExtResource("key_hint")
+actions = PackedStringArray("jump", "run")
+key_size = 46.0
+
+[node name="ComboIcon" type="TextureProgressBar" parent="ActionsContainer" unique_id=1042705201]
+layout_mode = 0
+offset_left = -228.0
+offset_top = -240.0
+offset_right = -56.0
+offset_bottom = -68.0
+mouse_filter = 2
 max_value = 1.0
 step = 0.0
 value = 1.0
 fill_mode = 4
 nine_patch_stretch = true
-texture_under = ExtResource("8_combo")
-texture_progress = ExtResource("8_combo")
-tint_under = Color(0.5488783, 0.5488783, 0.5488783, 0.46666667)
+texture_under = ExtResource("fists")
+texture_progress = ExtResource("fists")
+tint_under = Color(0.55, 0.55, 0.6, 0.6)
 
-[node name="HealthContainer" type="MarginContainer" parent="." unique_id=1624648982]
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 1
-offset_right = 480.0
-offset_bottom = 128.0
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
+[node name="Keys" type="HBoxContainer" parent="ActionsContainer/ComboIcon"]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 142.0
+offset_right = 136.0
+offset_bottom = 204.0
+theme_override_constants/separation = 0
+script = ExtResource("key_hint")
+actions = PackedStringArray("first_attack")
+key_size = 62.0
 
-[node name="HealthStack" type="VBoxContainer" parent="HealthContainer" unique_id=1878973612]
-custom_minimum_size = Vector2(440, 144)
-layout_mode = 2
-theme_override_constants/separation = -20
+[node name="HealthContainer" type="Control" parent="." unique_id=1624648982]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="HeartsLayout" type="HBoxContainer" parent="HealthContainer/HealthStack" unique_id=1026709918]
-custom_minimum_size = Vector2(128, 96)
-layout_mode = 2
+[node name="HeartsStroke" type="PanelContainer" parent="HealthContainer"]
+layout_mode = 0
+offset_left = -60.0
+offset_top = 34.0
+offset_right = -60.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("edge_stroke")
 
-[node name="VaboOffset" type="MarginContainer" parent="HealthContainer/HealthStack" unique_id=332838640]
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_constants/margin_left = 20
-
-[node name="VaboBacking" type="Panel" parent="HealthContainer/HealthStack/VaboOffset"]
+[node name="HeartsLayout" type="HBoxContainer" parent="HealthContainer/HeartsStroke" unique_id=1026709918]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"CounterPanel"
-
-[node name="VaboContainer" type="HBoxContainer" parent="HealthContainer/HealthStack/VaboOffset" unique_id=707187448]
-layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="VaboIcon" type="TextureRect" parent="HealthContainer/HealthStack/VaboOffset/VaboContainer" unique_id=678172000]
-custom_minimum_size = Vector2(28, 28)
+[node name="VaboStroke" type="PanelContainer" parent="HealthContainer"]
+layout_mode = 0
+offset_left = -60.0
+offset_top = 128.0
+offset_right = -60.0
+offset_bottom = 128.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("edge_stroke")
+
+[node name="VaboContainer" type="HBoxContainer" parent="HealthContainer/VaboStroke" unique_id=707187448]
 layout_mode = 2
-texture = ExtResource("9_vabo")
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="VaboIcon" type="TextureRect" parent="HealthContainer/VaboStroke/VaboContainer" unique_id=678172000]
+custom_minimum_size = Vector2(40, 52)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("vabo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="VaboValue" type="Label" parent="HealthContainer/HealthStack/VaboOffset/VaboContainer" unique_id=1820359366]
-custom_minimum_size = Vector2(64, 28)
+[node name="VaboValue" type="Label" parent="HealthContainer/VaboStroke/VaboContainer" unique_id=1820359366]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.02, 0.08, 0.12, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 46
 text = "0"
 vertical_alignment = 1
 
+[node name="DayClock" parent="." instance=ExtResource("11_clock")]
+layout_mode = 1
+
+[node name="NoticeEye" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -55.0
+offset_top = 22.0
+offset_right = 55.0
+offset_bottom = 132.0
+grow_horizontal = 2
+pivot_offset = Vector2(55, 55)
+mouse_filter = 2
+script = ExtResource("2_eye")
+
+[node name="Closed" type="TextureRect" parent="NoticeEye"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 110.0
+offset_bottom = 110.0
+mouse_filter = 2
+texture = ExtResource("eye_closed")
+expand_mode = 1
+stretch_mode = 5
+
+
+[node name="Open" type="TextureRect" parent="NoticeEye"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 110.0
+offset_bottom = 110.0
+mouse_filter = 2
+texture = ExtResource("eye_open")
+expand_mode = 1
+stretch_mode = 5
+
+
 [node name="TutorialOverlay" parent="." unique_id=1885695637 instance=ExtResource("5_7pawb")]
+layout_mode = 1
+
+[node name="CastBar" parent="." instance=ExtResource("cast_bar")]
 layout_mode = 1
 
 [node name="SaveFeedback" type="Label" parent="." unique_id=2141038688]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 64.0
-offset_bottom = 104.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 140.0
+offset_bottom = 140.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.08, 0.12, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 28
+pivot_offset_ratio = Vector2(0.5, 0)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("message_stroke")
 horizontal_alignment = 1
 
 [node name="AbilityBanner" parent="." instance=ExtResource("10_banner")]

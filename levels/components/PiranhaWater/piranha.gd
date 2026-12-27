@@ -8,6 +8,7 @@ const JAW_OPEN := deg_to_rad(52.0)
 
 @export var chomp_sounds: Array[AudioStream] = []
 @export var splash_sounds: Array[AudioStream] = []
+@export var bestiary_id: StringName = &"piranha" ## Страница в дневнике
 
 @onready var _jaw: Node3D = $Model/Jaw
 @onready var _model: Node3D = $Model
@@ -16,6 +17,7 @@ var busy := false
 
 
 func _ready() -> void:
+	add_to_group("bestiary")
 	visible = false
 
 

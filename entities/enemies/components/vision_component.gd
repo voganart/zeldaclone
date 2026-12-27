@@ -7,11 +7,15 @@ extends Node3D
 @export_range(0, 360) var sight_angle: float = 120.0
 @export var proximity_detection_range: float = 3.0
 @export var quiet_hear_range: float = 1.2 ## Слышит со спины, если игрок стоит или идёт шагом
+@export var crouch_hear_range: float = 0.6 ## То же, если игрок крадётся
+@export_range(0.1, 1.0) var crouch_sight_factor: float = 0.65 ## Доля дальности зрения против присевшего
 @export var notice_time: float = 0.55 ## Сколько секунд надо быть на виду, чтобы враг заметил
 @export var lose_notice_time: float = 1.2 ## За сколько успокаивается, потеряв из виду
-@export var show_indicator: bool = true ## Показывать обзор на земле
+@export var show_indicator: bool = true ## Показывать обзор на земле, пока игрок крадётся
+@export var indicator_always: bool = false ## Показывать обзор всегда
 @export var eye_height_offset: float = 1.0
 @export var player_height_offset: float = 0.5
+@export var player_head_offset: float = 1.25 ## Стоящего выдаёт голова над низкой стеной
 @export var scan_interval: float = 0.2
 @export var debug_vision: bool = false
 
@@ -21,6 +25,12 @@ var _debug_proximity_mesh: MeshInstance3D
 var _debug_container: Node3D
 
 const INDICATOR := preload("res://entities/enemies/components/VisionIndicator/VisionIndicator.tscn")
+
+const GROUP := &"vision" # По этой группе глаз в HUD узнаёт, кто смотрит на игрока
+
+const GROUP_SEE_THROUGH := &"see_through"
+
+signal noticed ## Игрок пробыл на виду достаточно долго
 
 var awareness: float = 0.0 ## 0 — спокоен, 1 — заметил игрока
 var _can_see_player: bool = false
@@ -39,6 +49,7 @@ func _find_actor() -> Node3D:
 	return null
 	
 func _ready() -> void:
+	add_to_group(GROUP)
 	_scan_timer = Timer.new()
 	_scan_timer.wait_time = scan_interval + randf_range(-0.05, 0.05)
 	_scan_timer.autostart = true
@@ -48,10 +59,11 @@ func _ready() -> void:
 	
 	player_target = get_tree().get_first_node_in_group("player")
 	
-	if show_indicator and actor is Enemy:
+	if show_indicator and actor.has_method("is_unaware"):
 		var indicator: VisionIndicator = INDICATOR.instantiate()
 		indicator.vision = self
 		indicator.enemy = actor
+		indicator.always_visible = indicator_always
 		add_child(indicator)
 	
 	if debug_vision:
@@ -72,7 +84,10 @@ func _update_awareness(delta: float) -> void:
 		awareness = move_toward(awareness, 0.0, delta / lose_notice_time)
 		return
 	var close := actor.global_position.distance_to(player_target.global_position) <= proximity_detection_range
+	var was_unaware := awareness < 1.0
 	awareness = move_toward(awareness, 1.0, delta / (notice_time * (0.5 if close else 1.0)))
+	if was_unaware and awareness >= 1.0:
+		noticed.emit()
 
 ## Игрок был на виду достаточно долго, чтобы спокойный враг его заметил
 func has_noticed(target: Node3D) -> bool:
@@ -80,13 +95,24 @@ func has_noticed(target: Node3D) -> bool:
 
 ## Бег слышно дальше, чем шаг. В бою враг слышит в полную силу
 func get_hear_range() -> float:
-	if actor is Enemy and not actor.is_unaware():
+	if not _is_calm():
 		return proximity_detection_range
 	if not is_instance_valid(player_target) or not player_target is Player:
 		return quiet_hear_range
+	if player_target.is_crouching:
+		return crouch_hear_range
 	var speed := Vector2(player_target.velocity.x, player_target.velocity.z).length()
 	var noise := smoothstep(player_target.base_speed * 1.1, player_target.run_speed * 0.95, speed)
 	return lerpf(quiet_hear_range, proximity_detection_range, noise)
+
+func _is_calm() -> bool:
+	return actor.has_method("is_unaware") and actor.is_unaware()
+
+## Присевшего спокойный враг замечает с меньшего расстояния
+func get_sight_range() -> float:
+	if _is_calm() and player_target is Player and player_target.is_crouching:
+		return sight_range * crouch_sight_factor
+	return sight_range
 
 func can_see_target(target: Node3D) -> bool:
 	if not is_instance_valid(target): return false
@@ -110,7 +136,7 @@ func _check_vision_logic(target: Node3D) -> bool:
 	var dist = owner_pos.distance_to(target.global_position)
 	
 	# 1. Если цель дальше максимального зрения - сразу нет
-	if dist > sight_range: return false
+	if dist > get_sight_range(): return false
 	
 	# 2. Проверка "Ближней зоны" (Proximity)
 	# Если враг очень близко (даже со спины), считаем, что он "слышит" или "чувствует"
@@ -132,21 +158,26 @@ func _check_vision_logic(target: Node3D) -> bool:
 	# 4. Raycast (Проверка стен)
 	# Делаем это в последнюю очередь, так как это самая дорогая операция.
 	# Если мы здесь, значит цель либо в конусе зрения, либо очень близко.
+	if _is_in_line_of_sight(target, player_height_offset):
+		return true
+	return target is Player and not target.is_crouching and _is_in_line_of_sight(target, player_head_offset)
+
+func _is_in_line_of_sight(target: Node3D, target_height: float) -> bool:
 	var space_state = get_world_3d().direct_space_state
-	var origin_pos = owner_pos + Vector3(0, eye_height_offset, 0)
-	var target_pos = target.global_position + Vector3(0, player_height_offset, 0)
+	var origin_pos = actor.global_position + Vector3(0, eye_height_offset, 0)
+	var target_pos = target.global_position + Vector3(0, target_height, 0)
 	
 	var query = PhysicsRayQueryParameters3D.create(origin_pos, target_pos)
 	var excluded: Array[RID] = [actor.get_rid()]
 	
-	# Ящики, лут и другие враги не закрывают обзор — пропускаем их
+	# Стекло, ящики, лут и другие враги не закрывают обзор — пропускаем их
 	for i in 4:
 		query.exclude = excluded
 		var result = space_state.intersect_ray(query)
 		if not result: return false
 		var collider = result.collider
 		if collider == target: return true
-		if collider is RigidBody3D or (collider is Node and collider.is_in_group(GameConstants.GROUP_ENEMIES)):
+		if collider is RigidBody3D or (collider is Node and (collider.is_in_group(GameConstants.GROUP_ENEMIES) or collider.is_in_group(GROUP_SEE_THROUGH))):
 			excluded.append(result.rid)
 			continue
 		return false

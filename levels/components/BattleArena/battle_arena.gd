@@ -3,6 +3,10 @@ extends Node3D
 signal cleared
 
 const SKILL_PICKUP_INDEX = 2 # Место SkillPickup в ItemPool
+const SPAWN_CLEARANCE := 1.1 # Свободный радиус вокруг портала обычного врага
+const SPAWN_OBSTACLES := 8 | 64 | 128 | 256 # Окружение, стены, камни и деревья, препятствия
+const SPAWN_LIFT := 0.35 # Зазор над землёй, чтобы кочки не считались препятствием
+const SPAWN_SEARCH_RADIUS := 6.0 # Случайные места, кроме расставленных отметок
 
 @export var enemy_scene_to_spawn: PackedScene
 @export var portal_scene: PackedScene
@@ -26,6 +30,7 @@ var enemies_killed: int = 0
 var is_active: bool = false
 var is_cleared: bool = false
 var current_wave: int = 0
+var _last_spawn_position: Vector3 = Vector3.INF
 
 @onready var barriers = $Barriers
 @onready var dressing: Node3D = get_node_or_null("Dressing")
@@ -86,9 +91,6 @@ func _spawn_one_enemy():
 	enemies_spawned_total += 1
 	active_enemies += 1
 
-	# Выбираем случайную точку
-	var pos_node = spawn_positions.pick_random()
-
 	# Создаем ПОРТАЛ
 	var portal = portal_scene.instantiate()
 	portal.enemy_scene = enemy_scene_to_spawn
@@ -97,13 +99,44 @@ func _spawn_one_enemy():
 	if current_wave < wave_portal_scales.size():
 		portal.portal_scale = wave_portal_scales[current_wave]
 	add_child(portal)
-	portal.global_position = pos_node.global_position
+	portal.global_position = _pick_spawn_position(SPAWN_CLEARANCE * portal.portal_scale)
 
 	# Подписываемся на спавн врага из портала
 	portal.enemy_spawned.connect(_on_enemy_spawned_from_portal)
 
 	# Запускаем
 	portal.spawn()
+
+# Случайная точка, где враг не окажется в камне или в стене
+func _pick_spawn_position(clearance: float) -> Vector3:
+	var points: Array[Vector3] = []
+	for node in spawn_positions:
+		points.append(node.global_position)
+	# Отметок может не хватить: часть закрыта камнями, а боссу нужно больше места
+	var height: float = spawn_positions[0].position.y
+	for i in 24:
+		var offset := Vector2.from_angle(randf() * TAU) * SPAWN_SEARCH_RADIUS * sqrt(randf())
+		points.append(to_global(Vector3(offset.x, height, offset.y)))
+	points.shuffle()
+	for point in points:
+		if not point.is_equal_approx(_last_spawn_position) and _is_spawn_free(point, clearance):
+			_last_spawn_position = point
+			return point
+	return to_global(Vector3(0.0, height, 0.0))
+
+func _is_spawn_free(point: Vector3, clearance: float) -> bool:
+	var ground := PhysicsRayQueryParameters3D.create(point + Vector3.UP, point + Vector3.DOWN * 3.0, 8)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(ground)
+	if hit.is_empty():
+		return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = clearance
+	query.shape = sphere
+	query.collision_mask = SPAWN_OBSTACLES
+	query.transform.origin = hit.position + Vector3.UP * (clearance + SPAWN_LIFT)
+	return space.intersect_shape(query, 1).is_empty()
 
 func _on_enemy_spawned_from_portal(enemy):
 	# Босс вступает в бой сразу, на каком бы краю арены ни появился

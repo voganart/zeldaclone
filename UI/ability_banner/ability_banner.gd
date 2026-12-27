@@ -1,36 +1,40 @@
 extends Control
 
-## Оповещение о новой способности: крупно по центру, затем сжатая подсказка сверху,
-## которая висит, пока игрок не попробует способность.
+## Новая способность: мазок вверху по центру. Уходит, когда игрок попробовал способность
+## или закрыл подсказку сам — крестик и Esc в правом углу.
 
-const PROMPT_ICON_SIZE := 56.0
-const CENTER_Y := 0.36 ## Доля высоты экрана
-const HINT_Y := 0.26 ## Ниже полоски босса и сообщений о сохранении
-const HINT_SCALE := 0.62
-const CENTER_TIME := 3.2
-const HINT_TIME := 14.0
+signal height_changed(height: float) ## Сколько места сверху занято, 0 — подсказки нет
+
+const PROMPT_ICON_SIZE := 46.0
+const SHOW_TIME := 12.0
+const MIN_TIME := 2.5 ## Столько висит, даже если способность уже опробована
+const INPUT_CLOSE := "pause"
 const FANFARE = preload("res://assets/audio/sfx/sfx_ability_unlocked.wav")
 
 # Кнопки показаны в том порядке, в каком их надо нажать
 const ABILITIES: Dictionary[StringName, Dictionary] = {
+	&"punch": {
+		"icon": preload("res://assets/ui/diary/fists.png"),
+		"keys": ["first_attack"],
+	},
 	&"roll_ability": {
-		"icon": preload("res://assets/textures/ui/kit/roll.png"),
+		"icon": preload("res://assets/ui/diary/roll.png"),
 		"keys": ["run"],
 	},
 	&"double_jump": {
-		"icon": preload("res://assets/textures/ui/kit/double_jump.png"),
+		"icon": preload("res://assets/ui/diary/double_jump.png"),
 		"keys": ["jump", "jump"],
 	},
 	&"ground_slam": {
-		"icon": preload("res://assets/textures/ui/kit/ground_slam.png"),
+		"icon": preload("res://assets/ui/diary/ground_slam.png"),
 		"keys": ["jump", "jump", "first_attack"],
 	},
 	&"air_dash": {
-		"icon": preload("res://assets/textures/ui/kit/air_dash.png"),
-		"keys": ["jump", "run"],
+		"icon": preload("res://assets/ui/diary/air_dash.png"),
+		"keys": ["jump", "jump", "run"],
 	},
 	&"3_hit_combo": {
-		"icon": preload("res://assets/textures/ui/kit/combo.png"),
+		"icon": preload("res://assets/ui/diary/fists.png"),
 		"keys": ["first_attack", "first_attack", "first_attack"],
 	},
 }
@@ -38,12 +42,14 @@ const ABILITIES: Dictionary[StringName, Dictionary] = {
 var _queue: Array[StringName] = []
 var _current: StringName = &""
 
+var _closed := false
+
 @onready var _strip: Control = $Strip
-@onready var _box: Control = $Strip/Box
-@onready var _kicker: Label = $Strip/Box/Kicker
-@onready var _icon: TextureRect = $Strip/Box/Head/Icon
-@onready var _name: Label = $Strip/Box/Head/Name
-@onready var _keys: HBoxContainer = $Strip/Box/Keys
+@onready var _icon: TextureRect = $Strip/Row/Icon
+@onready var _name: Label = $Strip/Row/Text/Name
+@onready var _hint: Label = $Strip/Row/Text/Hint
+@onready var _keys: HBoxContainer = $Strip/Row/Keys
+@onready var _close_key: TextureRect = $Strip/Close/Row/Key
 
 
 func _ready() -> void:
@@ -55,6 +61,14 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or _closed or get_tree().paused or DebugTools.is_gameplay_input_blocked():
+		return
+	if event.is_action_pressed(INPUT_CLOSE):
+		get_viewport().set_input_as_handled() # Иначе этим же нажатием откроется пауза
+		_closed = true
 
 
 func _on_ability_unlocked(ability: StringName) -> void:
@@ -76,55 +90,41 @@ func _show_next() -> void:
 
 
 func _play() -> void:
-	var fit := clampf(size.y / 720.0, 1.0, 2.0)
-	_strip.pivot_offset = _strip.size * 0.5
-	_strip.position.y = size.y * CENTER_Y - _strip.size.y * 0.5
-	_strip.scale = Vector2.ONE * fit * 0.7
+	var fit := Vector2.ONE * clampf(size.y / 1080.0, 0.6, 2.5)
+	_closed = false
+	_strip.scale = fit * 0.7
 	_strip.modulate.a = 0.0
-	_kicker.modulate.a = 1.0
-	_icon.pivot_offset = _icon.size * 0.5
+	_icon.pivot_offset = _icon.custom_minimum_size * 0.5
 	_icon.scale = Vector2.ZERO
 	visible = true
 	AudioManager.play_ui_sound(FANFARE)
 
 	var tween := create_tween().set_parallel()
 	tween.tween_property(_strip, "modulate:a", 1.0, 0.25)
-	tween.tween_property(_strip, "scale", Vector2.ONE * fit, 0.45)\
+	tween.tween_property(_strip, "scale", fit, 0.45)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_icon, "scale", Vector2.ONE, 0.6).set_delay(0.15)\
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	height_changed.emit((_strip.offset_top + _strip.get_combined_minimum_size().y) * fit.y)
+
 	var used := false
-	var time_left := CENTER_TIME
-	while time_left > 0.0:
+	var time := 0.0
+	while not _closed and time < SHOW_TIME:
+		if time >= MIN_TIME and (used or not _queue.is_empty()):
+			break
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
 		used = used or _is_used(_current)
 		if not get_tree().paused:
-			time_left -= get_process_delta_time()
+			time += get_process_delta_time()
 
-	if not used:
-		await _show_hint(fit)
-		if not is_inside_tree():
-			return
+	height_changed.emit(0.0)
+	tween.kill()
 	tween = create_tween()
-	tween.tween_property(_strip, "modulate:a", 0.0, 0.35)
+	tween.tween_property(_strip, "modulate:a", 0.0, 0.2)
 	await tween.finished
 	visible = false
-
-
-func _show_hint(fit: float) -> void:
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_strip, "position:y", size.y * HINT_Y - _strip.size.y * 0.5, 0.5)
-	tween.tween_property(_strip, "scale", Vector2.ONE * fit * HINT_SCALE, 0.5)
-	tween.tween_property(_kicker, "modulate:a", 0.0, 0.3)
-	var time_left := HINT_TIME
-	while time_left > 0.0 and _queue.is_empty() and not _is_used(_current):
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-		if not get_tree().paused:
-			time_left -= get_process_delta_time()
 
 
 func _is_used(ability: StringName) -> bool:
@@ -132,6 +132,8 @@ func _is_used(ability: StringName) -> bool:
 	if not player:
 		return false
 	match ability:
+		&"punch":
+			return player.is_attacking
 		&"roll_ability":
 			return player.is_rolling
 		&"double_jump":
@@ -150,7 +152,8 @@ func _refresh() -> void:
 		return
 	_icon.texture = ABILITIES[_current]["icon"]
 	_name.text = tr("ability_%s" % _current)
-	$Strip/Box/Hint.text = tr("ability_%s_hint" % _current)
+	_hint.text = tr("ability_%s_hint" % _current)
+	_close_key.texture = InputHelper.get_icon(INPUT_CLOSE)
 	for child in _keys.get_children():
 		child.queue_free()
 	for action: String in ABILITIES[_current]["keys"]:

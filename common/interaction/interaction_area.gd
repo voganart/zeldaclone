@@ -6,17 +6,11 @@ signal triggered
 
 @export var action_label_key: String = "ui_interact" # Текст подсказки (ключ локализации)
 @export var input_action: String = "interact" # Кнопка (E, F, Квадрат и т.д.)
-@export var hint_offset: Vector3 = Vector3(0, 1.0, 0) # Высота подсказки над объектом
-
-# --- НОВОЕ: Настройка размера ---
-@export var prompt_scale: float = 1.0 # 0.5 сделает её в 2 раза меньше
-
-const HINT_SCENE = preload("res://ui/3d_prompts/InteractionHint3D.tscn")
 
 # Для обратной совместимости с кодом (сундуки)
 var interact_callable: Callable = Callable()
 
-var _hint_instance: Node3D = null
+var _overlay: TutorialOverlay # Где сейчас показана подсказка
 
 func _ready():
 	# Слой 0 не сталкивается ни с чем, кроме того что в маске
@@ -47,29 +41,21 @@ func _on_body_exited(body):
 		_hide_hint()
 
 func _show_hint():
-	if _hint_instance: return
-	_hint_instance = HINT_SCENE.instantiate()
-	
-	# --- ПРИМЕНЯЕМ МАСШТАБ ---
-	# Важно задать это ДО add_child, чтобы _ready в hint_script подхватил правильное значение
-	_hint_instance.target_scale_val = Vector3(prompt_scale, prompt_scale, prompt_scale)
-	
-	add_child(_hint_instance)
-	_hint_instance.position = hint_offset
-	# Передаем tr(action_label_key) для перевода
-	_hint_instance.setup(input_action, tr(action_label_key))
+	var hud := get_tree().get_first_node_in_group("hud") as PlayerHUD
+	if not hud: return
+	_overlay = hud.tutorial_overlay
+	_overlay.show_area_prompt(self, input_action, action_label_key)
 
 func set_prompt(new_action: String, new_label_key: String) -> void:
 	input_action = new_action
 	action_label_key = new_label_key
-	if is_instance_valid(_hint_instance):
-		_hint_instance.setup(input_action, tr(action_label_key))
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(_hint_instance):
-		_hint_instance.setup(input_action, tr(action_label_key))
+	if is_instance_valid(_overlay):
+		_show_hint()
 
 func _hide_hint():
-	if is_instance_valid(_hint_instance):
-		_hint_instance.close()
-	_hint_instance = null
+	if is_instance_valid(_overlay):
+		_overlay.hide_area_prompt(self)
+	_overlay = null
+
+func _exit_tree() -> void:
+	_hide_hint()

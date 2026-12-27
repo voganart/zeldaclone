@@ -185,8 +185,6 @@ draw_pass_1 = SubResource("Mesh_wave")
 
 [node name="InteractionArea" parent="." unique_id=1274743021 instance=ExtResource("3_interact")]
 action_label_key = "memory_anchor_prompt"
-hint_offset = Vector3(0, 2.6, 0)
-prompt_scale = 1.0
 
 [node name="CollisionShape3D" parent="InteractionArea" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)

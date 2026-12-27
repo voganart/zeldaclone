@@ -12,6 +12,19 @@ extends Node
 @export_range(-90, 0) var min_pitch: float = -80.0
 @export_range(-90, 90) var max_pitch: float = 10.0
 
+@export_group("Auto Follow (Gamepad)")
+## Камера сама заходит за спину, пока игрок не трогает правый стик
+@export var follow_delay: float = 0.9 ## Сколько ждёт после последнего движения стиком
+@export var follow_speed: float = 1.1 ## Наибольший поворот, радиан в секунду
+@export_range(-60.0, 0.0) var follow_pitch: float = -22.0 ## К какому наклону возвращается
+
+const FOLLOW_EASE_IN := 2.5
+const FOLLOW_EASE_OUT := 9.0 # Герой встал — камера не докручивает
+
+var _idle_time: float = 0.0
+var _follow_yaw_speed: float = 0.0
+var _player: Player
+
 var stored_default_rotation: Vector3 = Vector3.ZERO
 var is_camera_locked: bool = false 
 var active_spring_arm_mask: int = 0
@@ -69,6 +82,47 @@ func _process(delta: float) -> void:
 		var amount_x = joystick_vec.x * gamepad_sensitivity * delta
 		var amount_y = joystick_vec.y * gamepad_sensitivity * delta
 		_apply_rotation(amount_x, amount_y, GameSettings.look_sensitivity)
+		_idle_time = 0.0
+		_follow_yaw_speed = 0.0
+	else:
+		_idle_time += delta
+		_follow_player(delta)
+
+# Поворот тем быстрее, чем сильнее герой бежит вбок. Навстречу камере не разворачивается,
+# иначе управление «уезжало» бы под стиком
+func _follow_player(delta: float) -> void:
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player") as Player
+	var wanted := 0.0
+	var moving := false
+	if _can_follow():
+		var speed := Vector2(_player.velocity.x, _player.velocity.z)
+		moving = speed.length() > 0.8
+		if moving:
+			var rotation: Vector3 = pcam.get_third_person_rotation()
+			var side := angle_difference(rotation.y, atan2(-speed.x, -speed.y))
+			var strength := clampf(speed.length() / _player.run_speed, 0.0, 1.0)
+			wanted = sin(side) * follow_speed * strength
+	var ease_rate := FOLLOW_EASE_IN if absf(wanted) > absf(_follow_yaw_speed) else FOLLOW_EASE_OUT
+	_follow_yaw_speed = lerpf(_follow_yaw_speed, wanted, 1.0 - exp(-ease_rate * delta))
+	if absf(_follow_yaw_speed) < 0.001 and not moving:
+		return
+	var turned: Vector3 = pcam.get_third_person_rotation()
+	turned.y += _follow_yaw_speed * delta
+	if moving:
+		turned.x = lerpf(turned.x, deg_to_rad(follow_pitch), 1.0 - exp(-0.7 * delta))
+	pcam.set_third_person_rotation(turned)
+
+func _can_follow() -> bool:
+	return (
+		GameSettings.auto_camera
+		and InputHelper.current_device != InputHelper.Device.KEYBOARD
+		and _idle_time > follow_delay
+		and is_instance_valid(_player)
+		and not _player.is_attacking
+		and not _player.is_respawning
+		and not DebugTools.is_gameplay_input_blocked()
+	)
 
 func _apply_rotation(yaw_input: float, pitch_input: float, sensitivity: float) -> void:
 	if not pcam: return

@@ -127,7 +127,6 @@ shape = SubResource("CapsuleShape3D_w6sjs")
 
 [node name="InteractionArea" parent="." instance=ExtResource("3_w6sjs")]
 action_label_key = "ui_open"
-prompt_scale = 0.5
 
 [node name="PersistentState" type="Node" parent="."]
 script = ExtResource("4_persistent")

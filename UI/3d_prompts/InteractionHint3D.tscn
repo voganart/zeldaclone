@@ -6,15 +6,19 @@
 script = ExtResource("1_ksrto")
 
 [node name="Icon" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-pixel_size = 0.002
+pixel_size = 0.0006
 billboard = 1
 no_depth_test = true
 fixed_size = true
 
 [node name="Label" type="Label3D" parent="."]
+pixel_size = 0.00045
 billboard = 1
+no_depth_test = true
+fixed_size = true
 text = "Interact"
-font_size = 62
+font_size = 48
+outline_size = 14
+horizontal_alignment = 0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]

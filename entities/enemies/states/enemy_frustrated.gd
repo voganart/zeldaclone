@@ -43,6 +43,12 @@ func physics_update(delta: float) -> void:
 		if frustration_duration - timer >= min_frustrated_time and enemy.nav_agent.is_target_reachable():
 			transitioned.emit(self, GameConstants.STATE_CHASE)
 			return
+		if enemy.sees_player():
+			AIDirector.report_player(enemy.player)
+			target_pos = enemy.player.global_position
+		elif frustration_duration - timer >= min_frustrated_time:
+			transitioned.emit(self, GameConstants.STATE_CHASE) # Спрыгнул и скрылся: идём проверять
+			return
 		enemy.nav_agent.target_position = enemy.player.global_position
 
 	if timer <= 0:

@@ -42,6 +42,7 @@ var _core_material: StandardMaterial3D
 @onready var sfx_roar: RandomAudioPlayer3D = $SoundBank/SfxRoar
 
 func _ready() -> void:
+	footprint_scale = 2.0
 	_core_material = body_mesh.get_surface_override_material(1).duplicate()
 	body_mesh.set_surface_override_material(1, _core_material)
 	slam_marker.top_level = true

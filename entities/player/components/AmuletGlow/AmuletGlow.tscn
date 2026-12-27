@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/player/components/AmuletGlow/amulet_glow.gd" id="1"]
+
+[sub_resource type="Gradient" id="fade"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.85, 1, 0.92, 1, 0.3, 1, 0.65, 0.45, 0.1, 0.9, 0.5, 0)
+
+[sub_resource type="GradientTexture2D" id="halo"]
+gradient = SubResource("fade")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("halo")
+billboard_mode = 1
+billboard_keep_scale = true
+disable_fog = true
+
+[node name="AmuletGlow" type="BoneAttachment3D"]
+bone_name = "spine_02.x"
+script = ExtResource("1")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.42)
+light_color = Color(0.4, 1, 0.7, 1)
+light_energy = 0.0
+omni_range = 2.2
+omni_attenuation = 1.3
+
+[node name="Halo" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.157, 0.29)
+material_override = SubResource("glow")
+cast_shadow = 0
+pixel_size = 0.005
+texture = SubResource("halo")
