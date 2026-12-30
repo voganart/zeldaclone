@@ -5,6 +5,7 @@ const MAIN_MENU_PATH = "res://ui/menus/main_menu.tscn"
 const LOADING_SCREEN_PATH = "res://ui/menus/loading_screen.tscn"
 const GAME_OVER_PATH = "res://ui/menus/game_over.tscn"
 const LEVEL_1_PATH = "res://levels/Level_01.tscn"
+const HUB_PATH = "res://levels/Hub.tscn"
 
 var _target_scene_path: String = ""
 var last_played_level: String = "" 
@@ -41,7 +42,6 @@ func change_scene_simple(scene_path: String):
 
 func change_scene_with_loading(scene_path: String):
 	last_played_level = scene_path
-	PlayerData.begin_level_visit(scene_path)
 	await _fade_in()
 	_target_scene_path = scene_path
 	get_tree().change_scene_to_file(LOADING_SCREEN_PATH)
@@ -61,6 +61,14 @@ func continue_or_start_game() -> void:
 		return
 	SaveManager.start_new_game()
 	change_scene_with_loading(LEVEL_1_PATH)
+
+## Войти на уровень с начала; rank — сила Эха, 0 — обычный проход
+func enter_level(level_path: String, rank: int = 0) -> void:
+	PlayerData.start_visit(level_path, rank)
+	# Сохраняем начало уровня, чтобы «Продолжить» вело уже туда
+	SaveManager.save_checkpoint(level_path, &"")
+	change_scene_with_loading(level_path)
+
 
 func start_new_game() -> void:
 	SaveManager.start_new_game()

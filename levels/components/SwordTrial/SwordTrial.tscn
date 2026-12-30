@@ -1,0 +1,431 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/RingRace/RingRace.tscn" id="race"]
+[ext_resource type="PackedScene" path="res://levels/components/RingRace/Ring.tscn" id="ring"]
+[ext_resource type="PackedScene" path="res://levels/components/MovingPlatform/MovingPlatform.tscn" id="plat"]
+[ext_resource type="PackedScene" path="res://entities/interactive/SwordStone/SwordStone.tscn" id="stone"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="runt"]
+[ext_resource type="PackedScene" path="res://entities/PickupItems/HeartPickup/HeartPickup.tscn" id="heart"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Thicket/Thicket.tscn" id="thicket"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/generated/mossy_ground.png" id="t_ground"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/generated/moss_stone.png" id="t_stone"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_arena"]
+geometry_parsed_geometry_type = 1
+agent_radius = 0.6
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_texture = ExtResource("t_ground")
+roughness = 1.0
+metallic_specular = 0.3
+uv1_scale = Vector3(0.16, 0.16, 0.16)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_texture = ExtResource("t_stone")
+roughness = 1.0
+metallic_specular = 0.3
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="CylinderShape3D" id="c4p5_2"]
+height = 2
+radius = 4.5
+
+[sub_resource type="CylinderMesh" id="m4p5_2"]
+top_radius = 4.5
+bottom_radius = 3.6
+height = 2
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="c2_1"]
+height = 1
+radius = 2
+
+[sub_resource type="CylinderMesh" id="m2_1"]
+top_radius = 2
+bottom_radius = 1.6
+height = 1
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="c8_2"]
+height = 2
+radius = 8
+
+[sub_resource type="CylinderMesh" id="m8_2"]
+top_radius = 8
+bottom_radius = 6.4
+height = 2
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="c1p3_0p6"]
+height = 0.6
+radius = 1.3
+
+[sub_resource type="CylinderMesh" id="m1p3_0p6"]
+top_radius = 1.3
+bottom_radius = 1.04
+height = 0.6
+radial_segments = 16
+rings = 1
+
+[node name="SwordTrial" type="Node3D"]
+
+[node name="StartIsland" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="./StartIsland"]
+material_override = SubResource("ground")
+mesh = SubResource("m4p5_2")
+
+[node name="Shape" type="CollisionShape3D" parent="./StartIsland"]
+shape = SubResource("c4p5_2")
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_arena")
+
+[node name="Path" type="Node3D" parent="."]
+
+[node name="RingRace" parent="." node_paths=PackedStringArray("bridge") instance=ExtResource("race")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
+bridge = NodePath("../Bridge")
+
+[node name="Ring1" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -8.3)
+
+[node name="Stone1" type="StaticBody3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -15.1)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Path/Stone1"]
+material_override = SubResource("stone")
+mesh = SubResource("m2_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Stone1"]
+shape = SubResource("c2_1")
+
+[node name="Ring2" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9135, -3.0912, 6.1, -20.2429)
+
+[node name="Stone2" type="StaticBody3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1249, 2.3, -26.6107)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Path/Stone2"]
+material_override = SubResource("stone")
+mesh = SubResource("m2_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Stone2"]
+shape = SubResource("c2_1")
+
+[node name="Ring3" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(0.6691, 0, 0.7431, 0, 1, 0, -0.7431, 0, 0.6691, -10.7728, 7.5, -29.8961)
+
+[node name="Stone3" type="StaticBody3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4885, 3.7, -35.0417)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Path/Stone3"]
+material_override = SubResource("stone")
+mesh = SubResource("m2_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Stone3"]
+shape = SubResource("c2_1")
+
+[node name="Ring4" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(0.309, 0, 0.9511, 0, 1, 0, -0.9511, 0, 0.309, -21.7165, 8.9, -35.5902)
+
+[node name="Stone4" parent="Path" instance=ExtResource("plat")]
+transform = Transform3D(-1.2364, 0, 0.4017, 0, 1.3, 0, -0.4017, 0, -1.2364, -26.4718, 5, -38.9353)
+is_fragile = true
+stand_time = 0.5
+
+[node name="Ring5" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(-0.1045, 0, 0.9945, 0, 1, 0, -0.9945, 0, -0.1045, -34.0302, 10.3, -36.3409)
+
+[node name="Stone5" type="StaticBody3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.0028, 6.5, -37.6183)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Path/Stone5"]
+material_override = SubResource("stone")
+mesh = SubResource("m2_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Stone5"]
+shape = SubResource("c2_1")
+
+[node name="Ring6" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -45.5846, 11.7, -32.0183)
+
+[node name="Stone6" type="StaticBody3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.9147, 7.9, -31.3183)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Path/Stone6"]
+material_override = SubResource("stone")
+mesh = SubResource("m2_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Stone6"]
+shape = SubResource("c2_1")
+
+[node name="Ring7" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(-0.809, 0, 0.5878, 0, 1, 0, -0.5878, 0, -0.809, -54.3819, 13.1, -23.3697)
+
+[node name="Stone7" parent="Path" instance=ExtResource("plat")]
+transform = Transform3D(-0.7641, 0, -1.0517, 0, 1.3, 0, 1.0517, 0, -0.7641, -57.3208, 9.2, -21.1247)
+is_fragile = true
+stand_time = 0.5
+
+[node name="Ring8" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(-0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, -0.9781, -58.9009, 14.5, -11.8907)
+
+[node name="Stone8" type="StaticBody3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.9405, 10.7, -8.8)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Path/Stone8"]
+material_override = SubResource("stone")
+mesh = SubResource("m2_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Stone8"]
+shape = SubResource("c2_1")
+
+[node name="Ring9" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(-0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, -0.9781, -58.3604, 15.9, 0.4339)
+
+[node name="Stone9" type="StaticBody3D" parent="Path"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.3208, 12.1, 3.5247)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Path/Stone9"]
+material_override = SubResource("stone")
+mesh = SubResource("m2_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Stone9"]
+shape = SubResource("c2_1")
+
+[node name="Ring10" parent="RingRace/Rings" instance=ExtResource("ring")]
+transform = Transform3D(-0.809, 0, -0.5878, 0, 1, 0, 0.5878, 0, -0.809, -52.8536, 17.3, 11.4732)
+
+[node name="SwordIsland" type="StaticBody3D" parent="Navigation"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.388, 13, 18.5724)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Navigation/SwordIsland"]
+material_override = SubResource("ground")
+mesh = SubResource("m8_2")
+
+[node name="Shape" type="CollisionShape3D" parent="Navigation/SwordIsland"]
+shape = SubResource("c8_2")
+
+[node name="Bridge" type="Node3D" parent="."]
+
+[node name="Step1" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6621, 0.7, 2.6673)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step1"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step1"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step2" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1467, 1.7, 3.6621)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step2"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step2"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step3" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6312, 2.7, 4.6568)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step3"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step3"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step4" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1158, 3.7, 5.6515)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step4"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step4"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step5" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6003, 4.7, 6.6463)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step5"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step5"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step6" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0848, 5.7, 7.641)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step6"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step6"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step7" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5694, 6.7, 8.6357)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step7"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step7"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step8" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0539, 7.7, 9.6305)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step8"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step8"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step9" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5385, 8.7, 10.6252)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step9"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step9"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step10" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.023, 9.7, 11.6199)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step10"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step10"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step11" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5075, 10.7, 12.6147)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step11"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step11"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step12" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.9921, 11.7, 13.6094)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step12"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step12"]
+shape = SubResource("c1p3_0p6")
+
+[node name="Step13" type="StaticBody3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.4766, 12.7, 14.6041)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Bridge/Step13"]
+material_override = SubResource("stone")
+mesh = SubResource("m1p3_0p6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/Step13"]
+shape = SubResource("c1p3_0p6")
+
+[node name="SwordStone" parent="." node_paths=PackedStringArray("ambush_points", "navigation") instance=ExtResource("stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.388, 14, 18.5724)
+ambush_scene = ExtResource("runt")
+ambush_points = NodePath("../Ambush")
+navigation = NodePath("../Navigation")
+
+[node name="Ambush" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.388, 14.2, 18.5724)
+
+[node name="P0" type="Marker3D" parent="Ambush"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 4.5)
+
+[node name="P1" type="Marker3D" parent="Ambush"]
+transform = Transform3D(-0.309, 0, -0.9511, 0, 1, 0, 0.9511, 0, -0.309, 4.2798, 0, 1.3906)
+
+[node name="P2" type="Marker3D" parent="Ambush"]
+transform = Transform3D(0.809, 0, -0.5878, 0, 1, 0, 0.5878, 0, 0.809, 2.645, 0, -3.6406)
+
+[node name="P3" type="Marker3D" parent="Ambush"]
+transform = Transform3D(0.809, 0, 0.5878, 0, 1, 0, -0.5878, 0, 0.809, -2.645, 0, -3.6406)
+
+[node name="P4" type="Marker3D" parent="Ambush"]
+transform = Transform3D(-0.309, 0, 0.9511, 0, 1, 0, -0.9511, 0, -0.309, -4.2798, 0, 1.3906)
+
+[node name="Heart0" parent="." instance=ExtResource("heart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.9332, 14.6, 23.0271)
+
+[node name="Heart1" parent="." instance=ExtResource("heart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.9332, 14.6, 14.1176)
+
+[node name="Heart2" parent="." instance=ExtResource("heart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.8428, 14.6, 14.1176)
+
+[node name="Heart3" parent="." instance=ExtResource("heart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.8428, 14.6, 23.0271)
+
+[node name="Thicket" parent="." instance=ExtResource("thicket")]
+transform = Transform3D(0.3717, 0, -0.9284, 0, 1, 0, 0.9284, 0, 0.3717, -40.8179, 14, 16.3423)

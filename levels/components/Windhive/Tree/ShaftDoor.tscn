@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="1_loi8o"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/ShaftDoor.res" id="2_ahgnk"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="3_1r03h"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/ShaftDoor_outline.res" id="4_muqdo"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/ShaftGlow.res" id="5_t7ix0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1doke"]
+size = Vector3(2.6, 3.6, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n8dkc"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.5, 1)
+
+[node name="ShaftDoor" type="StaticBody3D" unique_id=1417694849]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2033589637]
+material_override = ExtResource("1_loi8o")
+mesh = ExtResource("2_ahgnk")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=760155491]
+material_override = ExtResource("3_1r03h")
+cast_shadow = 0
+mesh = ExtResource("4_muqdo")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=276469211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 6.1)
+shape = SubResource("BoxShape3D_1doke")
+
+[node name="Glow" type="MeshInstance3D" parent="." unique_id=1318484820]
+material_override = SubResource("StandardMaterial3D_n8dkc")
+cast_shadow = 0
+mesh = ExtResource("5_t7ix0")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=875746262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 7.5)
+light_color = Color(1, 0.82, 0.5, 1)
+light_energy = 1.6
+omni_range = 4.5

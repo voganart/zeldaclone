@@ -1,0 +1,32 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/sunken_gardens/garden_surface.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/sunken_gardens/noise_macro.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/ground_02_1k/ground_02_color_1k.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/cliff_rocks_02_1k/cliff_rocks_02_baseColor_1k.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/cliff_rocks_02_1k/cliff_rocks_02_normal_gl_1k.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/moss_ground_01_1k/moss_groud_01_Base_Color_1k.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/moss_ground_01_1k/moss_groud_01_Normal_gl_1k.png" id="7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/top_albedo = ExtResource("6")
+shader_parameter/top_normal = ExtResource("7")
+shader_parameter/side_albedo = ExtResource("4")
+shader_parameter/side_normal = ExtResource("5")
+shader_parameter/path_albedo = ExtResource("3")
+shader_parameter/macro_noise = ExtResource("2")
+shader_parameter/top_tint = Color(1, 1.02, 0.72, 1)
+shader_parameter/top_tint_b = Color(0.74, 0.98, 0.66, 1)
+shader_parameter/side_tint = Color(1.05, 0.98, 0.85, 1)
+shader_parameter/path_tint = Color(0.86, 0.9, 0.66, 1)
+shader_parameter/top_scale = 0.16
+shader_parameter/side_scale = 0.18
+shader_parameter/path_scale = 0.25
+shader_parameter/moss_start = 0.62
+shader_parameter/moss_soft = 0.12
+shader_parameter/moss_noise = 0.25
+shader_parameter/normal_strength = 1.2
+shader_parameter/use_path = true
+shader_parameter/wet_height = -1000.0

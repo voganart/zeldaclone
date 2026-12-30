@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/LotusPuzzle/lotus_crystal.gd" id="1_okcpl"]
+[ext_resource type="Material" path="res://levels/components/LotusPuzzle/lotus_palette.tres" id="2_txu2a"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/CrystalBase.res" id="3_fqxvl"]
+[ext_resource type="Material" path="res://assets/_master/x-ray_mat.tres" id="4_mm31w"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/CrystalBase_outline.res" id="5_cim44"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/CrystalGem.res" id="6_xkhjg"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/CrystalGem_outline.res" id="7_q6nmh"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/CrystalScreen.res" id="8_x5ntq"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/CrystalScreen_outline.res" id="9_xb0yp"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0a2ah"]
+albedo_color = Color(0.12, 0.42, 0.92, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.25, 0.85, 1, 1)
+emission_energy_multiplier = 0.05
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_baue0"]
+height = 0.5
+radius = 0.8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ffob8"]
+height = 2.2
+radius = 0.34
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bvwco"]
+size = Vector3(0.96, 1.9, 0.26)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yeg8v"]
+size = Vector3(0.96, 1.9, 0.26)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jotse"]
+size = Vector3(0.96, 1.9, 0.26)
+
+[node name="LotusCrystal" type="StaticBody3D" unique_id=546490159]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("1_okcpl")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1731661842]
+material_override = ExtResource("2_txu2a")
+mesh = ExtResource("3_fqxvl")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=1703146867]
+material_override = ExtResource("4_mm31w")
+cast_shadow = 0
+mesh = ExtResource("5_cim44")
+
+[node name="Gem" type="MeshInstance3D" parent="." unique_id=948293832]
+material_override = SubResource("StandardMaterial3D_0a2ah")
+mesh = ExtResource("6_xkhjg")
+
+[node name="Outline" type="MeshInstance3D" parent="Gem" unique_id=1658988161]
+material_override = ExtResource("4_mm31w")
+cast_shadow = 0
+mesh = ExtResource("7_q6nmh")
+
+[node name="Screen" type="MeshInstance3D" parent="." unique_id=1922838231]
+material_override = ExtResource("2_txu2a")
+mesh = ExtResource("8_x5ntq")
+
+[node name="Outline" type="MeshInstance3D" parent="Screen" unique_id=1268178239]
+material_override = ExtResource("4_mm31w")
+cast_shadow = 0
+mesh = ExtResource("9_xb0yp")
+
+[node name="Foot" type="CollisionShape3D" parent="." unique_id=1492552724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("CylinderShape3D_baue0")
+
+[node name="Stone" type="CollisionShape3D" parent="." unique_id=400977015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CylinderShape3D_ffob8")
+
+[node name="Slab1" type="CollisionShape3D" parent="." unique_id=1630900543]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, -0.60799104, 0.8, 0.86830115)
+shape = SubResource("BoxShape3D_bvwco")
+
+[node name="Slab2" type="CollisionShape3D" parent="." unique_id=2032834473]
+transform = Transform3D(-0.08715577, 0, -0.9961947, 0, 1, 0, 0.9961947, 0, -0.08715577, -1.0559664, 0.8, -0.09238509)
+shape = SubResource("BoxShape3D_yeg8v")
+
+[node name="Slab3" type="CollisionShape3D" parent="." unique_id=311504753]
+transform = Transform3D(-0.90630776, 0, -0.42261833, 0, 1, 0, 0.42261833, 0, -0.90630776, -0.44797537, 0.8, -0.96068627)
+shape = SubResource("BoxShape3D_jotse")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=445605609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.4, 0.85, 1, 1)
+light_energy = 0.0
+distance_fade_enabled = true
+omni_range = 6.0

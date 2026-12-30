@@ -1,0 +1,33 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/sunken_gardens/garden_surface.gdshader" id="1_wu8ie"]
+[ext_resource type="Texture2D" path="res://assets/materials/sunken_gardens/noise_macro.tres" id="2_xoji5"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/ground_02_1k/ground_02_color_1k.png" id="3_h7kri"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/concrete_wall_03_1k/concrete_wall_03_color_1k.png" id="4_v1cgq"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/concrete_wall_03_1k/concrete_wall_03_normal_gl_1k.png" id="5_xax2x"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/moss_ground_01_1k/moss_groud_01_Base_Color_1k.png" id="6_fskl1"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/moss_ground_01_1k/moss_groud_01_Normal_gl_1k.png" id="7_cojwb"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wu8ie")
+shader_parameter/top_albedo = ExtResource("6_fskl1")
+shader_parameter/top_normal = ExtResource("7_cojwb")
+shader_parameter/side_albedo = ExtResource("4_v1cgq")
+shader_parameter/side_normal = ExtResource("5_xax2x")
+shader_parameter/path_albedo = ExtResource("3_h7kri")
+shader_parameter/macro_noise = ExtResource("2_xoji5")
+shader_parameter/top_tint = Color(0.95, 1.05, 0.5, 1)
+shader_parameter/top_tint_b = Color(0.7, 0.9, 0.5, 1)
+shader_parameter/side_tint = Color(1.08, 1.04, 0.98, 1)
+shader_parameter/path_tint = null
+shader_parameter/wet_tint = null
+shader_parameter/top_scale = 0.3
+shader_parameter/side_scale = 0.35
+shader_parameter/path_scale = null
+shader_parameter/moss_start = 1.04
+shader_parameter/moss_soft = 0.22
+shader_parameter/moss_noise = 0.75
+shader_parameter/normal_strength = 1.0
+shader_parameter/use_path = false
+shader_parameter/wet_height = -100.0

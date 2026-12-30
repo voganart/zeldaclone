@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="base"]
+[ext_resource type="Script" path="res://levels/components/MemoryMeeting/dash_meeting.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/story_line/StoryLine.tscn" id="line"]
+[ext_resource type="PackedScene" path="res://common/interaction/InteractionArea.tscn" id="hint"]
+[ext_resource type="PackedScene" path="res://entities/npc/vabita/vabita.tscn" id="vabita"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/memory/house.glb" id="house"]
+[ext_resource type="Script" path="res://levels/components/MemoryMeeting/cloak_cloth.gd" id="cloak"]
+
+[sub_resource type="Gradient" id="spark_gradient"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.28, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.95, 1, 0.6, 0.6, 0.85, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="spark_texture"]
+gradient = SubResource("spark_gradient")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="spark_material"]
+render_priority = 2
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.45, 1.1, 1.9, 1)
+albedo_texture = SubResource("spark_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="spark_quad"]
+material = SubResource("spark_material")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Curve" id="spark_curve"]
+_data = [Vector2(0, 0), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="spark_scale"]
+curve = SubResource("spark_curve")
+
+[sub_resource type="ParticleProcessMaterial" id="dust"]
+emission_shape = 3
+emission_box_extents = Vector3(0.7, 0.05, 0.5)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.6
+damping_min = 0.6
+damping_max = 1.2
+gravity = Vector3(0, -0.4, 0)
+scale_min = 0.5
+scale_max = 1.4
+scale_curve = SubResource("spark_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="red"]
+emission_shape = 1
+emission_sphere_radius = 0.3
+spread = 180.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.5
+damping_min = 0.6
+damping_max = 1.2
+gravity = Vector3(0, 0.5, 0)
+scale_min = 0.5
+scale_max = 1.4
+scale_curve = SubResource("spark_scale")
+
+[sub_resource type="StandardMaterial3D" id="red_material"]
+render_priority = 2
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1.5, 0.28, 0.12, 1)
+albedo_texture = SubResource("spark_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="red_quad"]
+material = SubResource("red_material")
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="cloth_material"]
+render_priority = 2
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(2.4, 2.4, 2.4, 1)
+disable_fog = true
+
+[sub_resource type="CanvasItemMaterial" id="mood"]
+blend_mode = 3
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(10, 5, 2.4)
+
+[sub_resource type="SphereShape3D" id="hint"]
+radius = 2.4
+
+[node name="DashMeeting" node_paths=PackedStringArray("hint") instance=ExtResource("base")]
+script = ExtResource("script")
+seen_id = &"level01_meeting_dash"
+ability = &"air_dash"
+fov = 40.0
+return_time = 1.4
+hint = NodePath("Hint")
+
+[node name="Zone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -3)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Zone"]
+shape = SubResource("zone")
+
+[node name="Tiko" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.6)
+
+[node name="VabitaFrom" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, 2.6)
+
+[node name="ShotHouse" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 2.0, -4.7)
+
+[node name="ShotHouseEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.7, -4.3)
+
+[node name="ShotRun" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.25, -1.6)
+
+[node name="ShotRunEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 1.3, -1.4)
+
+[node name="ShotCloak" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.2, -0.5)
+
+[node name="ShotCloakEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 1.25, -0.45)
+
+[node name="LookRun" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.05, 0.5)
+
+[node name="LookRunEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.05, 0.4)
+
+[node name="ShotAlone" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.2, 1.0)
+
+[node name="ShotAloneEnd" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.25, 0.8)
+
+[node name="Mood" type="CanvasLayer" parent="."]
+layer = 49
+
+[node name="Tint" type="ColorRect" parent="Mood"]
+material = SubResource("mood")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="House" parent="." instance=ExtResource("house")]
+
+[node name="Vabita" parent="." instance=ExtResource("vabita")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.38)
+
+[node name="Face" type="Marker3D" parent="Vabita"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.1)
+
+[node name="Cloak" type="Node3D" parent="." node_paths=PackedStringArray("skeleton")]
+script = ExtResource("cloak")
+skeleton = NodePath("../Vabita/Model/root/Skeleton3D")
+
+[node name="Cloth" type="MeshInstance3D" parent="Cloak"]
+material_override = SubResource("cloth_material")
+cast_shadow = 0
+
+[node name="CloakBurst" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.6)
+cast_shadow = 0
+emitting = false
+amount = 46
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.85
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+process_material = SubResource("red")
+draw_pass_1 = SubResource("red_quad")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+emitting = false
+amount = 34
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.85
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+process_material = SubResource("dust")
+draw_pass_1 = SubResource("spark_quad")
+
+[node name="Hint" parent="." instance=ExtResource("hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 4)
+action_label_key = "tutorial_dash_prompt"
+input_action = "run"
+
+[node name="CollisionShape3D" parent="Hint" index="0"]
+shape = SubResource("hint")
+
+[node name="StoryLine" parent="." instance=ExtResource("line")]
+
+[editable path="Hint"]

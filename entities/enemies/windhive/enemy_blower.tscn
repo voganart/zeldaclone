@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_windhive_base.tscn" id="basescene"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower.gd" id="self"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/blower.tscn" id="model"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_windhive_fly_patrol.gd" id="s_patrol"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_windhive_fly_chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_windhive_fly_stance.gd" id="s_stance"]
+[ext_resource type="PackedScene" path="res://vfx/drop_shadow/drop_shadow.tscn" id="shadow"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower_attack.gd" id="s_attack"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower_deflated.gd" id="s_deflated"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower_popped.gd" id="s_popped"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_dead.gd" id="s_dead"]
+[ext_resource type="Shader" path="res://entities/enemies/windhive/enemy_blower_wind.gdshader" id="wind"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.62
+height = 1.5
+
+[sub_resource type="AnimationNodeAnimation" id="Tree"]
+animation = &"fly_idle"
+
+[sub_resource type="CylinderMesh" id="Cone"]
+top_radius = 1.0
+bottom_radius = 0.08
+height = 1.0
+radial_segments = 24
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="WindOuter"]
+render_priority = 5
+shader = ExtResource("wind")
+
+[sub_resource type="ShaderMaterial" id="WindInner"]
+render_priority = 5
+shader = ExtResource("wind")
+shader_parameter/lanes = 8.0
+shader_parameter/speed = 2.6
+shader_parameter/seed = 3.7
+
+[node name="EnemyBlower" instance=ExtResource("basescene")]
+script = ExtResource("self")
+bestiary_id = &"blower"
+collision_mask = 456
+motion_mode = 1
+scales_health = true
+fly_height = 1.35
+chase_speed = 3.2
+
+[node name="AnimationController" parent="Components" index="1" node_paths=PackedStringArray("anim_tree")]
+anim_tree = NodePath("../../Monstr/AnimationTree")
+
+[node name="HealthComponent" parent="Components" index="0"]
+max_health = 4.0
+
+[node name="EnemyAttackComponent" parent="Components" index="4"]
+attack_damage = 0.0
+attack_range = 7.0
+attack_cooldown = 4.0
+press_weight = -50.0
+
+[node name="VisionComponent" parent="Components" index="5"]
+sight_range = 11.0
+lost_sight_range = 15.0
+sight_angle = 150.0
+show_indicator = false
+
+[node name="StateMachine" parent="." index="3" node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("Patrol")
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("s_patrol")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("s_chase")
+
+[node name="CombatStance" type="Node" parent="StateMachine"]
+script = ExtResource("s_stance")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("s_attack")
+
+[node name="Deflated" type="Node" parent="StateMachine"]
+script = ExtResource("s_deflated")
+
+[node name="Popped" type="Node" parent="StateMachine"]
+script = ExtResource("s_popped")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("s_dead")
+
+[node name="HitFlash" parent="." index="4"]
+mesh_path = NodePath("../Monstr/Blower/Skeleton3D/Body")
+
+[node name="CollisionShape3D" parent="." index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("Shape")
+
+[node name="Monstr" parent="." instance=ExtResource("model")]
+
+[node name="root" type="Node3D" parent="Monstr"]
+
+[node name="Skeleton3D" type="Skeleton3D" parent="Monstr/root"]
+
+[node name="AnimationTree" type="AnimationTree" parent="Monstr"]
+tree_root = SubResource("Tree")
+anim_player = NodePath("../AnimationPlayer")
+
+[node name="DropShadow" parent="." instance=ExtResource("shadow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Wind" type="Node3D" parent="."]
+top_level = true
+visible = false
+
+[node name="Outer" type="MeshInstance3D" parent="Wind"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = SubResource("WindOuter")
+cast_shadow = 0
+mesh = SubResource("Cone")
+
+[node name="Inner" type="MeshInstance3D" parent="Wind"]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0.5, 0)
+material_override = SubResource("WindInner")
+cast_shadow = 0
+mesh = SubResource("Cone")

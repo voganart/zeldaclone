@@ -26,7 +26,7 @@ func _ready() -> void:
 			_stones.append(child)
 			_rest_positions.append(child.position)
 
-	if SaveManager.is_persistent_id_complete(seal.persistent_id):
+	if SaveManager.is_persistent_id_complete(PlayerData.visit_id(seal.persistent_id)):
 		seal.set_done()
 		gate.is_open = true
 		_set_hint_active(false)
@@ -41,7 +41,7 @@ func _ready() -> void:
 
 func start() -> void:
 	_set_hint_active(false)
-	SaveManager.complete_persistent_id(seal.persistent_id)
+	SaveManager.complete_persistent_id(PlayerData.visit_id(seal.persistent_id))
 	GameEvents.save_feedback_requested.emit(&"level_path_opened")
 	gate.open()
 	_rumble()

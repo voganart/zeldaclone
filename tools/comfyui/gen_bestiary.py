@@ -35,6 +35,11 @@ ITEMS = {
                "Waist-up portrait of a very short hunched kind old grandmother of the boy from image 2, the same storybook world: a very big round potato nose, "
                "eyes closed into happy upward smiling arcs, rosy wrinkled cheeks, a wide joyful laughing smile, no eyelashes, grey hair gathered in a round bun on top of the head with one thin wooden hairpin, "
                "head tilted to the side, stooped rounded back, a grey-blue knitted shawl with a fringe wrapped around her, over it a bright scarlet red cape on her shoulders, a round green stone brooch on the chest, hands folded together in front. "),
+    # Вабита-воспоминание: так она выглядит в игре. Рисунок vabita — для сцен из прошлого, где она живая
+    "vabita_ghost": ("diary", (1024, 1152), 3, [ASSETS / "diary/vabita.png"],
+                     "The same grandmother from image 2, same pose, same face, same round potato nose, same laughing smile, same bun with a hairpin, same cape and brooch, but now she is a kind translucent ghost, a memory made of light: "
+                     "everything, skin, hair and clothes, is painted only in pale icy blue, cyan and soft blue watercolor, the ink contour is dark navy blue instead of black, soft cyan glow along the edges, "
+                     "only the round brooch stays bright green, the bottom of the cape and the dress dissolves into light blue mist and small floating sparks. No red, no grey, no skin color. "),
     "gogo_runt": ("bestiary", (1152, 1024), 1, [REFS / "gogo_runt.jpg", REFS / "gogo_runt_calm.jpg"],
                   MONSTER + "A round brown mud slime without arms or legs: only one single yellow eye with a black pupil under one thick dark angry eyebrow, a gigantic wide open mouth with five blunt yellow teeth and a red tongue. "),
     "gogolaec": ("bestiary", (1024, 1152), 5, [REFS / "gogolaec.jpg", REFS / "gogolaec_front.jpg"],
@@ -49,6 +54,17 @@ ITEMS = {
     "ancient_guardian": ("bestiary", (1152, 1088), 1, [REFS / "ancient_guardian.jpg", REFS / "ancient_guardian_front.jpg"],
                          MONSTER + "A giant ancient golem guardian of brown clay and dark mossy stone plates, stone plates on the shoulders and head, small glowing yellow eyes under a heavy stone brow, a glowing golden crack in the middle of the chest, enormous fists hanging to the ground, short legs, full body. "),
 }
+
+# Находки (common/data/finds.gd): вещи людей и Вабиты, рисунок без референса
+THING = "One single object alone, large, centered, nothing else in the picture: "
+ITEMS |= {name: ("finds", (1024, 1024), seed, [], THING + text) for name, seed, text in (
+    ("find_key", 1, "a big old bronze door key with a round ring handle, a simple bit with two teeth, and a short scrap of red string tied to the ring. "),
+    ("find_spoon", 1, "an old carved wooden soup spoon, its handle is bent sideways in a silly angle, a small chip on the edge, a few scratched marks on the handle. "),
+    ("find_todo", 1, "a crumpled sheet of old yellowish paper with curled corners, with five hand-drawn small square checkboxes in a column and short wavy ink scribble lines instead of words next to them, two boxes are ticked. "),
+    ("find_hairpin", 1, "one long thin wooden hairpin, a pointed stick carved from light wood with a small round scarlet bead on its blunt end, lying diagonally. "),
+    ("find_rolling_pin", 1, "one wooden kitchen rolling pin with two round handles, dusted with white flour, a small burnt mark on the side, lying diagonally. "),
+    ("find_yarn", 1, "one round ball of scarlet red wool yarn with a loose thread curling away from it. "),
+)}
 
 
 def on_white(path):

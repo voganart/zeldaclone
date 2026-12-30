@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/ruins/meshes/Pot_Broken.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(0.25593, 0, 0.79493, 7.9236, 0, 0.83511, 0, -0.050694, -0.79493, 0, 0.25593, 4.2455)

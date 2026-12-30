@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/models/environment/ruins/materials/Mat_ruins_rock_clean.tres" id="1_gcvot"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_011.res" id="2_myohq"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_l4tj4"]
+points = PackedVector3Array(3.4424393, 0.10173072, -0.6281008, -2.672784, 0.07478942, -0.8028625, -2.6787734, 0.064142734, 1.5835694, 0.56624967, 11.101238, -0.30378178, -0.3323657, -0.2746873, 2.9371576, 1.2978907, 10.235133, 1.3058369, 0.8952935, 2.5059903, -2.29745, -1.648819, 10.797277, -0.121303804, -2.3451324, 0.048406683, -2.0059664, 0.8906138, 10.00864, -1.4425523, -2.3841403, 1.7678454, 2.341774, 3.0035603, 3.729879, 0.5449255, -1.6113544, 7.860874, -1.6179366, 3.0642965, 4.3557396, -1.1172493, 1.9148306, 10.599921, 0.049971618, 1.9025618, 0.15245992, -2.1313221, -1.2384893, 10.778959, 0.76188594, -0.694432, 3.1687915, 2.7556632, 1.3785083, 0.2627223, 2.0269663, -2.6410077, 3.502592, -0.28640872, -1.1384557, 10.626053, -1.141932, -2.145976, 7.5541735, -0.96566665, 3.469034, 0.054455645, -1.1485552, 1.7279356, 3.020311, -2.1186776, -0.9594341, 0.11612393, -2.3169765, 2.9904666, 0.32735997, 0.54328847, 1.8624706, 10.42533, -0.59791565, -2.516482, 0.048212647, 2.4429798, 1.9391135, 10.509624, 0.5623484, 1.3673413, 1.622848, 2.0064862, 2.7049186, 4.5338974, -1.433374, 0.3924055, 10.597305, 1.1243426)
+
+[node name="Rock_011_clean" type="StaticBody3D" unique_id=655506055]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=864494825]
+material_override = ExtResource("1_gcvot")
+mesh = ExtResource("2_myohq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=774634415]
+shape = SubResource("ConvexPolygonShape3D_l4tj4")

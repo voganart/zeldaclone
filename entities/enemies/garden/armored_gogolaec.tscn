@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/characters/garden_monsters/ArmoredGogolaec.glb" id="1"]
+
+[node name="ArmoredGogolaec" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, 0, 0)
+
+[node name="Helmet_cracked" parent="Model/root/Skeleton3D/head_x" index="0"]
+visible = false
+
+[node name="ShoulderL_cracked" parent="Model/root/Skeleton3D/arm_stretch_l" index="0"]
+visible = false
+
+[node name="ShoulderR_cracked" parent="Model/root/Skeleton3D/arm_stretch_r" index="0"]
+visible = false
+
+[node name="Chest_cracked" parent="Model/root/Skeleton3D/spine_01_x" index="0"]
+visible = false
+
+[node name="BracerL_cracked" parent="Model/root/Skeleton3D/forearm_stretch_l" index="0"]
+visible = false
+
+[node name="BracerR_cracked" parent="Model/root/Skeleton3D/forearm_stretch_r" index="0"]
+visible = false
+
+[node name="AnimationPlayer" parent="Model" index="1"]
+autoplay = &"idle"
+
+[editable path="Model"]

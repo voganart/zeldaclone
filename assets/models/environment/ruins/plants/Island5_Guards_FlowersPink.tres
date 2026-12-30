@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/Flowers_Pink.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 3
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(0.83307, 0, 0.20169, 8.934, 0, 0.85714, 0, -0.051173, -0.20169, 0, 0.83307, -7.6313, -0.72901, 0, 0.65933, 12.8163, 0, 0.98294, 0, -0.05649, -0.65933, 0, -0.72901, -7.4767, -0.26056, 0, -0.94988, 11.122, 0, 0.98497, 0, -0.070092, 0.94988, 0, -0.26056, -6.8437)

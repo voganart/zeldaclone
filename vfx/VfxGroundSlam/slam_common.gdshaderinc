@@ -7,9 +7,10 @@ uniform sampler2D heights : filter_linear, repeat_disable; // R - высота �
 const float EXTENT = 1.2; // Охват карты трещин и рельефа в радиусах
 const float GRID = 13.0; // Узлов в карте высот по стороне
 
-const vec3 HOT = vec3(1.0, 0.54, 0.1);
-const vec3 WARM = vec3(1.0, 0.24, 0.025);
-const vec3 EMBER = vec3(0.6, 0.045, 0.012);
+// Цвета жара; по умолчанию лава, ступень удара может подменить
+uniform vec3 HOT = vec3(1.0, 0.54, 0.1);
+uniform vec3 WARM = vec3(1.0, 0.24, 0.025);
+uniform vec3 EMBER = vec3(0.6, 0.045, 0.012);
 
 vec2 ground(vec2 local_xz) {
 	// Узлы сетки высот попадают в центры текселей

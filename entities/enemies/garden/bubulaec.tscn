@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/characters/garden_monsters/Bubulaec.glb" id="1"]
+
+[node name="Bubulaec" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Jelly" parent="Model/root/Skeleton3D" index="0"]
+cast_shadow = 0
+
+[node name="JellyBack" parent="Model/root/Skeleton3D" index="1"]
+cast_shadow = 0
+
+[node name="AnimationPlayer" parent="Model" index="1"]
+autoplay = &"idle"
+
+[editable path="Model"]

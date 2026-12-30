@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/enemies/states/enemy_search.gd" id="st_search"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_evade.gd" id="st_evade"]
 [ext_resource type="Script" path="res://entities/enemies/gogo_runt/gogo_runt.gd" id="1_ksmh7"]
 [ext_resource type="PackedScene" uid="uid://dkh8rsc2pvxl0" path="res://entities/enemies/components/AlertIndicator/alert_indicator.tscn" id="2_lmmiu"]
 [ext_resource type="PackedScene" uid="uid://b72gnkqh5atrs" path="res://ui/HealthBar3D/health_bar_3d.tscn" id="2_twyc1"]
@@ -23,20 +24,37 @@
 [ext_resource type="Script" uid="uid://n1t4ruinfklm" path="res://entities/enemies/states/enemy_combat_stance.gd" id="17_53k0f"]
 [ext_resource type="Script" uid="uid://c2im05hged14y" path="res://entities/enemies/states/enemy_flee.gd" id="17_wy1il"]
 [ext_resource type="Script" uid="uid://ilu7xai8rnii" path="res://common/utils/random_audio_player_3d.gd" id="18_4teby"]
-[ext_resource type="AudioStream" uid="uid://cy6x7q0s5irk7" path="res://assets/audio/mixkit-fantasy-monster-grunt-1977.mp3" id="19_8edke"]
 [ext_resource type="Shader" uid="uid://bxxg6h5x5fm3t" path="res://assets/shaders/GrassCollisionSphere.gdshader" id="25_21xsh"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_01.wav" id="sfx_punch_hit_01"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_02.wav" id="sfx_punch_hit_02"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_03.wav" id="sfx_punch_hit_03"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_04.wav" id="sfx_punch_hit_04"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_05.wav" id="sfx_punch_hit_05"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_01.wav" id="sfx_enemy_death_01"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_02.wav" id="sfx_enemy_death_02"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/enemy_death_03.wav" id="sfx_enemy_death_03"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_01.wav" id="sfx_punch_hit_heavy_01"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_02.wav" id="sfx_punch_hit_heavy_02"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_03.wav" id="sfx_punch_hit_heavy_03"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/combat/punch_hit_heavy_04.wav" id="sfx_punch_hit_heavy_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_01.wav" id="ms_hop_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_02.wav" id="ms_hop_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_03.wav" id="ms_hop_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_04.wav" id="ms_hop_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_01.wav" id="ms_windup_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_02.wav" id="ms_windup_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_03.wav" id="ms_windup_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_01.wav" id="ms_snap_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_02.wav" id="ms_snap_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_03.wav" id="ms_snap_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_01.wav" id="ms_bite_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_02.wav" id="ms_bite_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_03.wav" id="ms_bite_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_01.wav" id="ms_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_02.wav" id="ms_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_03.wav" id="ms_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_04.wav" id="ms_hurt_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_01.wav" id="ms_hit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_02.wav" id="ms_hit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_03.wav" id="ms_hit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_04.wav" id="ms_hit_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_01.wav" id="ms_hit_heavy_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_02.wav" id="ms_hit_heavy_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_03.wav" id="ms_hit_heavy_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_01.wav" id="ms_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_02.wav" id="ms_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_03.wav" id="ms_death_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_01.wav" id="ms_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_02.wav" id="ms_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_03.wav" id="ms_taunt_03"]
 
 [sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
 animation = &"Monstr_idle"
@@ -197,7 +215,7 @@ shader = ExtResource("25_21xsh")
 
 [node name="Enemy" type="CharacterBody3D" unique_id=403743242 groups=["enemies", "level_detail_objects"]]
 collision_layer = 4
-collision_mask = 91
+collision_mask = 219
 collision_priority = 0.6
 script = ExtResource("1_ksmh7")
 bestiary_id = &"gogo_runt"
@@ -209,7 +227,10 @@ elite_chance = 0.0
 show_debug_label = false
 help_radius = 8.0
 agent_radius = 0.5
-retreat_speed = 1.5
+break_free_hits = 1
+break_free_delay = 0.12
+break_free_chance = 0.5
+counter_chance = 0.25
 attack_rotation_speed = 5.0
 walk_run_blend_smoothing = 5.0
 idle_turn_blend = 0.1
@@ -257,7 +278,7 @@ attack_area = NodePath("../../Monstr/PunchArea")
 
 [node name="MovementComponent" type="Node" parent="Components" unique_id=2098160650]
 script = ExtResource("6_2k7wq")
-run_speed = 3.8
+run_speed = 4.6
 rotation_speed = 5.0
 acceleration = 8.0
 push_force = 2500.0
@@ -269,12 +290,15 @@ second_jump_multiplier = 1.4
 
 [node name="EnemyAttackComponent" type="Node" parent="Components" unique_id=56613064]
 script = ExtResource("8_sb13e")
-attack_range = 1.7
-attack_impulse = 4.0
-tactical_retreat_chance = 0.2
-attack_cooldown = 2.0
-tactical_retreat_distance = 3.0
-retreat_interrupt_range = 2.0
+attack_range = 3.4
+attack_speed = 1.15
+dodge_chance = 0.4
+windup_stretch = 1.3
+leap_length = 3.6
+bluff_chance = 0.75
+tactical_retreat_chance = 0.75
+attack_cooldown = 1.5
+tactical_retreat_distance = 3.8
 
 [node name="VisionComponent" type="Node3D" parent="Components" unique_id=1500280612]
 script = ExtResource("7_56i32")
@@ -303,7 +327,7 @@ script = ExtResource("12_wy1il")
 
 [node name="Attack" type="Node" parent="StateMachine" unique_id=692297498]
 script = ExtResource("13_53k0f")
-recovery_duration = 0.35
+recovery_duration = 0.2
 warning_lead_time = 0.6
 
 [node name="Frustrated" type="Node" parent="StateMachine" unique_id=2041334061]
@@ -319,9 +343,12 @@ flee_speed = 1.0
 [node name="Search" type="Node" parent="StateMachine"]
 script = ExtResource("st_search")
 
+[node name="Evade" type="Node" parent="StateMachine"]
+script = ExtResource("st_evade")
+
 [node name="CombatStance" type="Node" parent="StateMachine" unique_id=1497436335]
 script = ExtResource("17_53k0f")
-initial_attack_delay = 0.2
+initial_attack_delay = 0.05
 change_dir_time_max = 2.5
 change_dir_time_min = 1.0
 strafe_speed = 2.2
@@ -371,37 +398,94 @@ shape = SubResource("CapsuleShape3D_lw7nh")
 [node name="SoundBank" type="Node3D" parent="." unique_id=1339246724]
 
 [node name="SfxHurtVoice" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=1280303721]
-volume_db = -14.0
+max_db = 3.0
+volume_db = -8.0
 max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("19_8edke")])
-min_pitch = 1.0
-max_pitch = 1.2
+streams = Array[AudioStream]([ExtResource("ms_hurt_01"), ExtResource("ms_hurt_02"), ExtResource("ms_hurt_03"), ExtResource("ms_hurt_04")])
+min_pitch = 0.92
+max_pitch = 1.1
 
 [node name="SfxFleshHit" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=1926169241]
 max_db = 6.0
-volume_db = 0.0
+volume_db = -2.0
 max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("sfx_punch_hit_01"), ExtResource("sfx_punch_hit_02"), ExtResource("sfx_punch_hit_03"), ExtResource("sfx_punch_hit_04"), ExtResource("sfx_punch_hit_05")])
+streams = Array[AudioStream]([ExtResource("ms_hit_01"), ExtResource("ms_hit_02"), ExtResource("ms_hit_03"), ExtResource("ms_hit_04")])
+min_pitch = 0.9
+max_pitch = 1.1
 
 [node name="SfxDeathImpact" type="AudioStreamPlayer3D" parent="SoundBank" unique_id=2046953839]
 max_db = 6.0
-volume_db = 0.0
+volume_db = -6.0
 max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("sfx_enemy_death_01"), ExtResource("sfx_enemy_death_02"), ExtResource("sfx_enemy_death_03")])
+streams = Array[AudioStream]([ExtResource("ms_death_01"), ExtResource("ms_death_02"), ExtResource("ms_death_03")])
+min_pitch = 0.92
+max_pitch = 1.08
 
 [node name="SfxHeavyHit" type="AudioStreamPlayer3D" parent="SoundBank"]
-volume_db = 0.0
 max_db = 6.0
+volume_db = -1.0
 max_distance = 35.0
 bus = &"SFX"
 script = ExtResource("18_4teby")
-streams = Array[AudioStream]([ExtResource("sfx_punch_hit_heavy_01"), ExtResource("sfx_punch_hit_heavy_02"), ExtResource("sfx_punch_hit_heavy_03"), ExtResource("sfx_punch_hit_heavy_04")])
+streams = Array[AudioStream]([ExtResource("ms_hit_heavy_01"), ExtResource("ms_hit_heavy_02"), ExtResource("ms_hit_heavy_03")])
+min_pitch = 0.92
+max_pitch = 1.06
+
+[node name="SfxAttackVoice" type="AudioStreamPlayer3D" parent="SoundBank"]
+max_db = 3.0
+volume_db = -7.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("18_4teby")
+streams = Array[AudioStream]([ExtResource("ms_windup_01"), ExtResource("ms_windup_02"), ExtResource("ms_windup_03")])
+min_pitch = 0.95
+max_pitch = 1.06
+
+[node name="SfxStrike" type="AudioStreamPlayer3D" parent="SoundBank"]
+max_db = 3.0
+volume_db = -4.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("18_4teby")
+streams = Array[AudioStream]([ExtResource("ms_snap_01"), ExtResource("ms_snap_02"), ExtResource("ms_snap_03")])
+min_pitch = 0.94
+max_pitch = 1.08
+
+[node name="SfxAttackHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+max_db = 6.0
+volume_db = 0.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("18_4teby")
+streams = Array[AudioStream]([ExtResource("ms_bite_01"), ExtResource("ms_bite_02"), ExtResource("ms_bite_03")])
+min_pitch = 0.94
+max_pitch = 1.06
+
+[node name="SfxTaunt" type="AudioStreamPlayer3D" parent="SoundBank"]
+max_db = 3.0
+volume_db = -9.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("18_4teby")
+streams = Array[AudioStream]([ExtResource("ms_taunt_01"), ExtResource("ms_taunt_02"), ExtResource("ms_taunt_03")])
+min_pitch = 0.92
+max_pitch = 1.1
+
+[node name="SfxHop" type="AudioStreamPlayer3D" parent="SoundBank"]
+max_db = 3.0
+volume_db = -13.0
+max_distance = 20.0
+bus = &"SFX"
+script = ExtResource("18_4teby")
+streams = Array[AudioStream]([ExtResource("ms_hop_01"), ExtResource("ms_hop_02"), ExtResource("ms_hop_03"), ExtResource("ms_hop_04")])
+min_pitch = 0.9
+max_pitch = 1.14
 
 [node name="GrassCollision" type="MeshInstance3D" parent="." unique_id=1188805203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

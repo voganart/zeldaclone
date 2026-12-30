@@ -2,11 +2,14 @@
 
 Пример:
   python comfy_client.py "промпт" out.png --size 2048x1152 --seed 7 --ref a.png --ref b.png
+  python comfy_client.py --jobs jobs.json      много картинок сразу, вшестеро быстрее: модели не перечитываются с диска
+jobs.json — список {"prompt", "out", "size": "1024x1024", "seed": 1, "steps": 6, "ref": ["a.png"], "lora": 0}.
+ComfyUI для этого запускать с --cache-lru 200.
 
 workflow_*.json — готовые графы (API-формат): перетащить в окно ComfyUI. Их референсы лежат в src/ и в ComfyUI/input/zelda_ui/.
 ui_kit.py, make_seamless.py, moss_patch.py запускать Python 3.12, на котором стоит ComfyUI (нужен scipy).
 """
-import argparse, copy, json, time, urllib.parse, urllib.request, uuid
+import argparse, copy, json, sys, time, urllib.parse, urllib.request, uuid
 from pathlib import Path
 
 URL = "http://127.0.0.1:8188"
@@ -99,7 +102,25 @@ def run(g, out, keep=False, timeout=900):
     raise SystemExit("timeout " + pid)
 
 
+def run_jobs(jobs):
+    """Сначала все тексты одним заходом (ответы остаются в кэше), потом рисование подряд."""
+    warm = {"clip": graph("", 64, 64, 1)["clip"]}
+    for i, text in enumerate(dict.fromkeys(j["prompt"] for j in jobs)):
+        warm[f"pos{i}"] = {"class_type": "CLIPTextEncode", "inputs": {"text": text, "clip": ["clip", 0]}}
+        warm[f"see{i}"] = {"class_type": "PreviewAny", "inputs": {"source": [f"pos{i}", 0]}}
+    pid = _post("/prompt", json.dumps({"prompt": warm, "client_id": "zelda-ui"}).encode())["prompt_id"]
+    while pid not in json.load(urllib.request.urlopen(f"{URL}/history/{pid}", timeout=30)):
+        time.sleep(1)
+    names = {r: upload(r) for r in dict.fromkeys(r for j in jobs for r in j.get("ref", []))}
+    for j in jobs:
+        w, h = map(int, j.get("size", "1024x1024").split("x"))
+        run(graph(j["prompt"], w, h, j.get("seed", 1), j.get("steps", 6), [names[r] for r in j.get("ref", [])], j.get("lora", 0.0)), j["out"], timeout=1800)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--jobs"]:
+        run_jobs(json.loads(Path(sys.argv[2]).read_text(encoding="utf8")))
+        raise SystemExit
     a = argparse.ArgumentParser()
     a.add_argument("prompt"); a.add_argument("out")
     a.add_argument("--size", default="1024x1024"); a.add_argument("--seed", type=int, default=1)

@@ -1,0 +1,116 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://levels/components/Windhive/cone_trap.gd" id="1_spl51"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="2_v2abj"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Cone.res" id="3_lhyka"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="4_lcxsl"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Cone_outline.res" id="5_ausxm"]
+[ext_resource type="Script" path="res://levels/components/Windhive/cone_latch.gd" id="6_ffjq3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/ConeLatch.res" id="7_xwn70"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/ConeLatch_outline.res" id="8_m6xvx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1obcj"]
+albedo_color = Color(0.8, 0.62, 0.38, 1)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_i0v2w"]
+_surfaces = [{
+"aabb": AABB(-0.0779423, -1, -0.09, 0.1558846, 1, 0.18),
+"attribute_data": PackedByteArray("AAAAAAAAAACrqio+AAAAAKuqqj4AAAAAAAAAPwAAAACrqio/AAAAAFVVVT8AAAAAAACAPwAAAAAAAAAAAAAAP6uqKj4AAAA/q6qqPgAAAD8AAAA/AAAAP6uqKj8AAAA/VVVVPwAAAD8AAIA/AAAAPwAAgD4AAEA/AACAPgAAgD/s2e4+AABgP+zZ7j4AACA/AACAPgAAAD+gMAk9AAAgP6AwCT0AAGA/AACAPgAAgD8AAEA/AABAPwAAQD8AAAA/9mx3PwAAID/2bHc/AABgPwAAQD8AAIA/CpMIPwAAYD8Kkwg/AAAgPwAAQD8AAAA/"),
+"format": 34359742487,
+"index_count": 72,
+"index_data": PackedByteArray("AAABAAcAAQAIAAcAAQACAAgAAgAJAAgAAgADAAkAAwAKAAkAAwAEAAoABAALAAoABAAFAAsABQAMAAsABQAGAAwABgANAAwADgAQAA8ADgARABAADgASABEADgATABIADgAUABMADgAVABQAFgAXABgAFgAYABkAFgAZABoAFgAaABsAFgAbABwAFgAcAB0A"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 30,
+"vertex_data": PackedByteArray("AAAAAAAAAADsUbg9NqCfPQAAAADrUTg9NaCfPQAAAADtUTi9XU9LIwAAAADsUbi9NqCfvQAAAADpUTi9NqCfvQAAAADpUTg9AAAAAAAAAADsUbg9AAAAAAAAgL/sUbg9NqCfPQAAgL/rUTg9NaCfPQAAgL/tUTi9XU9LIwAAgL/sUbi9NqCfvQAAgL/pUTi9NqCfvQAAgL/pUTg9AAAAAAAAgL/sUbg9AAAAAAAAAAAAAAAAAAAAAAAAAADsUbg9NqCfPQAAAADrUTg9NaCfPQAAAADtUTi9XU9LIwAAAADsUbi9NqCfvQAAAADpUTi9NqCfvQAAAADpUTg9AAAAAAAAAADsUbg9AAAAAAAAgL8AAAAAAAAAAAAAgL/sUbg9NqCfPQAAgL/rUTg9NaCfPQAAgL/tUTi9XU9LIwAAgL/sUbi9NqCfvQAAgL/pUTi9NqCfvQAAgL/pUTg9AAAAAAAAgL/sUbg9/3//f////78l0f9///+S6P//2a4AAJLo/////wAA/78AANmuJVH/v9ku/3/Zrv+//3//f////7//f/9/////vyXR/3///5Lo///ZrgAAkuj/////AAD/vwAA2a4lUf+/2S7/f9mu/7//f/9/////vwCA//////+/AID//////78AgP//////vwCA//////+/AID//////78AgP//////vwCA//////+/AID//////78AgAAA////vwCAAAD///+/AIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgAAA////vwCAAAD///+/")
+}]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_2trm0"]
+height = 1.7
+radius = 0.42
+
+[sub_resource type="Gradient" id="Gradient_jn34d"]
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(0.16, 0.05, 0.12, 0.88, 0.16, 0.05, 0.12, 0.74, 0.16, 0.05, 0.12, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_nyoh3"]
+gradient = SubResource("Gradient_jn34d")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i7wwi"]
+render_priority = 5
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_nyoh3")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_cnqji"]
+size = Vector2(7, 7)
+
+[node name="ConeTrap" type="Node3D" unique_id=808038070]
+script = ExtResource("1_spl51")
+
+[node name="HoverPoint" type="Marker3D" parent="." unique_id=991726660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="DropPoint" type="Marker3D" parent="." unique_id=372766140]
+
+[node name="Pivot" type="Node3D" parent="." unique_id=1986425964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.6, 0)
+
+[node name="Rope" type="MeshInstance3D" parent="Pivot" unique_id=902745687]
+material_override = SubResource("StandardMaterial3D_1obcj")
+mesh = SubResource("ArrayMesh_i0v2w")
+
+[node name="Cone" type="MeshInstance3D" parent="Pivot" unique_id=248693775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.4, 0)
+material_override = ExtResource("2_v2abj")
+mesh = ExtResource("3_lhyka")
+instance_shader_parameters/cut_kind = 2
+
+[node name="Outline" type="MeshInstance3D" parent="Pivot/Cone" unique_id=45936303]
+material_override = ExtResource("4_lcxsl")
+cast_shadow = 0
+mesh = ExtResource("5_ausxm")
+instance_shader_parameters/cut_kind = 2
+
+[node name="Glow" type="OmniLight3D" parent="Pivot/Cone" unique_id=866039106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+visible = false
+light_color = Color(1, 0.72, 0.3, 1)
+light_energy = 0.0
+omni_range = 7.0
+
+[node name="Latch" type="StaticBody3D" parent="." unique_id=782637642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 6.2)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("6_ffjq3")
+
+[node name="Mesh" type="MeshInstance3D" parent="Latch" unique_id=20557303]
+material_override = ExtResource("2_v2abj")
+mesh = ExtResource("7_xwn70")
+instance_shader_parameters/cut_kind = 2
+
+[node name="Outline" type="MeshInstance3D" parent="Latch/Mesh" unique_id=1635888081]
+material_override = ExtResource("4_lcxsl")
+cast_shadow = 0
+mesh = ExtResource("8_m6xvx")
+instance_shader_parameters/cut_kind = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Latch" unique_id=829320543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CylinderShape3D_2trm0")
+
+[node name="TieRope" type="MeshInstance3D" parent="." unique_id=1722014693]
+transform = Transform3D(1, 0, 0, 0, -6.3000007, -0.6866234, 0, 5.95, -0.7270131, 0, 10.4, 6.2)
+material_override = SubResource("StandardMaterial3D_1obcj")
+mesh = SubResource("ArrayMesh_i0v2w")
+
+[node name="Shadow" type="MeshInstance3D" parent="." unique_id=1003828775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_i7wwi")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_cnqji")

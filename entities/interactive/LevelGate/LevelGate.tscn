@@ -29,6 +29,12 @@ size = Vector3(1.3, 3.6, 1.1)
 [sub_resource type="BoxShape3D" id="Shape_obelisk"]
 size = Vector3(0.8, 2.2, 0.8)
 
+[sub_resource type="BoxShape3D" id="Shape_arc"]
+size = Vector3(1.1, 1.5, 1.15)
+
+[sub_resource type="BoxShape3D" id="Shape_crown"]
+size = Vector3(1.4, 1.5, 1.6)
+
 [sub_resource type="QuadMesh" id="Mesh_portal"]
 material = ExtResource("portal")
 size = Vector2(6.76, 6.76)
@@ -181,6 +187,30 @@ shape = SubResource("Shape_obelisk")
 [node name="Obelisk4" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 2.56, 1.1, -2.56)
 shape = SubResource("Shape_obelisk")
+
+[node name="Arc1" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.70711, -0.70711, 0, 0.70711, 0.70711, 0, 0, 0, 1, 2.2910, 5.2910, 0)
+shape = SubResource("Shape_arc")
+
+[node name="Arc2" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.38268, -0.92388, 0, 0.92388, 0.38268, 0, 0, 0, 1, 1.2399, 5.9934, 0)
+shape = SubResource("Shape_arc")
+
+[node name="Arc3" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.00000, -1.00000, 0, 1.00000, 0.00000, 0, 0, 0, 1, 0.0000, 6.2400, 0)
+shape = SubResource("Shape_arc")
+
+[node name="Arc4" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-0.38268, -0.92388, 0, 0.92388, -0.38268, 0, 0, 0, 1, -1.2399, 5.9934, 0)
+shape = SubResource("Shape_arc")
+
+[node name="Arc5" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-0.70711, -0.70711, 0, 0.70711, -0.70711, 0, 0, 0, 1, -2.2910, 5.2910, 0)
+shape = SubResource("Shape_arc")
+
+[node name="Crown" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 7.35, 0)
+shape = SubResource("Shape_crown")
 
 [node name="Platform" type="MeshInstance3D" parent="."]
 mesh = ExtResource("platform")

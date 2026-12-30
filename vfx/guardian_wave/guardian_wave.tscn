@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/guardian_wave/guardian_wave.gd" id="script"]
+[ext_resource type="Shader" path="res://vfx/guardian_wave/wave_ground.gdshader" id="sh_ground"]
+[ext_resource type="Shader" path="res://vfx/guardian_wave/wave_crest.gdshader" id="sh_crest"]
+[ext_resource type="Shader" path="res://vfx/guardian_wave/wave_rock.gdshader" id="sh_rock"]
+[ext_resource type="Shader" path="res://vfx/guardian_wave/wave_dust.gdshader" id="sh_dust"]
+[ext_resource type="Texture2D" path="res://vfx/guardian_wave/guardian_plates.png" id="plates"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/guardian/guardian_wave.wav" id="snd"]
+
+[sub_resource type="ShaderMaterial" id="Mat_ground"]
+render_priority = 0
+shader = ExtResource("sh_ground")
+shader_parameter/plates = ExtResource("plates")
+
+[sub_resource type="ShaderMaterial" id="Mat_crest"]
+render_priority = 0
+shader = ExtResource("sh_crest")
+
+[sub_resource type="ShaderMaterial" id="Mat_slabs"]
+render_priority = 0
+shader = ExtResource("sh_rock")
+
+[sub_resource type="ShaderMaterial" id="Mat_debris"]
+render_priority = 0
+shader = ExtResource("sh_rock")
+shader_parameter/flying = true
+shader_parameter/hop = 2.2
+
+[sub_resource type="ShaderMaterial" id="Mat_dust"]
+render_priority = 0
+shader = ExtResource("sh_dust")
+shader_parameter/plates = ExtResource("plates")
+
+[node name="GuardianWave" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_ground")
+cast_shadow = 0
+
+[node name="Crest" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_crest")
+cast_shadow = 0
+sorting_offset = 1.0
+
+[node name="Slabs" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Mat_slabs")
+
+[node name="Debris" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Mat_debris")
+cast_shadow = 0
+
+[node name="Dust" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Mat_dust")
+cast_shadow = 0
+
+[node name="Glow" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.45, 0.14, 1)
+light_energy = 2.2
+light_specular = 0.0
+omni_range = 4.5
+
+[node name="Rumble" type="AudioStreamPlayer3D" parent="Glow"]
+stream = ExtResource("snd")
+volume_db = -3.0
+max_db = 4.0
+max_distance = 40.0
+bus = &"SFX"

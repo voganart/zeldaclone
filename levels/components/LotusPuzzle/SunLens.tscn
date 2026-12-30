@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/LotusPuzzle/lotus_palette.tres" id="1_3gqs2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/SunLens.res" id="2_ld5hi"]
+[ext_resource type="Material" path="res://assets/_master/x-ray_mat.tres" id="3_0l8ex"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/SunLens_outline.res" id="4_81hp1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/SunGlass.res" id="5_1tqw6"]
+[ext_resource type="Material" path="res://levels/components/LotusPuzzle/sun_shaft.tres" id="6_uw6w4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brnug"]
+albedo_color = Color(1, 0.93, 0.6, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(1, 0.85, 0.4, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_83ind"]
+height = 1.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ctdyb"]
+top_radius = 0.75
+bottom_radius = 0.34
+height = 16.0
+radial_segments = 20
+cap_top = false
+cap_bottom = false
+
+[node name="SunLens" type="StaticBody3D" unique_id=778849514]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1004430638]
+material_override = ExtResource("1_3gqs2")
+mesh = ExtResource("2_ld5hi")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=1576414465]
+material_override = ExtResource("3_0l8ex")
+cast_shadow = 0
+mesh = ExtResource("4_81hp1")
+
+[node name="Glass" type="MeshInstance3D" parent="." unique_id=1220616668]
+material_override = SubResource("StandardMaterial3D_brnug")
+mesh = ExtResource("5_1tqw6")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1471445668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CylinderShape3D_83ind")
+
+[node name="Shaft" type="MeshInstance3D" parent="." unique_id=1329091290]
+transform = Transform3D(-0.9749836, 0.22227712, 0, 0.20269929, 0.8891085, -0.41036466, -0.09121467, -0.4000988, -0.9119215, 1.778217, 8.462868, -3.2007904)
+material_override = ExtResource("6_uw6w4")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ctdyb")

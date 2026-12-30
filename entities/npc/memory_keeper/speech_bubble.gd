@@ -12,6 +12,9 @@ const MIN_SCALE := 0.8
 var _tween: Tween
 var _pop := 1.0 # Выпрыгивает из точки над головой
 
+@export var paper: StyleBoxTexture
+@export var paper_line: StyleBoxTexture ## Для одной строки: у большого облачка углы не влезают по высоте
+
 @onready var _root: Control = $Root
 @onready var _box: PanelContainer = $Root/Box
 @onready var _text: Label = $Root/Box/Text
@@ -34,6 +37,7 @@ func say(text: String) -> void:
 	var font := _text.get_theme_font("font")
 	var line := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _text.get_theme_font_size("font_size")).x
 	_text.custom_minimum_size.x = minf(line + 6.0, TEXT_WIDTH)
+	_box.add_theme_stylebox_override("panel", paper if line > TEXT_WIDTH else paper_line)
 	_text.visible_ratio = 0.0
 	_box.reset_size()
 	visible = true

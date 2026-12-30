@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/BigLeaf_A.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 3
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(0.59813, 0, -0.66596, 2.0287, 0, 0.89513, 0, -0.019387, 0.66596, 0, 0.59813, -1.7857, 0.11391, 0, 0.70421, -2.159, 0, 0.71336, 0, -0.021983, -0.70421, 0, 0.11391, -0.18156, 0.69118, 0, -0.428, -2.0965, 0, 0.81296, 0, -0.019406, 0.428, 0, 0.69118, -0.22237)

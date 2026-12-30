@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://entities/npc/memory_keeper/speech_bubble.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop/bubble.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop/bubble_tail.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/bubble_line.png" id="4"]
 
 [sub_resource type="StyleBoxTexture" id="paper"]
 content_margin_left = 40.0
@@ -15,9 +16,22 @@ texture_margin_top = 76.0
 texture_margin_right = 76.0
 texture_margin_bottom = 76.0
 
+[sub_resource type="StyleBoxTexture" id="paper_line"]
+content_margin_left = 40.0
+content_margin_top = 24.0
+content_margin_right = 40.0
+content_margin_bottom = 26.0
+texture = ExtResource("4")
+texture_margin_left = 52.0
+texture_margin_top = 52.0
+texture_margin_right = 52.0
+texture_margin_bottom = 52.0
+
 [node name="SpeechBubble" type="CanvasLayer"]
 layer = 0
 script = ExtResource("1")
+paper = SubResource("paper")
+paper_line = SubResource("paper_line")
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3

@@ -74,6 +74,7 @@ var roll_col_y: float = 0.45
 
 # Abilities
 @onready var air_dash_ability: AirDashAbility = $Abilities/AirDashAbility
+@onready var glide_ability: Node = $Abilities/GlideAbility
 ## Следы, см. Footprints.Kind
 var footprint_kind := 0
 var footprint_scale := 1.0
@@ -82,6 +83,10 @@ var footprint_scale := 1.0
 @onready var cape: Node3D = $character/root/Skeleton3D/Cape
 @onready var ground_slam_ability: GroundSlamAbility = $Abilities/GroundSlamAbility
 @onready var amulet: AmuletGlow = $character/root/Skeleton3D/AmuletGlow
+@onready var face: HeroFace = $character/root/Skeleton3D/Hero_head
+@onready var reactions: SkeletonModifier3D = $character/root/Skeleton3D/HeroReactions
+@onready var lantern: SkeletonModifier3D = $character/root/Skeleton3D/Lantern
+@onready var sword: SkeletonModifier3D = $character/root/Skeleton3D/Sword
 @onready var roll_ability: RollAbility = $Abilities/RollAbility
 # ------------------
 var _upgrade_base: Dictionary[StringName, float] = {} # Значения из инспектора, до покупок
@@ -149,6 +154,7 @@ var current_rm_velocity: Vector3 = Vector3.ZERO
 var current_wall_push_velocity: Vector3 = Vector3.ZERO
 
 var root_motion_speed_factor: float = 1.0
+var in_cutscene := false ## Идёт ролик: ранить нельзя
 
 const PUNCH_TRAIL_SCRIPT = preload("res://vfx/punch_trail/punch_trail.gd")
 var _punch_trails: Array[Node3D] = []
@@ -232,12 +238,6 @@ var current_roll_charges: int:
 	set(val): roll_ability.current_roll_charges = val
 var roll_max_charges: int:
 	get: return roll_ability.roll_max_charges
-var is_roll_recharging: bool:
-	get: return roll_ability.is_roll_recharging
-var roll_recharge_time: float:
-	get: return roll_ability.roll_recharge_time
-var roll_penalty_timer: float:
-	get: return roll_ability.roll_penalty_timer
 var roll_regen_timer: float:
 	get: return roll_ability.roll_regen_timer
 var roll_cooldown: float:
@@ -254,13 +254,14 @@ var roll_interval_timer: float:
 	get: return roll_ability.roll_interval_timer
 	set(val): roll_ability.roll_interval_timer = val
 
-signal roll_charges_changed(current: int, max_val: int, is_recharging_penalty: bool)
+signal roll_charges_changed(current: int, max_val: int)
 
 func _ready() -> void:
 	last_safe_global_position = global_position 
 	movement_component.init(self)
 	combat_component.init(self)
 	combat_component.hit_landed.connect(_on_hit_landed)
+	PlayerData.upgrade_changed.connect(func(_id: StringName, _level: int) -> void: apply_upgrades())
 	_setup_punch_trails()
 	
 	if collision_shape and collision_shape.shape is CapsuleShape3D:
@@ -274,7 +275,7 @@ func _ready() -> void:
 	call_deferred("_setup_roll_safety_cast")
 
 	if roll_ability:
-		roll_ability.roll_charges_changed.connect(func(c, m, p): roll_charges_changed.emit(c, m, p))
+		roll_ability.roll_charges_changed.connect(func(c, m): roll_charges_changed.emit(c, m))
 
 	if health_component:
 		health_component.health_changed.connect(_on_health_changed)
@@ -296,7 +297,8 @@ func _apply_unlocks() -> void:
 	if air_dash_ability:
 		air_dash_ability.is_unlocked = debug_unlock_air_dash \
 			or PlayerData.is_ability_unlocked(&"air_dash")
-		cape.visible = air_dash_ability.is_unlocked # Плащ и есть рывок в полёте
+	glide_ability.is_unlocked = PlayerData.is_ability_unlocked(&"glide")
+	cape.visible = air_dash_ability.is_unlocked or glide_ability.is_unlocked # Плащ и есть рывок в полёте
 	if ground_slam_ability:
 		ground_slam_ability.is_unlocked = debug_unlock_ground_slam \
 			or PlayerData.is_ability_unlocked(&"ground_slam")
@@ -316,13 +318,17 @@ func apply_upgrades() -> void:
 		health_component.max_health = PlayerData.max_health
 	if combat_component:
 		combat_component.damage_multiplier = get_upgrade_value(&"power", PlayerData.get_upgrade_level(&"power"))
-	for id: StringName in [&"slam_radius", &"slam_cooldown", &"slam_damage"]:
-		ground_slam_ability.set(id, get_upgrade_value(id, PlayerData.get_upgrade_level(id)))
+	var slam_level := PlayerData.get_upgrade_level(&"slam")
+	ground_slam_ability.slam_tier = slam_level + 1
+	for part: StringName in [&"slam_radius", &"slam_cooldown", &"slam_damage"]:
+		ground_slam_ability.set(part, get_upgrade_value(&"slam", slam_level, part))
+	roll_ability.set_max_charges(int(get_upgrade_value(&"roll", PlayerData.get_upgrade_level(&"roll"))))
 	air_dash_ability.air_dash_distance = get_upgrade_value(&"dash_distance", PlayerData.get_upgrade_level(&"dash_distance"))
 
 
-## Чему равно улучшаемое значение на этом уровне покупки
-func get_upgrade_value(id: StringName, level: int) -> float:
+## Чему равно улучшаемое значение на этом уровне покупки.
+## part — если улучшение меняет сразу несколько значений (удар о землю)
+func get_upgrade_value(id: StringName, level: int, part: StringName = id) -> float:
 	if id == &"heart":
 		return PlayerData.max_health + level - PlayerData.get_upgrade_level(id)
 	if _upgrade_base.is_empty():
@@ -332,8 +338,9 @@ func get_upgrade_value(id: StringName, level: int) -> float:
 			&"slam_cooldown": ground_slam_ability.slam_cooldown,
 			&"slam_damage": ground_slam_ability.slam_damage,
 			&"dash_distance": air_dash_ability.air_dash_distance,
+			&"roll": roll_ability.roll_max_charges,
 		}
-	return _upgrade_base[id] * PlayerData.get_upgrade_factor(id, level)
+	return _upgrade_base[part] * PlayerData.get_upgrade_factor(id, level, part)
 
 
 func refresh_progression_from_player_data() -> void:
@@ -352,6 +359,12 @@ func unlock_ability(ability_name: String) -> bool:
 		"punch":
 			pass # Спрашивает can_attack
 
+		"lantern":
+			pass # Появляется на поясе сам, см. lantern.gd
+
+		"sword":
+			pass # Появляется за спиной сам, см. sword.gd
+
 		"roll_ability":
 			if roll_ability: roll_ability.is_unlocked = true
 		
@@ -365,6 +378,10 @@ func unlock_ability(ability_name: String) -> bool:
 			if air_dash_ability: air_dash_ability.is_unlocked = true
 			cape.unfold()
 			
+		"glide":
+			glide_ability.is_unlocked = true
+			if not cape.visible: cape.unfold()
+
 		"3_hit_combo":
 			if combat_component: 
 				combat_component.max_combo_hits = 3
@@ -695,6 +712,12 @@ func _take_fall_damage() -> void:
 	if damage > 0.0:
 		take_damage(damage, Vector3.ZERO, false, true)
 
+## Вернуть в точку через затемнение, как после падения, но без потери сердец
+func return_to(point: Vector3) -> void:
+	last_safe_platform = null
+	last_safe_global_position = point
+	await _handle_fall_respawn(false)
+
 func _handle_fall_respawn(with_damage: bool = true) -> void:
 	if is_respawning: return
 	is_respawning = true
@@ -831,6 +854,23 @@ func set_slam_state(state_name: String) -> void:
 func trigger_hit() -> void:
 	anim_controller.trigger_hit()
 	
+## Поскользнулся и шлёпнулся на спину; push — куда ехал. Во время кувырка, удара и прыжка не действует
+func slip(push: Vector3) -> void:
+	var state := state_machine.states["slip"] as State
+	if state_machine.current_state.name != &"Move" or not state.can_slip() or in_cutscene or is_knockbacked:
+		return
+	velocity = Vector3(push.x, velocity.y, push.z)
+	rotation.y = atan2(push.x, push.z)
+	state_machine.change_state("slip")
+
+## Жест вместе с эмоцией (список — EMOTIONS в hero_reactions.gd). Длина в секундах; 0 — не сыграл
+func react(id: StringName) -> float:
+	return reactions.play(id)
+
+## Когда в жесте бьёт кулак, с от начала
+func react_hit_time(id: StringName) -> float:
+	return reactions.hit_time(id)
+
 func get_movement_vector() -> Vector2:
 	if not input_handler: return Vector2.ZERO
 	var raw_input = input_handler.move_vector
@@ -1001,6 +1041,7 @@ func _check_attack_hit() -> void:
 	combat_component.activate_hitbox_check(0.1)
 
 func take_damage(amount: float, knockback_force: Vector3, _is_heavy_attack: bool = false, silent: bool = false) -> void:
+	if in_cutscene: return
 	if is_rolling and not silent:
 		_try_perfect_dodge()
 	if ground_slam_ability.is_slamming or is_invincible: return
@@ -1013,9 +1054,7 @@ func take_damage(amount: float, knockback_force: Vector3, _is_heavy_attack: bool
 	
 	if silent: return
 
-	VfxPool.spawn_effect(0, global_position + Vector3(0, 1.5, 0))
-	$HitFlash.flash()
-	sfx_hurt.play_random()
+	show_pain()
 	
 	if has_hyper_armor: return
 	
@@ -1027,10 +1066,18 @@ func take_damage(amount: float, knockback_force: Vector3, _is_heavy_attack: bool
 	is_knockbacked = true
 	current_knockback_timer = knockback_duration
 
+## Вспышка, искры и вскрик, как от удара, но без урона и отбрасывания
+func show_pain() -> void:
+	VfxPool.spawn_effect(0, global_position + Vector3(0, 1.5, 0))
+	$HitFlash.flash()
+	face.show_emotion(&"annoyed", 0.7, 0.05)
+	sfx_hurt.play_random()
+
 func _on_health_changed(val: float, max_hp: float) -> void:
 	GameEvents.player_health_changed.emit(val, max_hp)
 
 func _on_died() -> void:
+	face.show_emotion(&"blink")
 	GameEvents.player_died.emit()
 	if is_in_group(GameConstants.GROUP_PLAYER):
 		remove_from_group(GameConstants.GROUP_PLAYER)
@@ -1091,9 +1138,7 @@ func _try_perfect_dodge() -> void:
 	GameEvents.camera_shake_requested.emit(0.35, 0.2)
 	VfxPool.spawn_effect(10, global_position + Vector3(0, 1.0, 0))
 	sfx_perfect_dodge.play_random()
-	if roll_ability.current_roll_charges < roll_ability.roll_max_charges and not roll_ability.is_roll_recharging:
-		roll_ability.current_roll_charges += 1
-		roll_ability.roll_charges_changed.emit(roll_ability.current_roll_charges, roll_ability.roll_max_charges, false)
+	roll_ability.restore_charge()
 	_set_perfect_charge(true)
 
 

@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="1_iro30"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/NestPlatformL.res" id="2_pn8nk"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="3_k666t"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/NestPlatformL_outline.res" id="4_ycbk1"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ayhkr"]
+height = 0.6
+radius = 6.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cpl8q"]
+size = Vector3(2.73, 0.85, 0.35)
+
+[node name="NestPlatformL" type="StaticBody3D" unique_id=26264968]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=207472420]
+material_override = ExtResource("1_iro30")
+mesh = ExtResource("2_pn8nk")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=1679557605]
+material_override = ExtResource("3_k666t")
+cast_shadow = 0
+mesh = ExtResource("4_ycbk1")
+
+[node name="Floor" type="CollisionShape3D" parent="." unique_id=1654265489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+shape = SubResource("CylinderShape3D_ayhkr")
+
+[node name="Rim1" type="CollisionShape3D" parent="." unique_id=1244856827]
+transform = Transform3D(-0.71735615, 0, -0.69670665, 0, 1, 0, 0.69670665, 0, -0.71735615, -4.563429, 0.42, -4.6986823)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim2" type="CollisionShape3D" parent="." unique_id=810740005]
+transform = Transform3D(-0.38941836, 0, -0.921061, 0, 1, 0, 0.921061, 0, -0.38941836, -6.0329494, 0.42, -2.5506902)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim3" type="CollisionShape3D" parent="." unique_id=944395677]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.55, 0.42, 4.0105859e-16)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim4" type="CollisionShape3D" parent="." unique_id=1952511944]
+transform = Transform3D(0.3894184, 0, -0.921061, 0, 1, 0, 0.921061, 0, 0.3894184, -6.0329494, 0.42, 2.5506902)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim5" type="CollisionShape3D" parent="." unique_id=1072667839]
+transform = Transform3D(0.7173561, 0, -0.6967067, 0, 1, 0, 0.6967067, 0, 0.7173561, -4.563429, 0.42, 4.6986823)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim6" type="CollisionShape3D" parent="." unique_id=1790012901]
+transform = Transform3D(0.7173561, 0, 0.6967067, 0, 1, 0, -0.6967067, 0, 0.7173561, 4.563429, 0.42, 4.6986823)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim7" type="CollisionShape3D" parent="." unique_id=79127919]
+transform = Transform3D(0.3894184, 0, 0.921061, 0, 1, 0, -0.921061, 0, 0.3894184, 6.0329494, 0.42, 2.5506902)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim8" type="CollisionShape3D" parent="." unique_id=974657709]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.55, 0.42, 4.0105859e-16)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim9" type="CollisionShape3D" parent="." unique_id=1331983520]
+transform = Transform3D(-0.38941836, 0, 0.921061, 0, 1, 0, -0.921061, 0, -0.38941836, 6.0329494, 0.42, -2.5506902)
+shape = SubResource("BoxShape3D_cpl8q")
+
+[node name="Rim10" type="CollisionShape3D" parent="." unique_id=645613107]
+transform = Transform3D(-0.71735615, 0, 0.69670665, 0, 1, 0, -0.69670665, 0, -0.71735615, 4.563429, 0.42, -4.6986823)
+shape = SubResource("BoxShape3D_cpl8q")

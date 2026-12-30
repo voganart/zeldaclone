@@ -1,9 +1,9 @@
 class_name PlaygroundSwitch
 extends Node3D
 
-## Столбик полигона: по нажатию меняет время суток, останавливает часы или зовёт врагов.
+## Столбик полигона: по нажатию меняет время суток, останавливает часы, зовёт врагов или переносит в пробное место.
 
-enum Action { DAY_NIGHT, PAUSE_TIME, SPAWN, CLEAR }
+enum Action { DAY_NIGHT, PAUSE_TIME, SPAWN, CLEAR, TRAVEL }
 
 @export var action := Action.DAY_NIGHT
 @export var title_key := ""
@@ -13,12 +13,19 @@ enum Action { DAY_NIGHT, PAUSE_TIME, SPAWN, CLEAR }
 @export var enemy_scenes: Array[PackedScene] = []
 @export var enemy_count := 3
 @export var spawn_points: Node3D ## Дочерние Marker3D, враги встают по кругу
+@export var only_one := false ## Новый вызов убирает прошлого (босс)
+
+@export_group("Travel")
+@export_file("*.tscn") var travel_path := ""
+@export var travel_node := "" ## Путь к узлу уровня, у которого встать; пусто — обычное начало
+@export var travel_offset := Vector3.ZERO
 
 @onready var interaction_area: InteractionArea = $InteractionArea
 @onready var title: Label3D = $Title
 @onready var gem: MeshInstance3D = $Gem
 
 var _tween: Tween
+var _last_enemy: Node3D
 
 
 func _ready() -> void:
@@ -48,6 +55,8 @@ func _on_interact() -> void:
 			_spawn()
 		Action.CLEAR:
 			DebugTools.kill_all_enemies()
+		Action.TRAVEL:
+			DebugTools.visit_level(travel_path, travel_node, travel_offset)
 
 
 # Небо прокручивается вперёд до вечера или до утра
@@ -64,6 +73,9 @@ func _turn_time(day_night: Node) -> void:
 
 
 func _spawn() -> void:
+	if only_one and is_instance_valid(_last_enemy) and not _last_enemy.is_dead():
+		VfxPool.spawn_effect(12, _last_enemy.global_position)
+		_last_enemy.queue_free()
 	var points := spawn_points.get_children()
 	for i in enemy_count:
 		var enemy: Node3D = enemy_scenes[i % enemy_scenes.size()].instantiate()
@@ -71,3 +83,4 @@ func _spawn() -> void:
 		var ring := Vector3(1.4, 0.0, 0.0).rotated(Vector3.UP, i * 2.4) if i >= points.size() else Vector3.ZERO
 		enemy.global_position = points[i % points.size()].global_position + ring + Vector3.UP * 0.4
 		enemy.hear_alert(get_tree().get_first_node_in_group("player"))
+		_last_enemy = enemy

@@ -1,10 +1,37 @@
 extends Node3D
 ## Удар о землю. Пул запускает анимацию "play", она ведёт time, а всё движение считают шейдеры.
-## После spawn_effect можно присвоить radius; иначе эффект играет с default_radius.
+## После spawn_effect можно присвоить radius и tier; иначе эффект играет с default_radius и полной силой.
 
 const GRID := 13 # Как GRID в slam_common.gdshaderinc
 const EXTENT := 1.2
 const RAY_REACH := 3.0
+## Ступени удара. slabs, debris, dust - доля камней и клубов, size - их размер; ground - параметры slam_ground.gdshader.
+const TIERS: Array[Dictionary] = [
+	{ # 0: полная сила без ступеней - Страж и все, кто tier не задаёт
+		"slabs": 1.0, "debris": 1.0, "dust": 1.0, "size": 1.0, "sparks": true, "light": 1.0, "crest": true, "fire": 1.0,
+		"ground": {"reach": 9.0, "thin": 0.0, "ring_tail": 1.0, "burst_size": 1.0},
+	},
+	{ # I: пыль и короткие тёмные трещины
+		"slabs": 0.0, "debris": 0.45, "dust": 0.8, "size": 0.72, "sparks": false, "light": 0.0, "crest": false, "fire": 0.0,
+		"ground": {"reach": 0.5, "thin": 0.012, "ring_tail": 0.0, "burst_size": 0.0},
+	},
+	{ # II: янтарь в трещинах, кольцо, первые плиты
+		"slabs": 0.5, "debris": 0.75, "dust": 0.8, "size": 0.8, "sparks": false, "light": 0.5, "crest": false, "fire": 0.7,
+		"ground": {"reach": 0.95, "thin": 0.005, "ring_tail": 0.4, "burst_size": 0.55},
+		"hot": Vector3(1.0, 0.66, 0.16), "warm": Vector3(0.95, 0.42, 0.04), "ember": Vector3(0.5, 0.18, 0.015),
+		"light_color": Color(1.0, 0.68, 0.28),
+	},
+	{ # III: красная лава, гребень волны, искры
+		"slabs": 1.0, "debris": 1.0, "dust": 1.0, "size": 1.1, "sparks": true, "light": 1.4, "crest": true, "fire": 1.1,
+		"ground": {"reach": 9.0, "thin": -0.004, "ring_tail": 1.0, "burst_size": 1.15},
+		"hot": Vector3(1.0, 0.33, 0.04), "warm": Vector3(1.0, 0.14, 0.015),
+		"light_color": Color(1.0, 0.38, 0.12),
+	},
+]
+# Цвета лавы из slam_common.gdshaderinc
+const HOT := Vector3(1.0, 0.54, 0.1)
+const WARM := Vector3(1.0, 0.24, 0.025)
+const EMBER := Vector3(0.6, 0.045, 0.012)
 
 @export var default_radius: float = 3.0
 @export_flags_3d_physics var ground_mask: int = 72
@@ -18,6 +45,7 @@ const RAY_REACH := 3.0
 @onready var _sparks: GPUParticles3D = $Sparks
 @onready var _light: OmniLight3D = $Glow
 @onready var _grass: MeshInstance3D = $GrassCollision
+@onready var _light_color: Color = _light.light_color
 @onready var _materials: Array[ShaderMaterial] = [
 	_ground.material_override, _crest.material_override, _slabs.material_override,
 	_debris.material_override, _dust.material_override,
@@ -28,11 +56,18 @@ var radius: float = 3.0:
 		radius = value
 		_request_build()
 
+## Ступень I-III: 1-3; 0 - без ступеней, в полную силу
+var tier: int = 0:
+	set(value):
+		tier = clampi(value, 0, TIERS.size() - 1)
+		_request_build()
+
 var time: float = 0.0:
 	set(value):
 		# Время пошло назад - пул запустил экземпляр заново
 		if value < time:
 			radius = default_radius
+			tier = 0
 		time = value
 		if is_node_ready():
 			_apply_time()
@@ -64,26 +99,36 @@ func _build() -> void:
 	if not is_inside_tree():
 		return
 	_scan_ground()
+	var look := TIERS[tier]
 	var spin := _rng.randf() * TAU
 	for material in _materials:
 		material.set_shader_parameter("radius", radius)
 		material.set_shader_parameter("spin", spin)
+		material.set_shader_parameter("fire", look["fire"])
+		material.set_shader_parameter("HOT", look.get("hot", HOT))
+		material.set_shader_parameter("WARM", look.get("warm", WARM))
+		material.set_shader_parameter("EMBER", look.get("ember", EMBER))
+	for key: String in look["ground"]:
+		_ground.material_override.set_shader_parameter(key, look["ground"][key])
 	# Камни растут медленнее радиуса, иначе на большом ударе они выше героя
-	var size := sqrt(radius / 3.0)
-	_place_slabs(size)
-	_place_debris(size)
-	_place_dust(size)
+	var size: float = sqrt(radius / 3.0) * look["size"]
+	_place_slabs(size, look["slabs"])
+	_place_debris(size, look["debris"])
+	_place_dust(size, look["dust"])
 	_sparks.scale = Vector3.ONE * size
+	_sparks.visible = look["sparks"]
+	_light.light_color = look.get("light_color", _light_color)
 	_light.omni_range = radius * 1.7
 	_apply_time()
 
 func _apply_time() -> void:
 	for material in _materials:
 		material.set_shader_parameter("time", time)
-	_crest.visible = time < 0.45
+	var look := TIERS[tier]
+	_crest.visible = look["crest"] and time < 0.45
 	_dust.visible = time < 1.5
-	_light.visible = time < 0.9
-	_light.light_energy = light_energy * pow(maxf(1.0 - time / 0.9, 0.0), 2.0)
+	_light.visible = look["light"] > 0.0 and time < 0.9
+	_light.light_energy = light_energy * look["light"] * pow(maxf(1.0 - time / 0.9, 0.0), 2.0)
 	_grass.scale = Vector3.ONE * lerpf(0.1, 5.0, minf(time * 2.0, 1.0)) * radius / 3.0
 
 func _scan_ground() -> void:
@@ -127,9 +172,14 @@ func _node_at(flat: Vector2) -> int:
 	var cell := ((flat / (radius * EXTENT) * 0.5 + Vector2(0.5, 0.5)) * (GRID - 1)).round()
 	return clampi(int(cell.y), 0, GRID - 1) * GRID + clampi(int(cell.x), 0, GRID - 1)
 
-func _place_slabs(size: float) -> void:
+# Рисуем только часть экземпляров; буфер мультимеша не пересоздаётся
+func _use_part(mesh: MultiMesh, share_used: float) -> int:
+	mesh.visible_instance_count = roundi(mesh.instance_count * share_used)
+	return mesh.visible_instance_count
+
+func _place_slabs(size: float, share_used: float) -> void:
 	var mesh := _slabs.multimesh
-	var count := mesh.instance_count
+	var count := _use_part(mesh, share_used)
 	for i in count:
 		# Внешнее кольцо крупнее, каждый третий камень - мелкий ближе к центру
 		var inner := i % 3 == 2
@@ -148,9 +198,9 @@ func _place_slabs(size: float) -> void:
 		# Камень вылетает, когда до него дошла волна
 		mesh.set_instance_custom_data(i, Color(0.32 * (1.0 - sqrt(1.0 - share)), _rng.randf_range(-0.15, 0.25), 0.0, 0.0))
 
-func _place_debris(size: float) -> void:
+func _place_debris(size: float, share_used: float) -> void:
 	var mesh := _debris.multimesh
-	var count := mesh.instance_count
+	var count := _use_part(mesh, share_used)
 	for i in count:
 		var angle := (i + _rng.randf_range(-0.4, 0.4)) / count * TAU
 		var scale_now := size * _rng.randf_range(0.2, 0.55)
@@ -158,9 +208,9 @@ func _place_debris(size: float) -> void:
 		mesh.set_instance_custom_data(i, Color(
 			angle, radius * _rng.randf_range(0.5, 1.0), _rng.randf_range(4.0, 7.5), _rng.randf()))
 
-func _place_dust(size: float) -> void:
+func _place_dust(size: float, share_used: float) -> void:
 	var mesh := _dust.multimesh
-	var count := mesh.instance_count
+	var count := _use_part(mesh, share_used)
 	for i in count:
 		var angle := (i + _rng.randf_range(-0.35, 0.35)) / count * TAU
 		var scale_now := size * _rng.randf_range(0.28, 0.58)

@@ -9,7 +9,6 @@ enum Step {
 	CAMERA_TOGGLE,
 	CAMERA_LOOK,
 	RUN,
-	CROUCH,
 	JUMP,
 	FINISHED
 }
@@ -17,9 +16,6 @@ enum Step {
 var current_step: Step = Step.MOVE
 var step_timer: float = 0.0
 var is_active: bool = false
-var crouch_wait: float = 0.0
-
-const CROUCH_PROMPT_TIME := 15.0 # Присед не обязателен: подсказка уходит сама
 
 func _ready() -> void:
 	set_process(false)
@@ -79,13 +75,7 @@ func _process(delta: float) -> void:
 				step_timer += delta
 			if step_timer > 1.2:
 				_complete_step()
-				_start_crouch_step()
-
-		# 5. ПРИСЕД
-		Step.CROUCH:
-			crouch_wait += delta
-			if player.is_crouching or crouch_wait > CROUCH_PROMPT_TIME:
-				_complete_step()
+				# Присед объясняет подсказка у острова со стражей (GuardYard/CrouchHint).
 				# Дальше туториал замирает и ждет триггеров на уровне (например, прыжок)
 				current_step = Step.JUMP
 
@@ -119,10 +109,6 @@ func _start_camera_look_step():
 func _start_run_step():
 	current_step = Step.RUN
 	if overlay: overlay.show_prompt(GameConstants.INPUT_RUN, "tutorial_run_prompt")
-
-func _start_crouch_step():
-	current_step = Step.CROUCH
-	if overlay: overlay.show_prompt(GameConstants.INPUT_CROUCH, "tutorial_crouch_prompt")
 
 # --- ПУБЛИЧНЫЕ МЕТОДЫ (для триггеров зон) ---
 func trigger_jump_tutorial():

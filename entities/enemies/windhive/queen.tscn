@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/characters/windhive_monsters/Queen.glb" id="1_glb"]
+
+[node name="Queen" instance=ExtResource("1_glb")]
+
+[node name="Shell_L1_cracked" parent="Queen/Skeleton3D" index="0"]
+visible = false
+
+[node name="Shell_L2_cracked" parent="Queen/Skeleton3D" index="0"]
+visible = false
+
+[node name="Shell_L3_cracked" parent="Queen/Skeleton3D" index="0"]
+visible = false
+
+[node name="Shell_R1_cracked" parent="Queen/Skeleton3D" index="0"]
+visible = false
+
+[node name="Shell_R2_cracked" parent="Queen/Skeleton3D" index="0"]
+visible = false
+
+[node name="Shell_R3_cracked" parent="Queen/Skeleton3D" index="0"]
+visible = false
+
+[node name="MuzzleBone" type="BoneAttachment3D" parent="Queen/Skeleton3D"]
+bone_name = "muzzle"
+
+[node name="Muzzle" type="Marker3D" parent="Queen/Skeleton3D/MuzzleBone"]
+
+[node name="AnimationPlayer" parent="." index="1"]
+autoplay = "idle"

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/hub/meshes/Hub_Drift.res" id="mesh"]
+
+[node name="Hub_Drift" type="MeshInstance3D"]
+mesh = ExtResource("mesh")

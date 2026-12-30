@@ -1,0 +1,537 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_Hearth.tscn" id="House_Hearth"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_Corner.tscn" id="House_Corner"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_Workshop.tscn" id="House_Workshop"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_Shed.tscn" id="House_Shed"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_Tower.tscn" id="House_Tower"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_PieceCorner.tscn" id="House_PieceCorner"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_PieceDoor.tscn" id="House_PieceDoor"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_PieceRoof.tscn" id="House_PieceRoof"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Bench.tscn" id="Prop_Bench"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Chair.tscn" id="Prop_Chair"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_ChairFallen.tscn" id="Prop_ChairFallen"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Table.tscn" id="Prop_Table"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Shelf.tscn" id="Prop_Shelf"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_BookOpen.tscn" id="Prop_BookOpen"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_BookStack.tscn" id="Prop_BookStack"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Papers.tscn" id="Prop_Papers"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Box.tscn" id="Prop_Box"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_BoxStack.tscn" id="Prop_BoxStack"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Barrel.tscn" id="Prop_Barrel"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Basket.tscn" id="Prop_Basket"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Pots.tscn" id="Prop_Pots"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Lamp.tscn" id="Prop_Lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Broom.tscn" id="Prop_Broom"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Wheel.tscn" id="Prop_Wheel"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_GearS.tscn" id="Prop_GearS"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_GearM.tscn" id="Prop_GearM"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_GearL.tscn" id="Prop_GearL"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Workbench.tscn" id="Prop_Workbench"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Rug.tscn" id="Prop_Rug"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Clothesline.tscn" id="Prop_Clothesline"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Sign.tscn" id="Prop_Sign"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Toy.tscn" id="Prop_Toy"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Set_LateSupper.tscn" id="Set_LateSupper"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Set_DuckRepair.tscn" id="Set_DuckRepair"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Set_WashDay.tscn" id="Set_WashDay"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.36, 0.66, 0.92, 1)
+sky_horizon_color = Color(0.75, 0.88, 0.95, 1)
+ground_horizon_color = Color(0.75, 0.88, 0.95, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.36, 0.55, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="floor"]
+material = SubResource("grass")
+size = Vector3(51.5, 1, 42)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(51.5, 1, 42)
+
+[node name="showcase" type="Node3D"]
+
+[node name="House_Hearth" parent="." instance=ExtResource("House_Hearth")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5542, 0, -0.3267)
+
+[node name="House_Corner" parent="." instance=ExtResource("House_Corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0791, 0, 0.0056)
+
+[node name="House_Workshop" parent="." instance=ExtResource("House_Workshop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5146, 0, -0.3605)
+
+[node name="House_Shed" parent="." instance=ExtResource("House_Shed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4476, 0, -0.015)
+
+[node name="House_Tower" parent="." instance=ExtResource("House_Tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6076, 0, -0.0755)
+
+[node name="House_PieceCorner" parent="." instance=ExtResource("House_PieceCorner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4573, 0, 8.6032)
+
+[node name="House_PieceDoor" parent="." instance=ExtResource("House_PieceDoor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0327, 0, 9.0351)
+
+[node name="House_PieceRoof" parent="." instance=ExtResource("House_PieceRoof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6438, 0, 8.6424)
+
+[node name="Prop_Bench" parent="." instance=ExtResource("Prop_Bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.3479, 0, 13.499)
+
+[node name="Prop_Chair" parent="." instance=ExtResource("Prop_Chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6219, 0, 13.5371)
+
+[node name="Prop_ChairFallen" parent="." instance=ExtResource("Prop_ChairFallen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0717, 0, 13.7119)
+
+[node name="Prop_Table" parent="." instance=ExtResource("Prop_Table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5419, 0, 13.5)
+
+[node name="Prop_Shelf" parent="." instance=ExtResource("Prop_Shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7578, 0, 13.535)
+
+[node name="Prop_BookOpen" parent="." instance=ExtResource("Prop_BookOpen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2238, 0, 13.5)
+
+[node name="Prop_BookStack" parent="." instance=ExtResource("Prop_BookStack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1713, 0, 13.5039)
+
+[node name="Prop_Papers" parent="." instance=ExtResource("Prop_Papers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9739, 0, 13.4598)
+
+[node name="Prop_Box" parent="." instance=ExtResource("Prop_Box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6747, 0, 13.5)
+
+[node name="Prop_BoxStack" parent="." instance=ExtResource("Prop_BoxStack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9505, 0, 13.4049)
+
+[node name="Prop_Barrel" parent="." instance=ExtResource("Prop_Barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2739, 0, 13.5)
+
+[node name="Prop_Basket" parent="." instance=ExtResource("Prop_Basket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6675, 0, 13.5)
+
+[node name="Prop_Pots" parent="." instance=ExtResource("Prop_Pots")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3945, 0, 17.4405)
+
+[node name="Prop_Lamp" parent="." instance=ExtResource("Prop_Lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0185, 0, 17.5)
+
+[node name="Prop_Broom" parent="." instance=ExtResource("Prop_Broom")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5965, 0, 17.5331)
+
+[node name="Prop_Wheel" parent="." instance=ExtResource("Prop_Wheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2237, 0, 17.5666)
+
+[node name="Prop_GearS" parent="." instance=ExtResource("Prop_GearS")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9346, 0, 17.4957)
+
+[node name="Prop_GearM" parent="." instance=ExtResource("Prop_GearM")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4185, 0, 17.5)
+
+[node name="Prop_GearL" parent="." instance=ExtResource("Prop_GearL")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6772, 0, 17.5492)
+
+[node name="Prop_Workbench" parent="." instance=ExtResource("Prop_Workbench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4398, 0, 17.4263)
+
+[node name="Prop_Rug" parent="." instance=ExtResource("Prop_Rug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5277, 0, 17.5)
+
+[node name="Prop_Clothesline" parent="." instance=ExtResource("Prop_Clothesline")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3116, 0, 17.5)
+
+[node name="Prop_Sign" parent="." instance=ExtResource("Prop_Sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4672, 0, 17.5133)
+
+[node name="Prop_Toy" parent="." instance=ExtResource("Prop_Toy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0185, 0, 17.4963)
+
+[node name="Set_LateSupper" parent="." instance=ExtResource("Set_LateSupper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, 26.5)
+
+[node name="Set_DuckRepair" parent="." instance=ExtResource("Set_DuckRepair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26.5)
+
+[node name="Set_WashDay" parent="." instance=ExtResource("Set_WashDay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 26.5)
+
+[node name="House_PieceCorner2" parent="." instance=ExtResource("House_PieceCorner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 8.5)
+
+[node name="House_PieceDoor2" parent="." instance=ExtResource("House_PieceDoor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 10)
+
+[node name="House_PieceCorner3" parent="." instance=ExtResource("House_PieceCorner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 8.5)
+
+[node name="House_PieceRoof2" parent="." instance=ExtResource("House_PieceRoof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 8.5)
+
+[node name="Label_House_Hearth" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4178, 0.45, 3.7136)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_Hearth"
+font_size = 72
+outline_size = 18
+
+[node name="Label_House_Corner" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8701, 0.45, 2.4302)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_Corner"
+font_size = 72
+outline_size = 18
+
+[node name="Label_House_Workshop" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6185, 0.45, 3.4255)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_Workshop"
+font_size = 72
+outline_size = 18
+
+[node name="Label_House_Shed" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3751, 0.45, 2.365)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_Shed"
+font_size = 72
+outline_size = 18
+
+[node name="Label_House_Tower" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3043, 0.45, 3.0399)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_Tower"
+font_size = 72
+outline_size = 18
+
+[node name="Label_House_PieceCorner" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5613, 0.45, 10.9032)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_PieceCorner"
+font_size = 72
+outline_size = 18
+
+[node name="Label_House_PieceDoor" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0327, 0.45, 10.0851)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_PieceDoor"
+font_size = 72
+outline_size = 18
+
+[node name="Label_House_PieceRoof" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.594, 0.45, 11.058)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "House_PieceRoof"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Bench" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.3479, 0.35, 14.4669)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Bench"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Chair" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6219, 0.35, 14.5976)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Chair"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_ChairFallen" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2219, 0.35, 14.9065)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_ChairFallen"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Table" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5569, 0.35, 14.6625)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Table"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Shelf" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7578, 0.35, 14.455)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Shelf"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_BookOpen" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2238, 0.35, 14.52)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_BookOpen"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_BookStack" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1762, 0.35, 14.4963)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_BookStack"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Papers" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9255, 0.35, 15.0187)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Papers"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Box" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6747, 0.35, 14.57)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Box"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_BoxStack" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4743, 0.35, 14.7523)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_BoxStack"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Barrel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2739, 0.35, 14.61)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Barrel"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Basket" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6739, 0.35, 14.6521)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Basket"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Pots" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.4185, 0.35, 18.7201)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Pots"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Lamp" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0185, 0.35, 18.482)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Lamp"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Broom" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6185, 0.35, 18.5365)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Broom"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Wheel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2185, 0.35, 18.6073)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Wheel"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_GearS" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8185, 0.35, 18.555)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_GearS"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_GearM" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4185, 0.35, 18.7511)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_GearM"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_GearL" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6772, 0.35, 18.8109)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_GearL"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Workbench" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4398, 0.35, 18.7087)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Workbench"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Rug" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5271, 0.35, 18.8)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Rug"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Clothesline" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3116, 0.35, 18.5)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Clothesline"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Sign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8391, 0.35, 18.5613)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Sign"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Prop_Toy" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.356, 0.35, 18.4113)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Prop_Toy"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Set_LateSupper" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.45, 31.1)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Set_LateSupper"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Set_DuckRepair" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 31.1)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Set_DuckRepair"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Set_WashDay" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.45, 31.1)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Set_WashDay"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Corner_Door" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.45, 11.4)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Corner_Door"
+font_size = 72
+outline_size = 18
+
+[node name="Label_Corner_Roof" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0.45, 11.4)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+text = "Corner_Roof"
+font_size = 72
+outline_size = 18
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 13)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.35, 0.49, 0, 0.81, 0.58, -0.6, -0.46, 0.65, 0, 12, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819, 0.574, 0, -0.574, 0.819, 0, 20, 44)
+fov = 60.0

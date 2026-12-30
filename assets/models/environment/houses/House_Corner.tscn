@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/houses/meshes/House_Corner.res" id="mesh"]
+
+[sub_resource type="ConvexPolygonShape3D" id="s0"]
+points = PackedVector3Array(-1.74, 0.23, -1.64, -1.74, 0.23, 1.64, 1.74, 0.23, -1.64, 1.74, 0.23, 1.64, -2.47, -0.12, -2.37, -2.47, -0.12, 2.37, 2.47, -0.12, -2.37, 2.47, -0.12, 2.37)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(2.4, 2.8, 0.34)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.75, 1.6, 0.34)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.34, 2.1, 1.5)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(0.34, 1, 1.4)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(1.8, 0.5, 0.56)
+
+[node name="House_Corner" type="StaticBody3D"]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+shape = SubResource("s0")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.55, -1.32)
+shape = SubResource("s1")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.95, -1.32)
+shape = SubResource("s2")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 1.15, -0.65)
+shape = SubResource("s3")
+
+[node name="Shape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 0.65, 0.75)
+shape = SubResource("s4")
+
+[node name="Shape6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.45, -0.88)
+shape = SubResource("s5")

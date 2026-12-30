@@ -5,6 +5,8 @@ extends Node3D
 ## Наследник зовёт _take_over(), наполняет _tween, заканчивает его _return_to_game() и ждёт _done.
 
 const SKIP_ACTIONS: Array[StringName] = [&"jump", &"pause", &"ui_cancel"]
+const SKIP_DELAY := 3.0 ## Столько ролик идёт сам: нажатия до этого не считаются, даже частые
+const SKIP_FADE := 0.5
 
 @export var fov := 42.0
 @export var look_height := 0.55 ## Куда смотрит камера, возвращаясь к игре, м над землёй
@@ -18,8 +20,12 @@ var _game_camera: Camera3D
 var _tween: Tween
 var _from: Transform3D # Откуда камера улетает к игровой
 var _skipping := false
+var _can_skip := false
+var _skip_tween: Tween
 var _xray: StandardMaterial3D = preload("res://assets/_master/x-ray_mat.tres") # Силуэты за стенами нужны игроку, а не кадру
 var _xray_alpha: float
+
+var _frozen: Array[Node] = []
 
 signal _done
 
@@ -40,9 +46,13 @@ func _take_over(player: Player, hud: Control, camera_input: Node) -> void:
 	_hud = hud
 	_camera_input = camera_input
 	_skipping = false
+	_can_skip = false
+	_skip.modulate.a = 0.0
 	_screen.visible = true
 	_hud.visible = false
 	_player.input_handler.input_enabled = false
+	_player.in_cutscene = true
+	_freeze_enemies()
 	_player.set_process_unhandled_input(false)
 	_xray_alpha = _xray.albedo_color.a
 	_xray.albedo_color.a = 0.0
@@ -60,9 +70,30 @@ func _take_over(player: Player, hud: Control, camera_input: Node) -> void:
 	_camera.make_current()
 
 
+# Пока идёт ролик, враги стоят. Тела остаются на месте, чтобы зоны не решили, что враг ушёл
+func _freeze_enemies() -> void:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy is CollisionObject3D and not enemy.is_dead():
+			enemy.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+			enemy.process_mode = Node.PROCESS_MODE_DISABLED
+			_frozen.append(enemy)
+
+
+## Ролик пошёл: через SKIP_DELAY появится «Пропустить», и только тогда кнопка сработает
+func _start_input() -> void:
+	set_process_input(true)
+	_skip_tween = create_tween()
+	_skip_tween.tween_interval(SKIP_DELAY)
+	_skip_tween.tween_property(_skip, "modulate:a", 1.0, SKIP_FADE)
+	_skip_tween.tween_callback(func() -> void: _can_skip = true)
+
+
 ## Последний шаг ролика: перелёт к игровой камере, полосы уходят
 func _return_to_game() -> void:
-	_tween.tween_callback(func() -> void: _from = _camera.global_transform)
+	_tween.tween_callback(func() -> void:
+		_from = _camera.global_transform
+		_can_skip = false # Ролик и так заканчивается
+		_skip_tween.kill())
 	_tween.tween_method(_fly_back, 0.0, 1.0, return_time)
 	_tween.parallel().tween_property(_skip, "modulate:a", 0.0, 0.3)
 	for bar in _bars:
@@ -79,6 +110,11 @@ func _give_back() -> void:
 	_hud.visible = true
 	_camera_input.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.input_handler.input_enabled = true
+	_player.in_cutscene = false
+	for enemy in _frozen:
+		if is_instance_valid(enemy):
+			enemy.process_mode = Node.PROCESS_MODE_INHERIT
+	_frozen.clear()
 	_player.set_process_unhandled_input(true)
 
 
@@ -86,7 +122,8 @@ func _input(event: InputEvent) -> void:
 	for action in SKIP_ACTIONS:
 		if event.is_action_pressed(action):
 			get_viewport().set_input_as_handled()
-			_finish_early()
+			if _can_skip:
+				_finish_early()
 			return
 
 
@@ -95,6 +132,7 @@ func _finish_early() -> void:
 		return
 	_skipping = true
 	_tween.kill()
+	_skip_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(_black, "color:a", 1.0, 0.25)
 	_tween.tween_callback(_done.emit)

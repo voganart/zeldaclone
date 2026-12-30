@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/houses/meshes/Prop_Clothesline.res" id="mesh"]
+
+[sub_resource type="CylinderShape3D" id="s0"]
+height = 2.1
+radius = 0.1
+
+[sub_resource type="CylinderShape3D" id="s1"]
+height = 2.1
+radius = 0.1
+
+[node name="Prop_Clothesline" type="StaticBody3D"]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh")
+visibility_range_end = 70.0
+visibility_range_end_margin = 5.0
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.62, 1, 0)
+shape = SubResource("s0")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 1, 0)
+shape = SubResource("s1")

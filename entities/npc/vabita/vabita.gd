@@ -34,6 +34,7 @@ var _tween: Tween
 @onready var _light: OmniLight3D = $Light
 @onready var _sparks: GPUParticles3D = $Sparks
 @onready var _burst: GPUParticles3D = $Burst
+@onready var _eyes: Array[Node3D] = [$Model/root/Skeleton3D/Eyes/L, $Model/root/Skeleton3D/Eyes/R]
 
 
 func _ready() -> void:
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_player.animation_finished.connect(func(_clip: StringName) -> void: _player.play(&"idle", IDLE_BLEND))
 	_player.play(&"idle")
 	visibility = 0.0
+	close_eyes()
 	hide()
 
 
@@ -63,6 +65,21 @@ func vanish(time := 1.2) -> void:
 	_burst.restart()
 	if await _fade(0.0, time):
 		hide()
+
+
+## Глаза у неё всегда закрыты улыбкой. Открывает она их один раз — когда прощается
+func open_eyes(time := 0.35) -> void:
+	_mesh.set_instance_shader_parameter(&"eyes_open", 1.0)
+	for eye in _eyes:
+		eye.show()
+		eye.scale.y = 0.05
+		create_tween().tween_property(eye, ^"scale:y", 1.0, time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func close_eyes() -> void:
+	_mesh.set_instance_shader_parameter(&"eyes_open", 0.0)
+	for eye in _eyes:
+		eye.hide()
 
 
 ## Длина клипа в секундах; 0 — такого клипа нет

@@ -1,8 +1,8 @@
 extends Node
 
 const MAX_ATTACKERS = 2
-const CROWD_ATTACKERS = 3 ## В большой толпе бьют чаще, иначе задние только ходят следом
-const CROWD_SIZE = 8
+const CROWD_ATTACKERS = 3 ## Толпа грызёт сразу втроём: по одному её не перебить
+const CROWD_SIZE = 5
 const FRONT_LINE_SIZE = 6 ## Столько ближайших бойцов анимируются на полной частоте
 const CROWD_ANIMATION_SKIP = 2
 const CROWD_REFRESH_TICKS = 10
@@ -14,7 +14,50 @@ const SLOT_WALL_PADDING = 0.8
 const SLOT_REFRESH_TIME = 0.2
 const RING_ROTATION_SPEED = 0.25 ## рад/с — медленное окружение
 const FLANK_WEIGHT = 0.6
-const ATTACK_HANDOFF_DELAY = 0.3
+const ATTACK_HANDOFF_DELAY = 0.2
+const CALM_HANDOFF_DELAY = 0.8 ## На спокойной сложности удары идут реже
+
+# --- Ритм боя: весь баланс напора здесь ---
+const BREATHER = 0.75 ## Попали по игроку — столько никто новый не бьёт
+const UNSEEN_PATIENCE = 4.0 ## Кто за спиной или вне кадра, ждёт очереди столько
+const VIEW_ANGLE = 110.0 ## Дальше от взгляда героя — уже спина
+const PRESSURE_TIME = 7.0 ## За столько бездействия игрока враги разойдутся в полную силу
+const PRESSURE_RELIEF = 2.0
+const PRESSED_TEMPO = 0.6 ## Множитель пауз между атаками при полном напоре
+const ROLL_CATCH_TIME = 0.5 ## Сразу после кувырка паузы такие же короткие
+const PRESS_DISTANCE = 2.7 ## Тот, кто давит спереди, стоит ближе кольца
+const PRESS_TIME = 4.0 ## Как часто роль может перейти к другому
+const FLANK_ANGLE = 60.0 ## Остальные держатся от него не ближе этого угла
+
+# --- Парная атака: один спереди, второй с фланга чуть позже ---
+const PAIR_CHANCE = 0.45
+const PAIR_CHANCE_PER_ECHO = 0.2 ## Эхо I и дальше: парами чаще
+const PAIR_DELAY = Vector2(0.35, 0.5) ## На сколько второй удар позже первого, с
+const PAIR_ANGLE = 45.0 ## Второй заходит не ближе этого угла к первому
+const PAIR_REACH = 2.2 ## Столько второй успевает пройти до своего замаха, м
+const PAIR_TIMEOUT = 2.5
+
+# --- Вожак (Эхо III): пока он жив, остальные смелее ---
+const LEADER_RANK = 3
+const LEADER_RADIUS = 12.0
+const LEADER_TEMPO = 0.65
+const RALLY_PERIOD = 6.0
+const LEADER_LOST_PAUSE = 2.0 ## Вожак пал — столько никто не решается напасть
+
+var pressure := 0.0 ## 0 — игрок дерётся, 1 — давно стоит без дела
+var _breather_until := 0.0
+var _rolled_at := -INF
+var _waiting_since: Dictionary[int, float] = {} # id врага -> с какого времени ждёт удара
+var _presser: Enemy
+var _presser_time := 0.0
+var _bluffer: Enemy
+var _bluff_until := 0.0
+var _last_health := 0.0
+var _partner: Enemy ## Кого позвали бить вторым
+var _partner_hit_at := 0.0
+var _partner_until := 0.0
+var _leader: Enemy
+var _rally_in := 0.0
 
 var current_attackers: Array[Enemy] = []
 var next_attack_time_msec: int = 0
@@ -52,7 +95,7 @@ var anim_lod_skips: Array[int] = [2, 3, 6]
 
 var frame_count: int = 0 # Счетчик тактов для распределения нагрузки
 var _front_line: Array = []
-var _fighting_count := 0
+var _fighting := 0 # Сколько врагов сейчас в бою
 
 func _ready():
 	for i in range(SLOT_COUNT):
@@ -60,6 +103,7 @@ func _ready():
 	
 	# --- НОВОЕ: Подписываемся на сигнал от GraphicsManager ---
 	GraphicsManager.quality_changed.connect(_on_quality_changed)
+	GameEvents.player_health_changed.connect(_on_player_health_changed)
 	_ghost = MeshInstance3D.new()
 	_ghost.set_script(GHOST)
 	add_child(_ghost)
@@ -87,7 +131,7 @@ func _animate_enemies(delta: float) -> void:
 		_refresh_front_line(player_pos)
 
 	for enemy in registered_enemies:
-		if not is_instance_valid(enemy) or not enemy.anim_tree.active:
+		if not is_instance_valid(enemy) or not enemy.anim_tree.active or not enemy.can_process():
 			continue
 		var skip := _get_animation_skip(enemy, enemy.global_position.distance_squared_to(player_pos))
 		enemy.set_animation_process_mode(skip > 1)
@@ -106,8 +150,8 @@ func _get_animation_skip(enemy: Enemy, dist_sq: float) -> int:
 
 func _refresh_front_line(player_pos: Vector3) -> void:
 	var fighting := registered_enemies.filter(func(enemy): return is_instance_valid(enemy) and enemy.is_in_combat())
-	_fighting_count = fighting.size()
-	if _fighting_count > FRONT_LINE_SIZE:
+	_fighting = fighting.size()
+	if fighting.size() > FRONT_LINE_SIZE:
 		fighting.sort_custom(func(a, b):
 			return a.global_position.distance_squared_to(player_pos) < b.global_position.distance_squared_to(player_pos))
 		fighting.resize(FRONT_LINE_SIZE)
@@ -123,6 +167,7 @@ func unregister_enemy(enemy: Enemy):
 		registered_enemies.erase(enemy)
 	_attack_requests.erase(enemy.get_instance_id())
 	_last_turns.erase(enemy.get_instance_id())
+	_waiting_since.erase(enemy.get_instance_id())
 
 ## Запрос слота вокруг игрока. Слоты — кольцо, которое медленно вращается,
 ## поэтому стоящие в ожидании враги сами обходят игрока по кругу.
@@ -140,6 +185,9 @@ func request_position_slot(enemy: Enemy) -> int:
 		var score = enemy.global_position.distance_to(_slot_positions[i])
 		# Фланкирование: чем дальше от соседей, тем лучше
 		score -= _distance_to_nearest_occupied(i) * FLANK_WEIGHT
+		# Спереди уже давят — заходим сбоку
+		if is_instance_valid(_presser) and _presser != enemy and _angle_from_presser(_slot_positions[i]) < FLANK_ANGLE:
+			score += SLOT_DISTANCE
 		if score < best_score:
 			best_score = score
 			best_slot = i
@@ -230,25 +278,194 @@ func _refresh_slots() -> void:
 		_slot_positions[i] = on_mesh
 		_slot_valid[i] = flat_offset < SLOT_MAX_NAV_OFFSET and absf(on_mesh.y - center.y) < 2.0 and on_mesh.distance_to(center) > SLOT_MIN_DISTANCE
 
+func _handoff_delay() -> float:
+	return CALM_HANDOFF_DELAY if GameSettings.is_calm() else ATTACK_HANDOFF_DELAY
+
+func _max_attackers() -> int:
+	var limit := CROWD_ATTACKERS if _fighting >= CROWD_SIZE else MAX_ATTACKERS
+	return limit - 1 if GameSettings.is_calm() else limit
+
 func request_attack_token(enemy: Enemy) -> bool:
 	if enemy in current_attackers:
 		return true
 
 	var time_now = Time.get_ticks_msec()
+	if not _may_attack(enemy):
+		return false
 	_attack_requests[enemy.get_instance_id()] = time_now
 	if time_now < next_attack_time_msec:
 		return false
 		
-	if current_attackers.size() < _get_max_attackers() and _is_next_in_line(enemy, time_now):
+	if current_attackers.size() < _max_attackers() and _is_next_in_line(enemy, time_now):
 		current_attackers.append(enemy)
 		_last_turns[enemy.get_instance_id()] = time_now
-		next_attack_time_msec = time_now + int(ATTACK_HANDOFF_DELAY * 1000.0)
+		_waiting_since.erase(enemy.get_instance_id())
+		next_attack_time_msec = time_now + int(_handoff_delay() * 1000.0)
 		return true
 		
 	return false
 
-func _get_max_attackers() -> int:
-	return CROWD_ATTACKERS if _fighting_count >= CROWD_SIZE else MAX_ATTACKERS
+# Передышка, кувырок и очередь для тех, кого игрок не видит
+func _may_attack(enemy: Enemy) -> bool:
+	# Босс берёт право без очереди: оно лишь сдерживает свиту
+	if not is_instance_valid(player_ref) or not enemy.state_machine.states.has("combatstance"):
+		return true
+	var id := enemy.get_instance_id()
+	var waiting: float = _waiting_since.get_or_add(id, _seconds())
+	if _seconds() < _breather_until or player_ref.is_rolling:
+		return false
+	if is_in_player_view(enemy):
+		return true
+	return current_attackers.is_empty() and _seconds() - waiting > UNSEEN_PATIENCE
+
+## Начался удар: зовём второго, если есть кому зайти с фланга. Только того, кого игрок видит
+func on_attack_started(enemy: Enemy, hit_in: float) -> void:
+	if enemy == _partner or not is_instance_valid(player_ref) or GameSettings.is_calm():
+		return
+	if is_instance_valid(_partner) or current_attackers.size() >= _max_attackers():
+		return
+	if randf() > PAIR_CHANCE + PlayerData.echo_rank * PAIR_CHANCE_PER_ECHO:
+		return
+	var center := player_ref.global_position
+	var front := (enemy.global_position - center).slide(Vector3.UP)
+	var best := INF
+	for other in registered_enemies:
+		if other == enemy or not is_instance_valid(other) or other in current_attackers or not _is_waiting(other):
+			continue
+		var side := (other.global_position - center).slide(Vector3.UP)
+		var gap: float = side.length() - other.attack_component.attack_range
+		if gap > PAIR_REACH or gap > best or rad_to_deg(front.angle_to(side)) < PAIR_ANGLE or not is_in_player_view(other):
+			continue
+		best = gap
+		_partner = other
+	if best == INF:
+		return
+	_partner_hit_at = _seconds() + hit_in + randf_range(PAIR_DELAY.x, PAIR_DELAY.y)
+	_partner_until = _seconds() + PAIR_TIMEOUT
+	current_attackers.append(_partner)
+	_last_turns[_partner.get_instance_id()] = Time.get_ticks_msec()
+
+## Этого врага позвали бить вторым: право на удар у него уже есть
+func is_partner(enemy: Enemy) -> bool:
+	return enemy == _partner
+
+## Через сколько секунд должен попасть второй удар
+func get_partner_hit_in() -> float:
+	return _partner_hit_at - _seconds()
+
+func _update_partner() -> void:
+	if not is_instance_valid(_partner):
+		_partner = null
+	elif _seconds() > _partner_until or _partner.state_machine.current_state.name not in [&"CombatStance", &"Attack"]:
+		return_attack_token(_partner)
+
+## Отойти после укуса можно, если рядом остаётся кому давить
+func may_withdraw(enemy: Enemy) -> bool:
+	if is_instance_valid(_leader) and enemy != _leader and randf() < 0.5:
+		return false
+	var away := 0
+	for other in registered_enemies:
+		if other != enemy and is_instance_valid(other) and other.state_machine.current_state.name == &"Evade":
+			away += 1
+	return away <= _fighting / 3
+
+## Вожак рядом: враги реже ждут
+func _update_leader(delta: float) -> void:
+	if _leader and (not is_instance_valid(_leader) or _leader.is_dead()):
+		_leader = null
+		_breather_until = _seconds() + LEADER_LOST_PAUSE
+	if PlayerData.echo_rank < LEADER_RANK:
+		return
+	_rally_in -= delta
+	if _rally_in > 0.0:
+		return
+	_rally_in = 0.5
+	if not _leader:
+		for enemy in registered_enemies:
+			if is_instance_valid(enemy) and enemy.is_elite and enemy.is_in_combat() and not enemy.is_dead():
+				_leader = enemy
+				break
+	if not _leader or not _leader.is_in_combat():
+		return
+	_rally_in = RALLY_PERIOD
+	_leader.rally()
+	for enemy in registered_enemies:
+		if enemy != _leader and is_instance_valid(enemy) and enemy.is_in_combat() and _is_led(enemy):
+			enemy.alert_indicator.play_aggro()
+
+func _is_led(enemy: Enemy) -> bool:
+	return is_instance_valid(_leader) and enemy.global_position.distance_to(_leader.global_position) < LEADER_RADIUS
+
+## Враг в кадре и не за спиной у героя
+func is_in_player_view(enemy: Enemy) -> bool:
+	if not is_instance_valid(player_ref):
+		return true
+	var camera := get_viewport().get_camera_3d()
+	if camera and not camera.is_position_in_frustum(enemy.global_position + Vector3.UP * 0.6):
+		return false
+	var to_enemy := (enemy.global_position - player_ref.global_position).slide(Vector3.UP)
+	return player_ref.global_basis.z.angle_to(to_enemy) < deg_to_rad(VIEW_ANGLE)
+
+## Множитель пауз между атаками: меньше единицы — враги торопятся
+func get_tempo(enemy: Enemy = null) -> float:
+	var tempo := lerpf(1.0, PRESSED_TEMPO, pressure)
+	if _seconds() - _rolled_at < ROLL_CATCH_TIME:
+		tempo = PRESSED_TEMPO
+	if enemy and _is_led(enemy):
+		tempo *= LEADER_TEMPO
+	return tempo * GameSettings.enemy_pause_factor()
+
+## Один враг давит спереди, остальные заходят с боков. Роль со временем переходит
+func is_presser(enemy: Enemy) -> bool:
+	return enemy == _presser
+
+func _update_presser(delta: float) -> void:
+	_presser_time -= delta
+	var fits := is_instance_valid(_presser) and _is_waiting(_presser)
+	if fits and _presser_time > 0.0:
+		return
+	var previous := _presser
+	var best := INF
+	_presser = null
+	for enemy in registered_enemies:
+		if not is_instance_valid(enemy) or not _is_waiting(enemy):
+			continue
+		var score := enemy.global_position.distance_to(player_ref.global_position) - enemy.attack_component.press_weight
+		if enemy == previous:
+			score += 3.0 # Дать место другому
+		if score < best:
+			best = score
+			_presser = enemy
+	if _presser:
+		_presser_time = PRESS_TIME * randf_range(0.75, 1.25)
+
+func _is_waiting(enemy: Enemy) -> bool:
+	return enemy.state_machine.current_state.name == &"CombatStance"
+
+func _angle_from_presser(place: Vector3) -> float:
+	var center := player_ref.global_position
+	return rad_to_deg((_presser.global_position - center).slide(Vector3.UP).angle_to((place - center).slide(Vector3.UP)))
+
+## Пугает по одному: иначе ложный выпад не отличить от толкотни
+func request_bluff(enemy: Enemy, duration: float) -> bool:
+	if _seconds() < _bluff_until and _bluffer != enemy or current_attackers.size() >= MAX_ATTACKERS:
+		return false
+	_bluffer = enemy
+	_bluff_until = _seconds() + duration
+	return true
+
+func _update_pressure(delta: float) -> void:
+	if player_ref.is_rolling:
+		_rolled_at = _seconds()
+	var idle: bool = not player_ref.combat_component.is_attacking and not player_ref.is_rolling \
+			and Vector2(player_ref.velocity.x, player_ref.velocity.z).length() < 1.0
+	pressure = move_toward(pressure, 1.0 if idle else 0.0, delta / (PRESSURE_TIME if idle else PRESSURE_RELIEF))
+
+func _on_player_health_changed(current: float, _max_health: float) -> void:
+	if current < _last_health:
+		_breather_until = _seconds() + BREATHER * GameSettings.enemy_pause_factor()
+		pressure = 0.0
+	_last_health = current
 
 func _is_next_in_line(enemy: Enemy, time_now: int) -> bool:
 	var own_turn: int = _last_turns.get(enemy.get_instance_id(), 0)
@@ -258,9 +475,11 @@ func _is_next_in_line(enemy: Enemy, time_now: int) -> bool:
 	return true
 
 func return_attack_token(enemy: Enemy) -> void:
+	if enemy == _partner:
+		_partner = null
 	if enemy in current_attackers:
 		current_attackers.erase(enemy)
-		next_attack_time_msec = Time.get_ticks_msec() + int(ATTACK_HANDOFF_DELAY * 1000.0)
+		next_attack_time_msec = Time.get_ticks_msec() + int(_handoff_delay() * 1000.0)
 
 ## Враг видит игрока или узнал о нём от товарищей
 func report_player(player: Player) -> void:
@@ -312,6 +531,11 @@ func _seconds() -> float:
 func _physics_process(delta: float) -> void:
 	_animate_enemies(delta)
 	_update_last_seen()
+	if is_instance_valid(player_ref) and player_ref.is_inside_tree():
+		_update_pressure(delta)
+		_update_presser(delta)
+		_update_partner()
+		_update_leader(delta)
 	ring_angle = wrapf(ring_angle + RING_ROTATION_SPEED * delta, 0.0, TAU)
 	for i in occupied_slots:
 		if occupied_slots[i] != null and not is_instance_valid(occupied_slots[i]):

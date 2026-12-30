@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_windhive_base.tscn" id="basescene"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_acorn.gd" id="self"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/acorn.tscn" id="model"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_idle.gd" id="s_idle"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_patrol.gd" id="s_patrol"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_search.gd" id="s_search"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_frustrated.gd" id="s_frustrated"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_combat_stance.gd" id="s_combat_stance"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_evade.gd" id="s_evade"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_dead.gd" id="s_dead"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_acorn_attack.gd" id="s_attack"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_acorn_roll.gd" id="s_roll"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_acorn_crash.gd" id="s_crash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_01.wav" id="swing_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_02.wav" id="swing_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_03.wav" id="swing_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_01.wav" id="punch_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_02.wav" id="punch_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_03.wav" id="punch_3"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.5
+height = 1.2
+
+[sub_resource type="AnimationNodeAnimation" id="Tree"]
+animation = &"idle"
+
+[node name="EnemyAcorn" instance=ExtResource("basescene")]
+script = ExtResource("self")
+bestiary_id = &"acorn"
+collision_mask = 219
+collision_priority = 0.6
+scales_health = true
+break_free_hits = 3
+elite_chance = 0.15
+agent_radius = 0.6
+attack_rotation_speed = 6.0
+
+[node name="AnimationController" parent="Components" index="1" node_paths=PackedStringArray("anim_tree")]
+anim_tree = NodePath("../../Monstr/AnimationTree")
+
+[node name="HealthComponent" parent="Components" index="0"]
+max_health = 5.0
+
+[node name="MovementComponent" parent="Components" index="3"]
+walk_speed = 2.0
+run_speed = 3.8
+rotation_speed = 7.0
+acceleration = 14.0
+push_force = 2500.0
+jump_height = 1.45
+jump_time_to_peak = 0.3
+jump_time_to_descent = 0.25
+
+[node name="EnemyAttackComponent" parent="Components" index="4"]
+attack_range = 1.9
+attack_cooldown = 1.8
+bluff_chance = 0.4
+tactical_retreat_distance = 4.0
+
+[node name="VisionComponent" parent="Components" index="5"]
+sight_range = 10.0
+sight_angle = 120.0
+
+[node name="StateMachine" parent="." index="3" node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("s_idle")
+idle_duration_min = 1.0
+idle_duration_max = 3.0
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("s_patrol")
+idle_chance = 0.5
+heal_rate = 0.25
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("s_chase")
+
+[node name="Search" type="Node" parent="StateMachine"]
+script = ExtResource("s_search")
+
+[node name="Frustrated" type="Node" parent="StateMachine"]
+script = ExtResource("s_frustrated")
+
+[node name="CombatStance" type="Node" parent="StateMachine"]
+script = ExtResource("s_combat_stance")
+
+[node name="Evade" type="Node" parent="StateMachine"]
+script = ExtResource("s_evade")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("s_attack")
+
+[node name="Roll" type="Node" parent="StateMachine"]
+script = ExtResource("s_roll")
+
+[node name="Crash" type="Node" parent="StateMachine"]
+script = ExtResource("s_crash")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("s_dead")
+
+[node name="HitFlash" parent="." index="4"]
+mesh_path = NodePath("../Monstr/Acorn/Skeleton3D/Body")
+
+[node name="CollisionShape3D" parent="." index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Shape")
+
+[node name="Monstr" parent="." instance=ExtResource("model")]
+
+[node name="root" type="Node3D" parent="Monstr"]
+
+[node name="Skeleton3D" type="Skeleton3D" parent="Monstr/root"]
+
+[node name="AnimationTree" type="AnimationTree" parent="Monstr"]
+tree_root = SubResource("Tree")
+anim_player = NodePath("../AnimationPlayer")
+
+[node name="SfxStrike" parent="SoundBank" index="5"]
+streams = Array[AudioStream]([ExtResource("swing_1"), ExtResource("swing_2"), ExtResource("swing_3")])
+
+[node name="SfxAttackHit" parent="SoundBank" index="6"]
+streams = Array[AudioStream]([ExtResource("punch_1"), ExtResource("punch_2"), ExtResource("punch_3")])

@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/ruins/meshes/Gear_Small.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(-0.50415, 0, 1.2035, 3.4951, 0, 1.3048, 0, -0.050264, -1.2035, 0, -0.50415, -1.0779)

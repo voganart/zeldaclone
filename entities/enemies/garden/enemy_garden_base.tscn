@@ -1,0 +1,286 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/garden/enemy_garden_base.gd" id="g1"]
+[ext_resource type="PackedScene" path="res://entities/enemies/components/AlertIndicator/alert_indicator.tscn" id="g2"]
+[ext_resource type="Script" path="res://ui/HealthBar3D/enemy_health_bar.gd" id="g3"]
+[ext_resource type="PackedScene" path="res://ui/HealthBar3D/health_bar_3d.tscn" id="g4"]
+[ext_resource type="PackedScene" path="res://ui/health_component/HealthComponent.tscn" id="g5"]
+[ext_resource type="Script" path="res://common/components/animation_controller.gd" id="g6"]
+[ext_resource type="Script" path="res://common/components/combat_component.gd" id="g7"]
+[ext_resource type="Script" path="res://common/components/movement_component.gd" id="g8"]
+[ext_resource type="Script" path="res://entities/enemies/components/enemy_attack_component.gd" id="g9"]
+[ext_resource type="Script" path="res://entities/enemies/components/vision_component.gd" id="g10"]
+[ext_resource type="Script" path="res://common/fsm/state_machine.gd" id="g11"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_idle.gd" id="g12"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_patrol.gd" id="g13"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_chase.gd" id="g14"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_attack.gd" id="g15"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_frustrated.gd" id="g16"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_dead.gd" id="g17"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_search.gd" id="g18"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_evade.gd" id="g19"]
+[ext_resource type="Script" path="res://entities/enemies/states/enemy_combat_stance.gd" id="g20"]
+[ext_resource type="Script" path="res://entities/enemies/garden/garden_pause.gd" id="g21"]
+[ext_resource type="PackedScene" path="res://vfx/hit_flash/HitFlash.tscn" id="g22"]
+[ext_resource type="Script" path="res://common/utils/random_audio_player_3d.gd" id="g23"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hurt_01.wav" id="g24"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hurt_02.wav" id="g25"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hurt_03.wav" id="g26"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hurt_04.wav" id="g27"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hit_01.wav" id="g28"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hit_02.wav" id="g29"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hit_03.wav" id="g30"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hit_04.wav" id="g31"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/death_01.wav" id="g32"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/death_02.wav" id="g33"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/death_03.wav" id="g34"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hit_heavy_01.wav" id="g35"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hit_heavy_02.wav" id="g36"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/hit_heavy_03.wav" id="g37"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/windup_01.wav" id="g38"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/windup_02.wav" id="g39"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/windup_03.wav" id="g40"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_01.wav" id="g41"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_02.wav" id="g42"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_03.wav" id="g43"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_04.wav" id="g44"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_01.wav" id="g45"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_02.wav" id="g46"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_03.wav" id="g47"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/taunt_01.wav" id="g48"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/taunt_02.wav" id="g49"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/taunt_03.wav" id="g50"]
+[ext_resource type="Shader" path="res://assets/shaders/GrassCollisionSphere.gdshader" id="g51"]
+
+[sub_resource type="ShaderMaterial" id="grass"]
+render_priority = 0
+shader = ExtResource("g51")
+
+[sub_resource type="SphereMesh" id="grass_ball"]
+
+[node name="Enemy" type="CharacterBody3D" groups=["enemies", "level_detail_objects"]]
+collision_layer = 4
+collision_mask = 219
+collision_priority = 0.6
+script = ExtResource("g1")
+elite_chance = 0.0
+show_debug_label = false
+can_flee = false
+help_radius = 8.0
+agent_radius = 0.6
+footprint_kind = 2
+
+[node name="VisibleOnScreenNotifier3D" type="VisibleOnScreenNotifier3D" parent="."]
+aabb = AABB(-1.3, -0.5, -1.3, 2.6, 3.5, 2.6)
+
+[node name="AlertIndicator" parent="." instance=ExtResource("g2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+aggro_color = Color(1, 1, 0, 0.78431374)
+attack_color = Color(1, 0, 0, 0.78431374)
+
+[node name="HealthBar3D" parent="." instance=ExtResource("g4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+script = ExtResource("g3")
+fade_delay = 5.0
+
+[node name="Components" type="Node" parent="."]
+
+[node name="HealthComponent" parent="Components" instance=ExtResource("g5")]
+max_health = 5.0
+
+[node name="AnimationController" type="Node" parent="Components" node_paths=PackedStringArray("anim_tree")]
+script = ExtResource("g6")
+anim_tree = NodePath("../../Monstr/AnimationTree")
+
+[node name="CombatComponent" type="Node" parent="Components"]
+script = ExtResource("g7")
+faction = 1
+kb_strength_normal = 5.0
+kb_height_normal = 5.0
+hs_normal_time_scale = 0.4
+hs_normal_duration = 0.01
+
+[node name="MovementComponent" type="Node" parent="Components"]
+script = ExtResource("g8")
+walk_speed = 1.6
+run_speed = 3.5
+rotation_speed = 5.0
+acceleration = 12.0
+push_force = 2500.0
+jump_height = 1.45
+jump_time_to_peak = 0.3
+jump_time_to_descent = 0.25
+
+[node name="EnemyAttackComponent" type="Node" parent="Components"]
+script = ExtResource("g9")
+bluff_chance = 0.0
+tactical_retreat_chance = 0.0
+
+[node name="VisionComponent" type="Node3D" parent="Components"]
+script = ExtResource("g10")
+sight_range = 7.0
+lost_sight_range = 8.0
+sight_angle = 110.0
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("g11")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("g12")
+idle_duration_min = 1.0
+idle_duration_max = 2.5
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("g13")
+idle_chance = 0.5
+heal_rate = 0.25
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("g14")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("g15")
+warning_lead_time = 0.6
+
+[node name="Frustrated" type="Node" parent="StateMachine"]
+script = ExtResource("g16")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("g17")
+
+[node name="Search" type="Node" parent="StateMachine"]
+script = ExtResource("g18")
+
+[node name="Evade" type="Node" parent="StateMachine"]
+script = ExtResource("g19")
+
+[node name="CombatStance" type="Node" parent="StateMachine"]
+script = ExtResource("g20")
+initial_attack_delay = 0.1
+
+[node name="Stunned" type="Node" parent="StateMachine"]
+script = ExtResource("g21")
+
+[node name="HitFlash" parent="." instance=ExtResource("g22")]
+flash_time = 0.2
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.75
+avoidance_enabled = true
+max_neighbors = 5
+time_horizon_agents = 0.5
+time_horizon_obstacles = 1.0
+max_speed = 20.0
+
+[node name="Monstr" type="Node3D" parent="."]
+
+[node name="root" type="Node3D" parent="Monstr"]
+
+[node name="Skeleton3D" type="Skeleton3D" parent="Monstr/root"]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Monstr"]
+
+[node name="AnimationTree" type="AnimationTree" parent="Monstr"]
+callback_mode_process = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+
+[node name="SoundBank" type="Node3D" parent="."]
+
+[node name="SfxHurtVoice" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -6.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g24"), ExtResource("g25"), ExtResource("g26"), ExtResource("g27")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxFleshHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g28"), ExtResource("g29"), ExtResource("g30"), ExtResource("g31")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxDeathImpact" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -4.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g32"), ExtResource("g33"), ExtResource("g34")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxHeavyHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g35"), ExtResource("g36"), ExtResource("g37")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxAttackVoice" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -3.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g38"), ExtResource("g39"), ExtResource("g40")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxStrike" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -3.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g41"), ExtResource("g42"), ExtResource("g43"), ExtResource("g44")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxAttackHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g45"), ExtResource("g46"), ExtResource("g47")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxTaunt" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -5.0
+max_db = 6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("g23")
+streams = Array[AudioStream]([ExtResource("g48"), ExtResource("g49"), ExtResource("g50")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="GrassCollision" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+layers = 65536
+material_override = SubResource("grass")
+mesh = SubResource("grass_ball")
+
+[node name="DebugLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+billboard = 1
+no_depth_test = true
+text = "Debug"
+font_size = 22
+outline_size = 2
+
+[connection signal="screen_entered" from="VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_exited"]

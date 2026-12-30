@@ -10,6 +10,12 @@ uniform sampler2D cracks : hint_default_white, filter_linear_mipmap_anisotropic,
 uniform float spin = 0.0;
 uniform float depth = 0.42; // Глубина щели, м
 uniform vec3 soil : source_color = vec3(0.2, 0.13, 0.1);
+// Ступень удара; значения по умолчанию - полный эффект
+uniform float fire = 1.0; // Сила жара в щелях
+uniform float reach = 9.0; // Докуда дорастают трещины (путь от центра в радиусах)
+uniform float thin = 0.0; // Насколько щели уже нарисованных
+uniform float ring_tail = 1.0; // Длина хвоста волны, 0 - волны нет
+uniform float burst_size = 1.0; // Вспышка под кулаком, 0 - нет
 uniform vec3 edge : source_color = vec3(0.86, 0.74, 0.56);
 
 const float SDF_RANGE = 0.1;
@@ -45,11 +51,11 @@ vec2 to_map(vec2 p) {
 float gap(vec2 p, out vec3 map) {
 	map = textureLod(cracks, to_map(p), 0.0).rgb;
 	float path = map.g * GROW_MAX;
-	float grown = 1.75 * wave_front(time * 0.85);
+	float grown = min(1.75 * wave_front(time * 0.85), reach);
 	float closing = smoothstep(1.35, 2.1, time);
 	float shrink = 0.1 * smoothstep(grown - 0.22, grown + 0.02, path);
 	shrink += 0.075 * smoothstep(1.35 - closing * 1.6, 1.75 - closing * 1.6, path);
-	return (map.r - 0.5) * 2.0 * SDF_RANGE + shrink;
+	return (map.r - 0.5) * 2.0 * SDF_RANGE + thin + shrink;
 }
 
 void fragment() {
@@ -80,7 +86,7 @@ void fragment() {
 	float lip = (1.0 - smoothstep(lip_width - aa, lip_width + aa, d)) * step(d, far_d);
 	color = mix(color, edge, lip);
 	alpha = max(alpha, lip);
-	glow += WARM * heat * 0.35 * (1.0 - smoothstep(0.0, 0.03, d));
+	glow += WARM * fire * heat * 0.35 * (1.0 - smoothstep(0.0, 0.03, d));
 
 	if (d < aa) {
 		// Идём вглубь щели по лучу зрения, пока не упрёмся в стенку или в дно
@@ -107,7 +113,7 @@ void fragment() {
 		color = mix(color, wall * (1.0 - melt), inside);
 		vec3 inner = lava(core) * melt * (0.7 + 0.7 * heat) * smoothstep(0.0, 0.1, heat);
 		inner += mix(EMBER, WARM, heat) * smoothstep(0.0, 0.3, heat) * smoothstep(level - 0.7, level, hit) * 0.6;
-		glow = mix(glow, inner, inside);
+		glow = mix(glow, inner * fire, inside);
 		alpha = max(alpha, inside);
 	}
 	alpha *= fade;
@@ -118,10 +124,10 @@ void fragment() {
 	float spent = smoothstep(0.24, 0.42, time);
 	float ang = atan(p.y, p.x);
 	float teeth = textureLod(cracks, vec2(abs(ang / PI), 0.37 + front * 0.1), 0.0).b;
-	float tail = mix(0.36, 0.05, spent) * (0.35 + 1.1 * teeth);
+	float tail = mix(0.36, 0.05, spent) * (0.35 + 1.1 * teeth) * max(ring_tail, 0.001);
 	float q = (front - r) / tail;
 	float ra = max(fwidth(r), 0.001);
-	float ring = smoothstep(-ra, ra, front - r) * step(q, 1.0) * (1.0 - spent);
+	float ring = smoothstep(-ra, ra, front - r) * step(q, 1.0) * (1.0 - spent) * step(0.001, ring_tail);
 	if (ring > 0.0) {
 		vec3 c = q < 0.1 ? vec3(1.0, 0.85, 0.5) * 1.3 : lava(0.95 - q * 0.9) * 1.25;
 		float a = ring * (q < 0.55 ? 0.95 : 0.7);
@@ -135,7 +141,7 @@ void fragment() {
 	float turn = (ang + spin) / TAU * 13.0;
 	float tip = abs(fract(turn) * 2.0 - 1.0);
 	float longest = 0.45 + 0.5 * fract(sin(mod(floor(turn + 0.5), 13.0) * 12.9898) * 43758.5);
-	float star = r / (mix(0.26, longest, tip * tip * tip) * mix(0.75, 1.2, burst));
+	float star = r / (mix(0.26, longest, tip * tip * tip) * mix(0.75, 1.2, burst) * max(burst_size, 0.001));
 	if (burst < 1.0 && star < 1.0 && star > burst * burst * 1.05) {
 		glow = star < 0.55 ? vec3(1.0, 0.85, 0.5) * 1.5 : (star < 0.82 ? HOT : WARM) * 1.3;
 		color = vec3(0.0);

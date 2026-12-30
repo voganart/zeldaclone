@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/guardian_shield/guardian_shield.gd" id="1"]
+[ext_resource type="Shader" path="res://vfx/guardian_shield/shield_shard.gdshader" id="2"]
+[ext_resource type="Shader" path="res://vfx/guardian_shield/shield_dome.gdshader" id="3"]
+[ext_resource type="Script" path="res://common/utils/random_audio_player_3d.gd" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/glass/glass_break_01.wav" id="g1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/glass/glass_break_02.wav" id="g2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/glass/glass_break_03.wav" id="g3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/vabita/memory_appear.wav" id="r1"]
+
+[sub_resource type="ShaderMaterial" id="ShardMat"]
+render_priority = 2
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="DomeMat"]
+render_priority = 2
+shader = ExtResource("3")
+
+[sub_resource type="SphereMesh" id="DomeMesh"]
+radius = 1.0
+height = 2.0
+radial_segments = 48
+rings = 24
+
+[node name="GuardianShield" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Shards" type="MeshInstance3D" parent="."]
+top_level = true
+visible = false
+material_override = SubResource("ShardMat")
+cast_shadow = 0
+extra_cull_margin = 8.0
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+visible = false
+material_override = SubResource("DomeMat")
+cast_shadow = 0
+mesh = SubResource("DomeMesh")
+
+[node name="Flash" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(1, 0.75, 0.25, 1)
+light_energy = 0.0
+omni_range = 8.0
+
+[node name="SfxBlock" type="AudioStreamPlayer3D" parent="."]
+volume_db = -9.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("4")
+streams = Array[AudioStream]([ExtResource("g1"), ExtResource("g2"), ExtResource("g3")])
+min_pitch = 1.7
+max_pitch = 2.1
+
+[node name="SfxBreak" type="AudioStreamPlayer3D" parent="."]
+max_db = 6.0
+volume_db = 3.0
+max_distance = 60.0
+bus = &"SFX"
+script = ExtResource("4")
+streams = Array[AudioStream]([ExtResource("g1"), ExtResource("g2"), ExtResource("g3")])
+min_pitch = 0.6
+max_pitch = 0.7
+
+[node name="SfxRise" type="AudioStreamPlayer3D" parent="."]
+volume_db = -4.0
+max_distance = 50.0
+bus = &"SFX"
+script = ExtResource("4")
+streams = Array[AudioStream]([ExtResource("r1")])
+min_pitch = 0.8
+max_pitch = 0.85

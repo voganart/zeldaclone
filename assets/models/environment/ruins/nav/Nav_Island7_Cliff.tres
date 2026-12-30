@@ -1,0 +1,9 @@
+[gd_resource type="NavigationMesh" format=3]
+
+[resource]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 456
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"nav_island7_cliff"
+agent_height = 1.0
+region_min_size = 4.0

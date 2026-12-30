@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/environment/trees_generated/Bush2.tscn" id="1"]
+[ext_resource type="Material" path="res://assets/models/environment/ruins/materials/Mat_ruins_leaves_cool.tres" id="2"]
+
+[node name="Bush2_cool" instance=ExtResource("1")]
+
+[node name="Crown" parent="." index="0"]
+surface_material_override/0 = ExtResource("2")
+
+[node name="LeavesMultiMesh" parent="Crown" index="0"]
+material_override = ExtResource("2")

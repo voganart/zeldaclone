@@ -9,7 +9,10 @@ const LANGUAGE_NAMES: Dictionary[String, String] = {"ru": "Русский", "en"
 @onready var _box: VBoxContainer = $Center/Panel/VBox
 @onready var _grid: GridContainer = $Center/Panel/VBox/Grid
 @onready var _look: HSlider = $Center/Panel/VBox/Grid/LookSlider
+@onready var _btn_difficulty: Button = $Center/Panel/VBox/DifficultyRow/BtnDifficulty
 @onready var _btn_camera: Button = $Center/Panel/VBox/CameraRow/BtnCamera
+@onready var _btn_controls: Button = $Center/Panel/VBox/ControlsRow/BtnControls
+@onready var _controls: Control = $ControlsPage
 @onready var _btn_graphics: Button = $Center/Panel/VBox/GraphicsRow/BtnGraphics
 @onready var _btn_language: Button = $Center/Panel/VBox/LanguageRow/BtnLanguage
 @onready var _btn_back: Button = $Center/Panel/VBox/BtnBack
@@ -25,7 +28,10 @@ func _ready() -> void:
 	for key in _volume_sliders:
 		_volume_sliders[key].value_changed.connect(_on_volume_changed.bind(key))
 	_look.value_changed.connect(_on_look_changed)
+	_btn_difficulty.pressed.connect(_on_difficulty_pressed)
 	_btn_camera.pressed.connect(_on_camera_pressed)
+	_btn_controls.pressed.connect(_on_controls_pressed)
+	_controls.closed.connect(_on_controls_closed)
 	_btn_graphics.pressed.connect(_on_graphics_pressed)
 	_btn_language.pressed.connect(_on_language_pressed)
 	_btn_back.pressed.connect(close)
@@ -34,7 +40,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
+	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
 		get_viewport().set_input_as_handled()
 		AudioManager.play_ui_sound(AudioManager.UI_BACK, -4.0)
 		close()
@@ -49,6 +55,7 @@ func open() -> void:
 	_btn_language.text = LANGUAGE_NAMES[GameSettings.get_language()]
 	_show_graphics()
 	_show_camera()
+	_show_difficulty()
 	visible = true
 	_volume_sliders["master"].grab_focus()
 
@@ -71,6 +78,15 @@ func _on_look_changed(value: float) -> void:
 	_show_percent(_look)
 
 
+func _on_difficulty_pressed() -> void:
+	GameSettings.calm = not GameSettings.calm
+	_show_difficulty()
+
+
+func _show_difficulty() -> void:
+	_btn_difficulty.text = "ui_difficulty_calm" if GameSettings.calm else "ui_difficulty_normal"
+
+
 func _on_camera_pressed() -> void:
 	GameSettings.auto_camera = not GameSettings.auto_camera
 	_show_camera()
@@ -78,6 +94,17 @@ func _on_camera_pressed() -> void:
 
 func _show_camera() -> void:
 	_btn_camera.text = "ui_on" if GameSettings.auto_camera else "ui_off"
+
+
+func _on_controls_pressed() -> void:
+	$Center.visible = false
+	_controls.open()
+
+
+func _on_controls_closed() -> void:
+	GameSettings.save_settings()
+	$Center.visible = true
+	_btn_controls.grab_focus()
 
 
 func _on_graphics_pressed() -> void:
@@ -107,17 +134,21 @@ func _show_percent(slider: HSlider) -> void:
 # В проекте нет window/stretch, поэтому размеры подбираем от высоты окна
 func _fit_to_view() -> void:
 	var k := lerpf(1.0, clampf(size.y / 720.0, 1.0, 2.0), 0.6)
-	_box.get_node("Title").add_theme_font_size_override("font_size", roundi(56 * k))
+	_box.get_node("Title").add_theme_font_size_override("font_size", roundi(50 * k))
 	for node: Control in (
-		_grid.get_children() + $Center/Panel/VBox/CameraRow.get_children()
+		_grid.get_children() + $Center/Panel/VBox/DifficultyRow.get_children()
+		+ $Center/Panel/VBox/CameraRow.get_children()
+		+ $Center/Panel/VBox/ControlsRow.get_children()
 		+ $Center/Panel/VBox/GraphicsRow.get_children()
 		+ $Center/Panel/VBox/LanguageRow.get_children()
 	):
 		if node is HSlider:
 			node.custom_minimum_size.x = 280 * k
 		else:
-			node.add_theme_font_size_override("font_size", roundi(31 * k))
+			node.add_theme_font_size_override("font_size", roundi(29 * k))
+	_btn_difficulty.custom_minimum_size.x = 240 * k
 	_btn_camera.custom_minimum_size.x = 240 * k
+	_btn_controls.custom_minimum_size.x = 240 * k
 	_btn_graphics.custom_minimum_size.x = 240 * k
 	_btn_language.custom_minimum_size.x = 240 * k
 	_btn_back.custom_minimum_size.x = 280 * k

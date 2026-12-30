@@ -2,6 +2,10 @@ extends Node3D
 
 signal opened
 
+const VABO_ITEM := 1
+const SKILL_ITEM := 2
+const CONSOLATION := 3 # Вабо вместо способности, которая у игрока уже есть
+const FIND := preload("res://entities/interactive/Find/Find.tscn")
 const SOUND_OPEN := preload("res://assets/audio/sfx/chest/chest_open.wav")
 const SOUND_RUMMAGE := preload("res://assets/audio/sfx/chest/chest_rummage.wav")
 
@@ -10,6 +14,8 @@ const SOUND_RUMMAGE := preload("res://assets/audio/sfx/chest/chest_rummage.wav")
 @export_range(0.0, 5.0) var open_time: float = 1.4 ## Сколько секунд Тико возится с замком
 @export var night_only: bool = false ## Лунный сундук: открывается только ночью
 @export var persistent_id: StringName
+@export var find_id: StringName ## Вещь для дневника: common/data/finds.gd
+@export var beacon: Node3D ## Луч над сундуком, гаснет после открытия
 
 @export_group("Loot Pool")
 @export var loot_entries: Array[ChestLootEntry] = [
@@ -37,7 +43,7 @@ var _locks: Dictionary[StringName, String] = {} # Причина запрета 
 
 func _ready() -> void:
 	persistent_state.persistent_id = persistent_id
-	if persistent_state.is_completed() and not _has_unclaimed_skill():
+	if (persistent_state.is_completed() or PlayerData.is_visit_spent()) and not _has_unclaimed_skill() and not _has_unclaimed_find():
 		_apply_persistent_open_state()
 		return
 	if interaction_area:
@@ -79,6 +85,9 @@ func _has_unclaimed_skill() -> bool:
 			return true
 	return false
 
+func _has_unclaimed_find() -> bool:
+	return not find_id.is_empty() and not PlayerData.is_persistent_id_complete(find_id)
+
 func _on_interact() -> void:
 	if is_opened or not _locks.is_empty(): return
 	var player := get_tree().get_first_node_in_group("player") as Player
@@ -94,6 +103,8 @@ func _on_cast_done() -> void:
 
 func open_chest() -> void:
 	is_opened = true
+	if beacon:
+		create_tween().tween_property(beacon, "strength", 0.0, 1.0)
 	opened.emit()
 	
 	# Запускаем анимацию открытия
@@ -110,12 +121,16 @@ func spawn_loot() -> void:
 	if _restoring_persistent_state:
 		return
 	
+	if _has_unclaimed_find():
+		var find := FIND.instantiate()
+		find.find_id = find_id
+		get_parent().add_child(find)
+		find.global_position = spawn_point.global_position
+		find.rise()
+
 	if loot_entries.is_empty(): return
 	
-	for loot_entry in loot_entries:
-		if not loot_entry:
-			continue
-
+	for loot_entry in _actual_loot():
 		var item = ItemPool.spawn_item(loot_entry.item_index, spawn_point.global_position)
 		if not item: continue
 
@@ -151,9 +166,39 @@ func spawn_loot() -> void:
 		await get_tree().create_timer(spawn_interval).timeout
 
 
+## Обошёл прошлый сундук — способность из него лежит и в этом: без неё дальше не пройти.
+## Вернулся к прошлому — там вместо неё Вабо.
+func _actual_loot() -> Array[ChestLootEntry]:
+	var result: Array[ChestLootEntry] = []
+	for loot_entry in loot_entries:
+		if not loot_entry:
+			continue
+		if loot_entry.ability_id.is_empty():
+			result.append(loot_entry)
+			continue
+		for skipped in PlayerData.skipped_before(loot_entry.ability_id):
+			result.append(_make_loot(SKILL_ITEM, skipped))
+		if PlayerData.is_ability_unlocked(loot_entry.ability_id):
+			persistent_state.mark_completed()
+			for i in CONSOLATION:
+				result.append(_make_loot(VABO_ITEM))
+		else:
+			result.append(loot_entry)
+	return result
+
+
+func _make_loot(item_index: int, ability_id: StringName = &"") -> ChestLootEntry:
+	var loot := ChestLootEntry.new()
+	loot.item_index = item_index
+	loot.ability_id = ability_id
+	return loot
+
+
 func _apply_persistent_open_state() -> void:
 	_restoring_persistent_state = true
 	is_opened = true
+	if beacon:
+		beacon.hide()
 	if is_instance_valid(interaction_area):
 		interaction_area.queue_free()
 	anim_player.play("Chest_open")

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/House_Workshop.tscn" id="House_Workshop"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Workbench.tscn" id="Prop_Workbench"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Toy.tscn" id="Prop_Toy"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Papers.tscn" id="Prop_Papers"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_GearS.tscn" id="Prop_GearS"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_BoxStack.tscn" id="Prop_BoxStack"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_GearL.tscn" id="Prop_GearL"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_GearM.tscn" id="Prop_GearM"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_Sign.tscn" id="Prop_Sign"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/houses/Prop_BookOpen.tscn" id="Prop_BookOpen"]
+
+[node name="Set_DuckRepair" type="Node3D"]
+
+[node name="House_Workshop" parent="." instance=ExtResource("House_Workshop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Prop_Workbench" parent="." instance=ExtResource("Prop_Workbench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.23, -1)
+
+[node name="Prop_Toy" parent="." instance=ExtResource("Prop_Toy")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 1.05, 1.15, -0.95)
+
+[node name="Prop_Papers" parent="." instance=ExtResource("Prop_Papers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.23, 0.15)
+
+[node name="Prop_Papers2" parent="." instance=ExtResource("Prop_Papers")]
+transform = Transform3D(-0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, -0.766, -0.75, 0.23, 0.6)
+
+[node name="Prop_Papers3" parent="." instance=ExtResource("Prop_Papers")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 0.4, 0.02, 3.1)
+
+[node name="Prop_GearS" parent="." instance=ExtResource("Prop_GearS")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.23, 0.3)
+
+[node name="Prop_BoxStack" parent="." instance=ExtResource("Prop_BoxStack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.6, 0, 0.6)
+
+[node name="Prop_GearL" parent="." instance=ExtResource("Prop_GearL")]
+transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, 3.55, -0.02, -0.7)
+
+[node name="Prop_GearM" parent="." instance=ExtResource("Prop_GearM")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 0.02, 0.85)
+
+[node name="Prop_Sign" parent="." instance=ExtResource("Prop_Sign")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -2.7, 0, 3)
+
+[node name="Prop_BookOpen" parent="." instance=ExtResource("Prop_BookOpen")]
+transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, -1.45, 0.23, -0.5)

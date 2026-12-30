@@ -27,14 +27,13 @@ func _on_body_entered(body: Node3D) -> void:
 		body.visible = false
 		body.process_mode = Node.PROCESS_MODE_DISABLED
 	if not persistent_id.is_empty():
-		SaveManager.complete_persistent_id(persistent_id)
-	GameEvents.save_feedback_requested.emit(message_key)
+		PlayerData.complete_persistent_id(persistent_id)
+	var prize := PlayerData.finish_level()
+	SaveManager.save_permanent_event()
+	GameEvents.save_feedback_requested.emit(StringName(tr("level_prize") % prize) if prize > 0 and PlayerData.echo_rank > 0 else message_key)
 	await get_tree().create_timer(delay_before_menu).timeout
 	if not next_level_path.is_empty():
-		# Сохраняем начало нового уровня, чтобы «Продолжить» вело уже туда
-		PlayerData.begin_level_visit(next_level_path)
-		SaveManager.save_checkpoint(next_level_path, &"")
-		SceneManager.change_scene_with_loading(next_level_path)
+		SceneManager.enter_level(next_level_path)
 		return
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	SceneManager.open_main_menu()

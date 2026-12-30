@@ -11,6 +11,8 @@ const ABILITY_ICONS: Dictionary[StringName, Texture2D] = {
 	&"3_hit_combo": preload("res://assets/ui/diary/fists.png"),
 	&"ground_slam": preload("res://assets/ui/diary/ground_slam.png"),
 	&"air_dash": preload("res://assets/ui/diary/air_dash.png"),
+	&"lantern": preload("res://assets/ui/diary/lantern.png"),
+	&"sword": preload("res://assets/ui/diary/sword.png"),
 }
 
 const SOUND_OPEN := preload("res://assets/audio/bookOpen.ogg")
@@ -27,6 +29,7 @@ var _leaving := false
 @onready var _btn_restart: Button = $Root/Center/Buttons/BtnRestart
 @onready var _btn_bestiary: Button = $Root/Center/Buttons/BtnBestiary
 @onready var _btn_settings: Button = $Root/Center/Buttons/BtnSettings
+@onready var _btn_hub: Button = $Root/Center/Buttons/BtnHub
 @onready var _btn_menu: Button = $Root/Center/Buttons/BtnMenu
 
 
@@ -36,6 +39,7 @@ func _ready() -> void:
 	_btn_resume.pressed.connect(resume)
 	_btn_restart.pressed.connect(func(): _leave(SceneManager.restart_last_level))
 	_btn_settings.pressed.connect(_on_settings_pressed)
+	_btn_hub.pressed.connect(func(): _leave(SceneManager.enter_level.bind(SceneManager.HUB_PATH)))
 	_btn_menu.pressed.connect(func(): _leave(SceneManager.open_main_menu))
 	_settings.closed.connect(_on_settings_closed)
 	_btn_bestiary.pressed.connect(_on_bestiary_pressed)
@@ -63,6 +67,9 @@ func open() -> void:
 	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_center.visible = true
+	_btn_hub.visible = _can_go_home()
+	# Шестая строка не помещается над умениями без тесного шага
+	$Root/Center/Buttons.add_theme_constant_override("separation", -13 if _btn_hub.visible else 0)
 	_fill_page()
 	visible = true
 	_btn_resume.grab_focus()
@@ -88,6 +95,15 @@ func _can_open() -> bool:
 		and get_tree().get_first_node_in_group(GameConstants.GROUP_PLAYER) != null
 		and not SceneManager.is_transitioning()
 		and not DebugTools.is_gameplay_input_blocked()
+	)
+
+
+# Домой — после первого прохождения Level_01. Уровень, брошенный посередине, остаётся непройденным
+func _can_go_home() -> bool:
+	return (
+		PlayerData.level_clears.has(SceneManager.LEVEL_1_PATH)
+		and get_tree().current_scene.scene_file_path != SceneManager.HUB_PATH
+		and not SaveManager.writes_blocked
 	)
 
 
@@ -152,10 +168,10 @@ func _fill_page() -> void:
 
 func _make_ability(ability: StringName) -> Control:
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 140.0
+	box.custom_minimum_size.x = 116.0
 	var icon := TextureRect.new()
 	icon.texture = ABILITY_ICONS[ability]
-	icon.custom_minimum_size = Vector2(88, 88)
+	icon.custom_minimum_size = Vector2(80, 80)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	box.add_child(icon)
@@ -164,7 +180,7 @@ func _make_ability(ability: StringName) -> Control:
 	label.text = "ability_%s" % ability
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	label.add_theme_font_size_override("font_size", 30)
+	label.add_theme_font_size_override("font_size", 27)
 	label.add_theme_constant_override("line_spacing", -8)
 	box.add_child(label)
 	return box

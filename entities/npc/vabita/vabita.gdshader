@@ -13,6 +13,7 @@ uniform float rim_power = 3.4;
 uniform float stone_energy = 1.5;
 uniform float flow_speed = 0.35;
 instance uniform float visibility : hint_range(0.0, 1.0) = 1.0;
+instance uniform float eyes_open = 0.0; // 1 — дуг закрытых глаз нет, вместо них глаза из vabita.tscn
 
 // Порядок — как номера частей в gen_vabita.py: кожа, румянец, волосы, шаль, кайма, платье, фартук, линии лица, камень, украшения
 const vec3 PART[10] = vec3[](
@@ -56,6 +57,9 @@ void fragment() {
 	// Подол тает в ничто, граница медленно дышит
 	float hem = smoothstep(0.10, 0.95, UV.y + (flow - 0.5) * 0.55);
 	if (melt > front || hem < 0.03) {
+		discard;
+	}
+	if (is_line && eyes_open > 0.5 && UV2.y > 0.65) {
 		discard;
 	}
 

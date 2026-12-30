@@ -33,26 +33,28 @@ func play(player: Player, hud: Control, camera_input: Node) -> void:
 	clips.speed_scale = 0.0
 	clips.play(ANIMATION, 0.0)
 	clips.seek(0.0, true)
+	_player.face.show_emotion(&"blink", 0.0, 0.0)
 
 	_move_camera(0.0)
 	MusicBrain.play_story_music(3.0)
 	while SceneManager.is_transitioning():
 		await get_tree().process_frame
 
-	set_process_input(true)
+	_start_input()
 	_tween = create_tween()
 	_tween.tween_property(_black, "color:a", 0.0, 1.8).set_trans(Tween.TRANS_SINE)
-	_tween.parallel().tween_property(_skip, "modulate:a", 1.0, 0.6).set_delay(1.2)
 	_tween.parallel().tween_method(_move_camera, 0.0, 1.0, hold_time + animation.length).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.parallel().tween_callback(clips.set_speed_scale.bind(1.0)).set_delay(hold_time)
 	for cue: Array in [[2.4, cloth_sound], [3.5, step_sound], [4.5, step_sound]]:
 		_tween.parallel().tween_callback(AudioManager.play_sfx_3d.bind(cue[1], _player.global_position, true, -4.0)).set_delay(hold_time + cue[0])
+	_tween.parallel().tween_callback(_player.face.calm.bind(0.5)).set_delay(hold_time + 0.5)
 	_tween.tween_callback(tree.set_active.bind(true))
 	_return_to_game()
 	await _done
 
 	clips.speed_scale = speed
 	tree.active = true
+	_player.face.calm()
 	_give_back()
 
 

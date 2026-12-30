@@ -29,6 +29,8 @@ const MAP_UPDATE := 0.1
 
 var _prints: Array[Decal] = []
 var _born: Array[float] = []
+var _grounds: Array[Node3D] = [] ## Платформа под следом, null — неподвижная земля
+var _places: Array[Transform3D] = [] ## Место следа относительно платформы
 var _next := 0
 var _center := Vector3.ZERO
 var _walkers: Dictionary[int, Dictionary] = {}
@@ -56,6 +58,8 @@ func _ready() -> void:
 		add_child(decal)
 		_prints.append(decal)
 		_born.append(-LIFE)
+		_grounds.append(null)
+		_places.append(Transform3D.IDENTITY)
 
 
 func _process(delta: float) -> void:
@@ -66,6 +70,7 @@ func _process(delta: float) -> void:
 			var left := LIFE - (_now - _born[i])
 			_prints[i].visible = left > 0.0
 			_prints[i].modulate.a = OPACITY * clampf(left / FADE, 0.0, 1.0)
+			_ride(i)
 	_map_wait -= delta
 	if _map_dirty and _map_wait <= 0.0:
 		_map_dirty = false
@@ -90,11 +95,20 @@ func _physics_process(_delta: float) -> void:
 func stamp(body: CharacterBody3D, kind: Kind) -> void:
 	if body.global_position.distance_squared_to(_center) > MAX_DISTANCE_SQ:
 		return
+	var ground := _ground_of(body, null)
 	var normal := body.get_floor_normal() if body.is_on_floor() else Vector3.UP
 	var forward := normal.cross(Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)).normalized()
 	var scale: float = body.footprint_scale * randf_range(0.8, 1.1)
-	_put_print(kind, body.global_position, forward, normal, scale, Vector2(randf_range(0.8, 1.15), 1.0))
-	_press_grass(body.global_position, SIZES[kind].x * scale * 0.5 + 0.3)
+	_put_print(kind, body.global_position, forward, normal, scale, ground, Vector2(randf_range(0.8, 1.15), 1.0))
+	if not ground:
+		_press_grass(body.global_position, SIZES[kind].x * scale * 0.5 + 0.3)
+
+
+## Платформа рассыпалась: следы на ней тоже
+func wipe(ground: Node3D) -> void:
+	for i in MAX_PRINTS:
+		if _grounds[i] == ground:
+			_prints[i].visible = false
 
 
 ## Новый уровень начинается без чужих следов
@@ -111,33 +125,66 @@ func _track(body: CharacterBody3D, center: Vector3) -> void:
 	if kind == Kind.NONE or kind == Kind.BLOB:
 		return
 	var at := body.global_position
-	var walker: Dictionary = _walkers.get_or_add(body.get_instance_id(), {"at": at, "side": 1.0})
+	var walker: Dictionary = _walkers.get_or_add(body.get_instance_id(), {"at": at, "side": 1.0, "ground": null})
 	if not body.is_on_floor() or at.distance_squared_to(center) > MAX_DISTANCE_SQ:
 		return
+	# Шаги меряем относительно платформы: если едет она, а не герой, следов нет
+	var ground := _ground_of(body, walker["ground"] if is_instance_valid(walker["ground"]) else null)
+	var local := ground.global_transform.affine_inverse() * at if ground else at
+	if ground != walker["ground"]:
+		walker["ground"] = ground
+		walker["at"] = local
+		return
 	var scale: float = body.footprint_scale
-	var move: Vector3 = at - walker["at"]
+	var move: Vector3 = local - walker["at"]
+	if ground:
+		move = ground.global_basis * move
 	var normal := body.get_floor_normal()
 	move -= normal * move.dot(normal)
 	if move.length() < STRIDES[kind] * scale:
 		return
-	walker["at"] = at
+	walker["at"] = local
 	walker["side"] *= -1.0
 	var forward := move.normalized()
 	var place: Vector3 = at + normal.cross(forward) * SPREADS[kind] * scale * walker["side"]
-	_put_print(kind, place, forward, normal, scale)
+	_put_print(kind, place, forward, normal, scale, ground)
 	if kind == Kind.BOOT and walker["side"] < 0.0:
 		_prints[_next - 1].texture_albedo = BOOT_RIGHT
-	_press_grass(place, SIZES[kind].x * scale * 0.5 + 0.3)
+	if not ground:
+		_press_grass(place, SIZES[kind].x * scale * 0.5 + 0.3)
 
 
-func _put_print(kind: int, place: Vector3, forward: Vector3, normal: Vector3, scale: float, stretch := Vector2.ONE) -> void:
+## Подвижная платформа под ногами. Стоящий на месте не сталкивается с полом заново: помним прежнюю
+func _ground_of(body: CharacterBody3D, known: Node3D) -> Node3D:
+	for i in body.get_slide_collision_count():
+		var hit := body.get_slide_collision(i)
+		if hit.get_normal().y > 0.7:
+			return hit.get_collider() as AnimatableBody3D
+	return known
+
+
+## След едет вместе с платформой
+func _ride(index: int) -> void:
+	if _grounds[index] == null:
+		return
+	if not is_instance_valid(_grounds[index]):
+		_prints[index].visible = false
+		return
+	_prints[index].global_transform = _grounds[index].get_global_transform_interpolated() * _places[index]
+
+
+func _put_print(kind: int, place: Vector3, forward: Vector3, normal: Vector3, scale: float, ground: Node3D, stretch := Vector2.ONE) -> void:
 	var decal := _prints[_next]
+	var index := _next
 	_born[_next] = _now
 	_next = (_next + 1) % MAX_PRINTS
 	decal.texture_albedo = TEXTURES[kind]
 	decal.size = Vector3(SIZES[kind].x * scale * stretch.x, 0.5, SIZES[kind].y * scale * stretch.y)
 	# Верх картинки у Decal смотрит на -Z
 	decal.global_transform = Transform3D(Basis(normal.cross(-forward), normal, -forward), place)
+	_grounds[index] = ground
+	if ground:
+		_places[index] = ground.global_transform.affine_inverse() * decal.global_transform
 	decal.modulate.a = OPACITY
 	decal.visible = true
 

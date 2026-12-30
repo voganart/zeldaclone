@@ -10,6 +10,8 @@ uniform sampler2D cracks : hint_default_white, filter_linear_mipmap, repeat_enab
 uniform vec3 dust : source_color = vec3(0.6, 0.48, 0.36);
 uniform vec3 dust_shade : source_color = vec3(0.36, 0.25, 0.21);
 
+uniform float fire = 1.0; // Подсветка жаром, 0 - просто пыль
+
 varying float age;
 varying float seed;
 varying vec3 body;
@@ -55,7 +57,7 @@ void fragment() {
 	float lit = step(0.0, n.y) * mix(0.3, 1.0, step(0.62, length(body * vec3(1.0, 1.15, 1.0))));
 	ALBEDO = mix(dust_shade, dust, lit);
 	// Первые мгновения клубы подсвечены жаром из центра
-	EMISSION = WARM * step(0.25, inward) * (1.0 - smoothstep(0.08, 0.4, time)) * 0.3;
+	EMISSION = WARM * fire * step(0.25, inward) * (1.0 - smoothstep(0.08, 0.4, time)) * 0.3;
 }
 
 void light() {

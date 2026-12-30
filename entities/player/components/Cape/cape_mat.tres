@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://d24vsktumppkg"]
 
 [ext_resource type="Material" uid="uid://dmrecklaxbldq" path="res://assets/_master/x-ray_mat.tres" id="1_70hr8"]
 [ext_resource type="Shader" uid="uid://cjpfd2tbkieq0" path="res://assets/shaders/toonShader.gdshader" id="2_4eg5w"]
@@ -30,6 +30,7 @@ shader_parameter/clamp_diffuse_to_max = true
 shader_parameter/cuts = 4
 shader_parameter/wrap = 0.1000000997499999
 shader_parameter/steepness = 3.000000095
+shader_parameter/band_softness = 0.45
 shader_parameter/use_attenuation = true
 shader_parameter/use_specular = true
 shader_parameter/specular_strength = 0.005

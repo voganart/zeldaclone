@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="1_nqkxy"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/NestHouse.res" id="2_wjcnw"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="3_nuoux"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/NestHouse_outline.res" id="4_1b6x6"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/NestHouseGlow.res" id="5_rssuu"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_vjju3"]
+height = 2.9
+radius = 1.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cpjgk"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.62, 0.2, 1)
+
+[node name="NestHouse" type="StaticBody3D" unique_id=874978248]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=219257466]
+material_override = ExtResource("1_nqkxy")
+mesh = ExtResource("2_wjcnw")
+instance_shader_parameters/cut_kind = 1
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=211778659]
+material_override = ExtResource("3_nuoux")
+cast_shadow = 0
+mesh = ExtResource("4_1b6x6")
+instance_shader_parameters/cut_kind = 1
+
+[node name="Floor" type="CollisionShape3D" parent="." unique_id=1658590228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("CylinderShape3D_vjju3")
+
+[node name="Glow" type="MeshInstance3D" parent="." unique_id=1850814699]
+material_override = SubResource("StandardMaterial3D_cpjgk")
+cast_shadow = 0
+mesh = ExtResource("5_rssuu")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=376027779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 2)
+light_color = Color(1, 0.65, 0.3, 1)
+light_energy = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 35.0
+omni_range = 4.0

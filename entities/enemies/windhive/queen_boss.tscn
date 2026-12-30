@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/windhive/queen_boss.gd" id="1"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/queen.tscn" id="2"]
+[ext_resource type="Resource" path="res://entities/enemies/windhive/queen_phases/phase_1.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/enemies/windhive/queen_phases/phase_2.tres" id="p2"]
+[ext_resource type="Resource" path="res://entities/enemies/windhive/queen_phases/phase_3.tres" id="p3"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/zhuzhulaec_minion.tscn" id="minion"]
+[ext_resource type="PackedScene" path="res://ui/health_component/HealthComponent.tscn" id="hp"]
+[ext_resource type="PackedScene" path="res://vfx/hit_flash/HitFlash.tscn" id="flash"]
+[ext_resource type="PackedScene" path="res://entities/enemies/boss/boss_health_bar.tscn" id="bar"]
+[ext_resource type="Shader" path="res://entities/enemies/windhive/queen_marker.gdshader" id="marker"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 1.6
+height = 4.4
+
+[sub_resource type="ShaderMaterial" id="MarkerMat"]
+render_priority = 5
+shader = ExtResource("marker")
+
+[sub_resource type="PlaneMesh" id="MarkerMesh"]
+size = Vector2(1, 1)
+
+[node name="QueenBoss" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 72
+script = ExtResource("1")
+phases = Array[Resource]([ExtResource("p1"), ExtResource("p2"), ExtResource("p3")])
+minion_scene = ExtResource("minion")
+
+[node name="Components" type="Node" parent="."]
+
+[node name="HealthComponent" parent="Components" instance=ExtResource("hp")]
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+shape = SubResource("Capsule")
+
+[node name="HitFlash" parent="." instance=ExtResource("flash")]
+mesh_path = NodePath("../Model/Queen/Skeleton3D/Body")
+extra_meshes = Array[NodePath]([NodePath("../Model/Queen/Skeleton3D/Mask"), NodePath("../Model/Queen/Skeleton3D/Shell_L1"), NodePath("../Model/Queen/Skeleton3D/Shell_L1_cracked"), NodePath("../Model/Queen/Skeleton3D/Shell_L2"), NodePath("../Model/Queen/Skeleton3D/Shell_L2_cracked"), NodePath("../Model/Queen/Skeleton3D/Shell_L3"), NodePath("../Model/Queen/Skeleton3D/Shell_L3_cracked"), NodePath("../Model/Queen/Skeleton3D/Shell_R1"), NodePath("../Model/Queen/Skeleton3D/Shell_R1_cracked"), NodePath("../Model/Queen/Skeleton3D/Shell_R2"), NodePath("../Model/Queen/Skeleton3D/Shell_R2_cracked"), NodePath("../Model/Queen/Skeleton3D/Shell_R3"), NodePath("../Model/Queen/Skeleton3D/Shell_R3_cracked")])
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("MarkerMat")
+cast_shadow = 0
+mesh = SubResource("MarkerMesh")
+
+[node name="BossHealthBar" parent="." instance=ExtResource("bar")]
+name_key = &"boss_queen"
+fallback_name = "Королева жужулайцев"

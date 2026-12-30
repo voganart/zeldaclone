@@ -4,19 +4,27 @@ extends Node
 @export var transition_duration: float = 4.0 # Время перехода
 @export var overlap_ratio: float = 0.4 # Нахлест (0.4 = 40% времени играют оба)
 
-# Длительность звучания музыки
-@export var music_interval_min: float = 25.0
-@export var music_interval_max: float = 45.0
+# Исследование: музыка звучит, уходит, молчит и возвращается
+@export var music_interval_min: float = 60.0
+@export var music_interval_max: float = 90.0
+@export var silence_interval_min: float = 45.0
+@export var silence_interval_max: float = 90.0
+@export var silence_fade: float = 7.0 # Уход в тишину
 
-# Длительность тишины
-@export var silence_interval_min: float = 8.0
-@export var silence_interval_max: float = 15.0
+# После боя мелодия не врывается сразу
+@export var after_combat_silence_min: float = 20.0
+@export var after_combat_silence_max: float = 35.0
 
 @export var combat_cooldown_time: float = 3.0
 
 # Громкость
 const VOL_ON: float = 0.0
 const VOL_OFF: float = -80.0
+
+const PHRASE := 8.0 # Все слои — 120 ударов в минуту: четыре такта длятся 8 секунд
+const SEGMENTS := 2 # Сколько аранжировок сменяется, пока музыка звучит
+
+const LevelAmbience := preload("res://common/components/ambience/level_ambience.gd")
 
 # --- ПУТИ К ФАЙЛАМ ---
 const MUSIC_PATH = "res://assets/audio/music/"
@@ -31,9 +39,11 @@ const STORY_STREAM := preload("res://assets/audio/music/vabita_lullaby.ogg")
 
 # --- СОСТОЯНИЕ ---
 enum MusicState { MENU, LOADING, STORY, EXPLORE, COMBAT }
-var current_state = MusicState.MENU
+var current_state = MusicState.MENU:
+	set(value):
+		current_state = value
+		_ambience.story = value == MusicState.STORY
 
-# Добавили SILENCE в список вариантов
 enum ExploreArrangement { CALM_ONLY, BASE_ONLY, FULL_MIX, SILENCE }
 var current_arrangement = ExploreArrangement.CALM_ONLY
 
@@ -43,6 +53,9 @@ var is_playing: bool = false
 var _set := ""
 var _story: AudioStreamPlayer
 var _story_tween: Tween
+var _ambience := LevelAmbience.new()
+var _segments_left := 0
+var _segment_time := 0.0
 
 # Таймеры и Твины
 var arrangement_timer: Timer
@@ -56,6 +69,7 @@ func _ready():
 	
 	arrangement_timer = Timer.new()
 	arrangement_timer.one_shot = true
+	arrangement_timer.ignore_time_scale = true
 	arrangement_timer.timeout.connect(_on_arrangement_timer_timeout)
 	add_child(arrangement_timer)
 	
@@ -64,6 +78,7 @@ func _ready():
 	combat_exit_timer.timeout.connect(_on_combat_cooldown_ended)
 	add_child(combat_exit_timer)
 	
+	add_child(_ambience)
 	_setup_players()
 	call_deferred("_init_default_music_state")
 
@@ -99,8 +114,7 @@ func play_level_music():
 	# Старт уровня: Calm
 	current_arrangement = ExploreArrangement.CALM_ONLY
 	_fade_to_volumes(VOL_OFF, VOL_ON, VOL_OFF, 2.0)
-	
-	arrangement_timer.start(randf_range(music_interval_min, music_interval_max)) 
+	_start_music_part()
 
 ## Колыбельная Вабиты для сюжетных сцен: музыка уровня молчит, пока не позовут play_level_music
 func play_story_music(fade_time: float = 2.0) -> void:
@@ -152,7 +166,7 @@ func _enter_combat_mode():
 	if current_state == MusicState.COMBAT: return
 	print("MusicBrain: !!! COMBAT !!!")
 	current_state = MusicState.COMBAT
-	arrangement_timer.set_paused(true)
+	arrangement_timer.stop()
 	# Вход в бой резкий, без нахлеста
 	_fade_to_volumes(VOL_OFF, VOL_OFF, VOL_ON, 0.5, false) 
 
@@ -165,63 +179,61 @@ func _exit_combat_mode():
 	print("MusicBrain: Back to Explore")
 	current_state = MusicState.EXPLORE
 	
-	arrangement_timer.set_paused(false)
-	if arrangement_timer.is_stopped():
-		arrangement_timer.start(1.0) # Сразу переходим к решению, что играть дальше
-	
-	# Восстанавливаем звук
-	_apply_current_exploration_arrangement(3.0)
+	_start_silence(randf_range(after_combat_silence_min, after_combat_silence_max), 3.0)
 
 # --- ГЛАВНАЯ ЛОГИКА ВЫБОРА МУЗЫКИ ---
+
+func _start_music_part() -> void:
+	_segments_left = SEGMENTS
+	_segment_time = randf_range(music_interval_min, music_interval_max) / SEGMENTS
+	arrangement_timer.start(_segment_time)
+
+func _start_silence(duration: float, fade_time: float) -> void:
+	print("MusicBrain: Silence ", snappedf(duration, 0.1))
+	current_arrangement = ExploreArrangement.SILENCE
+	_apply_current_exploration_arrangement(fade_time)
+	arrangement_timer.start(_to_phrase(fade_time + duration))
+
+# Сдвигает ожидание к ближайшему началу музыкальной фразы. Слои крутятся и в тишине, счёт не сбивается
+func _to_phrase(time: float) -> float:
+	var position: float = players["Base"].get_playback_position()
+	return snappedf(position + time, PHRASE) - position
+
 func _on_arrangement_timer_timeout():
 	if current_state != MusicState.EXPLORE: return
 	
+	if current_arrangement == ExploreArrangement.SILENCE:
+		_start_music_part()
+	else:
+		_segments_left -= 1
+		if _segments_left == 0:
+			_start_silence(randf_range(silence_interval_min, silence_interval_max), silence_fade)
+			return
+		# Последняя часть кончается так, чтобы затухание легло на конец фразы
+		var wait := _segment_time
+		if _segments_left == 1:
+			wait = _to_phrase(_segment_time + silence_fade) - silence_fade
+		arrangement_timer.start(wait)
+	
 	if is_first_transition_pending:
 		# Первый переход всегда в BASE для динамики
-		print("MusicBrain: Scenario -> BASE")
 		is_first_transition_pending = false
 		current_arrangement = ExploreArrangement.BASE_ONLY
 	else:
-		# Выбираем новую аранжировку с учетом весов
-		var new_arr = current_arrangement
-		# Пытаемся не повторяться (но для Тишины можно сделать исключение, если надо)
-		var attempts = 0
-		while new_arr == current_arrangement and attempts < 5:
-			new_arr = _pick_weighted_arrangement()
-			attempts += 1
-		
-		current_arrangement = new_arr
-		print("MusicBrain: Cycle -> ", ExploreArrangement.keys()[current_arrangement])
-
-	# Применяем
+		current_arrangement = _pick_arrangement()
+	print("MusicBrain: Cycle -> ", ExploreArrangement.keys()[current_arrangement])
 	_apply_current_exploration_arrangement(transition_duration)
-	
-	# Выбираем время следующего таймера
-	if current_arrangement == ExploreArrangement.SILENCE:
-		# Если выпала тишина, пауза короче (8-15 сек)
-		arrangement_timer.start(randf_range(silence_interval_min, silence_interval_max))
-	else:
-		# Если играет музыка, играем дольше (25-45 сек)
-		arrangement_timer.start(randf_range(music_interval_min, music_interval_max))
 
-# Функция вероятностей (Шансы тут!)
-func _pick_weighted_arrangement() -> int:
-	var roll = randf() # Число от 0.0 до 1.0
-	
-	# Настройка шансов (сумма должна быть 1.0)
-	# Calm:    40% (0.00 - 0.40)
-	# Silence: 30% (0.40 - 0.70)
-	# Base:    20% (0.70 - 0.90)
-	# Mix:     10% (0.90 - 1.00)
-	
-	if roll < 0.40:
-		return ExploreArrangement.CALM_ONLY
-	elif roll < 0.70:
-		return ExploreArrangement.SILENCE
-	elif roll < 0.90:
-		return ExploreArrangement.BASE_ONLY
-	else:
-		return ExploreArrangement.FULL_MIX
+# Случайная аранжировка, кроме нынешней. Веса: Calm 4, Base 2, Mix 1
+func _pick_arrangement() -> ExploreArrangement:
+	var choices: Array[ExploreArrangement] = []
+	for choice: Array in [
+		[ExploreArrangement.CALM_ONLY, 4], [ExploreArrangement.BASE_ONLY, 2], [ExploreArrangement.FULL_MIX, 1]
+	]:
+		if choice[0] != current_arrangement:
+			for i in choice[1]:
+				choices.append(choice[0])
+	return choices.pick_random()
 
 func _apply_current_exploration_arrangement(fade_time: float):
 	match current_arrangement:
@@ -277,6 +289,7 @@ func _fade_to_volumes(base_vol: float, calm_vol: float, combat_vol: float, durat
 		active_tween.kill()
 	
 	active_tween = create_tween().set_parallel()
+	active_tween.tween_interval(duration) # Без единого шага твин ругается, когда громкость уже нужная
 	
 	_tween_single_track(players.get("Base"), base_vol, duration, use_overlap)
 	_tween_single_track(players.get("Calm"), calm_vol, duration, use_overlap)

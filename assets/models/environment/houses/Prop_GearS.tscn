@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/houses/meshes/Prop_GearS.res" id="mesh"]
+
+[node name="Prop_GearS" type="MeshInstance3D"]
+mesh = ExtResource("mesh")
+cast_shadow = 0
+visibility_range_end = 35.0
+visibility_range_end_margin = 5.0

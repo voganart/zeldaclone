@@ -35,6 +35,24 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="shield"]
+bg_color = Color(1, 0.76, 0.24, 0.82)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.95, 0.68, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+shadow_color = Color(1, 0.72, 0.2, 0.35)
+shadow_size = 6
+
 [node name="BossHealthBar" type="CanvasLayer"]
 script = ExtResource("1")
 
@@ -97,24 +115,32 @@ step = 0.001
 value = 1.0
 show_percentage = false
 
+[node name="Shield" type="Panel" parent="Root/Box/Bars"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("shield")
+
 [node name="Tick1" type="ColorRect" parent="Root/Box/Bars"]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.66
-anchor_right = 0.66
+anchor_left = 0.6667
+anchor_right = 0.6667
 anchor_bottom = 1.0
-offset_left = -1.5
-offset_right = 1.5
+offset_left = -2.5
+offset_right = 2.5
 mouse_filter = 2
 color = Color(0.09, 0.07, 0.12, 0.9)
 
 [node name="Tick2" type="ColorRect" parent="Root/Box/Bars"]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.33
-anchor_right = 0.33
+anchor_left = 0.3333
+anchor_right = 0.3333
 anchor_bottom = 1.0
-offset_left = -1.5
-offset_right = 1.5
+offset_left = -2.5
+offset_right = 2.5
 mouse_filter = 2
 color = Color(0.09, 0.07, 0.12, 0.9)

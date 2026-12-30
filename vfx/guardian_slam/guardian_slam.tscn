@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vfx/VfxGroundSlam/vfx_ground_slam.tscn" id="base"]
+[ext_resource type="Script" path="res://vfx/guardian_slam/guardian_slam.gd" id="script"]
+[ext_resource type="Shader" path="res://vfx/guardian_slam/guardian_ground.gdshader" id="sh_ground"]
+[ext_resource type="Shader" path="res://vfx/VfxGroundSlam/slam_rock.gdshader" id="sh_rock"]
+[ext_resource type="Shader" path="res://vfx/VfxGroundSlam/slam_puff.gdshader" id="sh_puff"]
+[ext_resource type="Texture2D" path="res://vfx/VfxGroundSlam/slam_cracks.png" id="cracks"]
+[ext_resource type="ArrayMesh" path="res://vfx/guardian_slam/guardian_spike.obj" id="spike"]
+[ext_resource type="ArrayMesh" path="res://vfx/VfxGroundSlam/slam_chunk.obj" id="chunk"]
+
+[sub_resource type="ShaderMaterial" id="Mat_ground"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_ground")
+shader_parameter/cracks = ExtResource("cracks")
+
+[sub_resource type="MultiMesh" id="Multi_slabs"]
+transform_format = 1
+use_custom_data = true
+instance_count = 27
+mesh = ExtResource("spike")
+
+[sub_resource type="ShaderMaterial" id="Mat_slabs"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_rock")
+shader_parameter/stone = Color(0.47, 0.45, 0.45, 1)
+shader_parameter/stone_dark = Color(0.2, 0.17, 0.17, 1)
+
+[sub_resource type="MultiMesh" id="Multi_debris"]
+transform_format = 1
+use_custom_data = true
+instance_count = 22
+mesh = ExtResource("chunk")
+
+[sub_resource type="ShaderMaterial" id="Mat_debris"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_rock")
+shader_parameter/flying = true
+shader_parameter/stone = Color(0.47, 0.45, 0.45, 1)
+shader_parameter/stone_dark = Color(0.2, 0.17, 0.17, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_dust"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("sh_puff")
+shader_parameter/cracks = ExtResource("cracks")
+shader_parameter/dust = Color(0.5, 0.45, 0.42, 1)
+shader_parameter/dust_shade = Color(0.27, 0.22, 0.22, 1)
+
+[node name="GuardianSlam" instance=ExtResource("base")]
+script = ExtResource("script")
+default_radius = 2.5
+light_energy = 3.5
+
+[node name="Cracks" parent="." index="1"]
+material_override = SubResource("Mat_ground")
+
+[node name="Slabs" parent="." index="3"]
+material_override = SubResource("Mat_slabs")
+multimesh = SubResource("Multi_slabs")
+
+[node name="Debris" parent="." index="4"]
+material_override = SubResource("Mat_debris")
+multimesh = SubResource("Multi_debris")
+
+[node name="DustRing" parent="." index="5"]
+material_override = SubResource("Mat_dust")
+
+[node name="Sparks" parent="." index="6"]
+amount = 26

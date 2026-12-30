@@ -1,0 +1,395 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/hub.gd" id="hub"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Island.tscn" id="Island"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_House.tscn" id="House"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Hearth.tscn" id="Hearth"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Chair.tscn" id="Chair"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Stall.tscn" id="Stall"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Fence.tscn" id="Fence"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_FenceBroken.tscn" id="FenceBroken"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Bed.tscn" id="Bed"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Bench.tscn" id="Bench"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Lantern.tscn" id="Lantern"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_DeadTree.tscn" id="DeadTree"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Plants.tscn" id="Plants"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Withered.tscn" id="Withered"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Sprouts.tscn" id="Sprouts"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/hub/Hub_Drift.tscn" id="Drift"]
+[ext_resource type="Material" path="res://assets/models/environment/hub/materials/Mat_hub_flame.tres" id="flame"]
+[ext_resource type="Material" path="res://assets/models/environment/hub/materials/Mat_hub_stone.tres" id="stone"]
+[ext_resource type="PackedScene" path="res://levels/components/LevelPortal/LevelPortal.tscn" id="portal"]
+[ext_resource type="PackedScene" path="res://entities/interactive/MemoryNode/MemoryNode.tscn" id="altar"]
+[ext_resource type="PackedScene" path="res://entities/npc/memory_keeper/memory_keeper.tscn" id="keeper"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="hud"]
+[ext_resource type="Script" path="res://common/utils/occlusion_fader.gd" id="occ"]
+[ext_resource type="PackedScene" path="res://levels/components/Environment/environment_system.tscn" id="env"]
+[ext_resource type="Shader" path="res://assets/shaders/sky_gradient.gdshader" id="sky"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="pch"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="pc"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="tween"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="noise"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="shaker"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="cam_in"]
+[ext_resource type="PackedScene" path="res://entities/environment/trees_generated/Tree1.tscn" id="Tree1"]
+[ext_resource type="PackedScene" path="res://entities/environment/trees_generated/Tree2.tscn" id="Tree2"]
+[ext_resource type="PackedScene" path="res://entities/environment/trees_generated/Bush1.tscn" id="Bush1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_004.res" id="r004"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_006.res" id="r006"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_003.res" id="r003"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_005.res" id="r005"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_010.res" id="r010"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_016.res" id="r016"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/rocks-meshes/rocks_Cube_125.res" id="r125"]
+[ext_resource type="PackedScene" path="res://levels/components/HubIntro/HubIntro.tscn" id="hub_intro"]
+
+[sub_resource type="Gradient" id="sun"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 0.74, 0.46, 1)
+
+[sub_resource type="Gradient" id="top"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.33, 0.41, 0.68, 1)
+
+[sub_resource type="Gradient" id="hor"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 0.68, 0.46, 1)
+
+[sub_resource type="Gradient" id="bot"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.55, 0.38, 0.45, 1)
+
+[sub_resource type="Gradient" id="cl"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 0.84, 0.7, 1)
+
+[sub_resource type="Gradient" id="cs"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.56, 0.44, 0.6, 1)
+
+[sub_resource type="Curve" id="energy"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1.35), 0.0, 0.0, 0, 0]
+point_count = 1
+
+[sub_resource type="ShaderMaterial" id="skymat"]
+shader = ExtResource("sky")
+shader_parameter/sky_top_color = Color(0.33, 0.41, 0.68, 1)
+shader_parameter/sky_horizon_color = Color(1, 0.68, 0.46, 1)
+shader_parameter/sky_bottom_color = Color(0.55, 0.38, 0.45, 1)
+shader_parameter/horizon_curve = 0.6
+shader_parameter/stars_intensity = 0.0
+shader_parameter/stars_speed = 2.0
+shader_parameter/stars_density = 0.026
+
+[sub_resource type="Sky" id="skyres"]
+sky_material = SubResource("skymat")
+
+[sub_resource type="Environment" id="envres"]
+background_mode = 2
+sky = SubResource("skyres")
+ambient_light_source = 3
+tonemap_mode = 2
+ssr_enabled = true
+ssao_enabled = true
+ssao_radius = 0.5
+ssao_intensity = 3.0
+ssao_power = 3.2153225
+ssil_enabled = true
+ssil_intensity = 2.0
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.25
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.008
+volumetric_fog_albedo = Color(1, 0.82, 0.68, 1)
+volumetric_fog_sky_affect = 0.4
+adjustment_enabled = true
+adjustment_contrast = 1.15
+
+[sub_resource type="QuadMesh" id="flameq"]
+material = ExtResource("flame")
+size = Vector2(0.7, 0.85)
+center_offset = Vector3(0, 0.4, 0)
+
+[sub_resource type="Resource" id="tw"]
+script = ExtResource("tween")
+
+[sub_resource type="Resource" id="ns"]
+script = ExtResource("noise")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[node name="Hub" type="Node3D" node_paths=PackedStringArray("keeper", "gifts", "intro", "player_start", "phantom_camera", "hud")]
+script = ExtResource("hub")
+keeper = NodePath("MemoryKeeper")
+gifts = NodePath("Gifts")
+intro = NodePath("HubIntro")
+player_scene = ExtResource("player")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="Island" parent="." instance=ExtResource("Island")]
+
+[node name="Plants" parent="." instance=ExtResource("Plants")]
+
+[node name="House" parent="." instance=ExtResource("House")]
+transform = Transform3D(0.30902, 0, 0.95106, 0, 1, 0, -0.95106, 0, 0.30902, -9.2, 0, 1.5)
+
+[node name="Hearth" parent="House" instance=ExtResource("Hearth")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.2, -1.75)
+
+[node name="Flame" type="MeshInstance3D" parent="House/Hearth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0.12)
+cast_shadow = 0
+mesh = SubResource("flameq")
+
+[node name="Fire" type="OmniLight3D" parent="House/Hearth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.75)
+light_color = Color(1, 0.56, 0.25, 1)
+light_energy = 2.6
+omni_range = 6.5
+omni_attenuation = 1.3
+
+[node name="Chair" parent="House" instance=ExtResource("Chair")]
+transform = Transform3D(-0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, -0.90631, 0.95, 0.23, -0.55)
+
+[node name="Garden" type="Node3D" parent="."]
+
+[node name="Bed1" parent="Garden" instance=ExtResource("Bed")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -6.4, 0, 9.2)
+
+[node name="Bed2" parent="Garden" instance=ExtResource("Bed")]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, -5.2, 0, 7.2)
+
+[node name="Bed3" parent="Garden" instance=ExtResource("Bed")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -8.4, 0, 7.4)
+
+[node name="Withered1" parent="Garden" instance=ExtResource("Withered")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -6.4, 0, 9.2)
+
+[node name="Withered3" parent="Garden" instance=ExtResource("Withered")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -8.4, 0, 7.4)
+
+[node name="Fence1" parent="Garden" instance=ExtResource("Fence")]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -6.2, 0.05, 11.1)
+
+[node name="Fence2" parent="Garden" instance=ExtResource("FenceBroken")]
+transform = Transform3D(0.78801, 0, 0.61566, 0, 1, 0, -0.61566, 0, 0.78801, -8.7, 0.05, 10.2)
+
+[node name="Fence3" parent="Garden" instance=ExtResource("Fence")]
+transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -10.6, 0.05, 8.3)
+
+[node name="DeadTree" parent="Garden" instance=ExtResource("DeadTree")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -12, 0.2, 6.3)
+
+[node name="MemoryKeeper" parent="." instance=ExtResource("keeper")]
+transform = Transform3D(0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, 0.30902, 6.6, 0.02, 0.6)
+
+[node name="Stall" parent="." instance=ExtResource("Stall")]
+transform = Transform3D(0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, 0.30902, 6.6, 0, 0.6)
+
+[node name="Altar" parent="." instance=ExtResource("altar")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.03, 1)
+checkpoint_id = &"hub_altar"
+
+[node name="Portals" type="Node3D" parent="."]
+
+[node name="Portal1" parent="Portals" instance=ExtResource("portal")]
+transform = Transform3D(0.68835, 0, 0.72537, 0, 1, 0, -0.72537, 0, 0.68835, -6.96359, 0, -6.6082)
+level_index = 0
+
+[node name="Portal2" parent="Portals" instance=ExtResource("portal")]
+transform = Transform3D(0.96363, 0, 0.26724, 0, 1, 0, -0.26724, 0, 0.96363, -2.56549, 0, -9.25085)
+level_index = 1
+
+[node name="Portal3" parent="Portals" instance=ExtResource("portal")]
+transform = Transform3D(0.96363, 0, -0.26724, 0, 1, 0, 0.26724, 0, 0.96363, 2.56549, 0, -9.25085)
+level_index = 2
+
+[node name="Portal4" parent="Portals" instance=ExtResource("portal")]
+transform = Transform3D(0.68835, 0, -0.72537, 0, 1, 0, 0.72537, 0, 0.68835, 6.96359, 0, -6.6082)
+level_index = 3
+
+[node name="Gifts" type="Node3D" parent="."]
+
+[node name="Bench" parent="Gifts" instance=ExtResource("Bench")]
+transform = Transform3D(-0.61566, 0, -0.78801, 0, 1, 0, 0.78801, 0, -0.61566, 3.7, 0, 6.1)
+
+[node name="Sprouts" parent="Gifts" instance=ExtResource("Sprouts")]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, -5.2, 0, 7.2)
+
+[node name="Lantern" parent="Gifts" instance=ExtResource("Lantern")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -2.3, 0, 4.6)
+
+[node name="Glow" type="OmniLight3D" parent="Gifts/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.85, 0)
+light_color = Color(1, 0.68, 0.32, 1)
+light_energy = 1.6
+omni_range = 5.0
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Tree1" parent="Trees" instance=ExtResource("Tree1")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 11.6, 0.6, -3.2)
+
+[node name="Tree2" parent="Trees" instance=ExtResource("Tree2")]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, 10.2, 0.3, 7.6)
+
+[node name="Bush1" parent="Trees" instance=ExtResource("Bush1")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 11.6, 0.25, 3.9)
+
+[node name="Bush2" parent="Trees" instance=ExtResource("Bush1")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 8.6, 0.3, 9.2)
+
+[node name="Bush3" parent="Trees" instance=ExtResource("Bush1")]
+transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, 4.6, 0, 10.6)
+
+[node name="Bush4" parent="Trees" instance=ExtResource("Bush1")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -12.4, 0.8, -3.4)
+
+[node name="Bush5" parent="Trees" instance=ExtResource("Bush1")]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -3.4, 0, 11.9)
+
+[node name="Drifting" type="Node3D" parent="."]
+
+[node name="HousePiece" parent="Drifting" instance=ExtResource("Drift")]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -19.5, 1.6, -5.5)
+
+[node name="Rock1" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.75175, 0, 0.27362, 0, 0.8, 0, -0.27362, 0, 0.75175, -15.8, -0.6, -9.5)
+material_override = ExtResource("stone")
+mesh = ExtResource("r004")
+
+[node name="Rock2" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.20521, 0, 0.56382, 0, 0.6, 0, -0.56382, 0, 0.20521, -18.5, 0.6, 3.5)
+material_override = ExtResource("stone")
+mesh = ExtResource("r006")
+
+[node name="Rock3" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(-0.45, 0, 0.77942, 0, 0.9, 0, -0.77942, 0, -0.45, 17.5, -1.2, -7)
+material_override = ExtResource("stone")
+mesh = ExtResource("r004")
+
+[node name="Rock4" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.68937, 0, 0.12155, 0, 0.7, 0, -0.12155, 0, 0.68937, 18.5, 0.8, 2)
+material_override = ExtResource("stone")
+mesh = ExtResource("r006")
+
+[node name="Rock5" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.44995, 0, 0.53623, 0, 0.7, 0, -0.53623, 0, 0.44995, 14, -2, 12.5)
+material_override = ExtResource("stone")
+mesh = ExtResource("r004")
+
+[node name="Rock6" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 2, -2.5, -17)
+material_override = ExtResource("stone")
+mesh = ExtResource("r006")
+
+[node name="Rock7" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -26, -5, -24)
+material_override = ExtResource("stone")
+mesh = ExtResource("r003")
+
+[node name="Rock8" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.91925, 0, 0.77135, 0, 1.2, 0, -0.77135, 0, 0.91925, 25, -7, -22)
+material_override = ExtResource("stone")
+mesh = ExtResource("r005")
+
+[node name="Rock9" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.24311, 0, 1.37873, 0, 1.4, 0, -1.37873, 0, 0.24311, 9, -14, -40)
+material_override = ExtResource("stone")
+mesh = ExtResource("r010")
+
+[node name="Rock10" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(1.2216, 0, 0.44463, 0, 1.3, 0, -0.44463, 0, 1.2216, -48, -16, -52)
+material_override = ExtResource("stone")
+mesh = ExtResource("r016")
+
+[node name="Rock11" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(-0.24311, 0, 1.37873, 0, 1.4, 0, -1.37873, 0, -0.24311, 44, -10, -62)
+material_override = ExtResource("stone")
+mesh = ExtResource("r125")
+
+[node name="Rock12" type="MeshInstance3D" parent="Drifting"]
+transform = Transform3D(0.7, 0, 1.21244, 0, 1.4, 0, -1.21244, 0, 0.7, -8, -20, -85)
+material_override = ExtResource("stone")
+mesh = ExtResource("r016")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.3, 9.4)
+
+[node name="HubIntro" parent="." instance=ExtResource("hub_intro")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("hud")]
+
+[node name="OcclusionManager" type="Node3D" parent="."]
+script = ExtResource("occ")
+
+[node name="EnvironmentSystem" parent="." instance=ExtResource("env")]
+transform = Transform3D(0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, 0.20791, 0, 0, 0)
+time_of_day = 16.1
+sun_color = SubResource("sun")
+sun_energy = SubResource("energy")
+sky_top_color = SubResource("top")
+sky_horizon_color = SubResource("hor")
+sky_bottom_color = SubResource("bot")
+cloud_light_color = SubResource("cl")
+cloud_shadow_color = SubResource("cs")
+
+[node name="WorldEnvironment" parent="EnvironmentSystem" index="0"]
+environment = SubResource("envres")
+
+[node name="CloudManager" parent="EnvironmentSystem" index="3"]
+cloud_count = 40
+cluster_count = 24
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("pch")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("pc")
+follow_mode = 6
+tween_resource = SubResource("tw")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 200
+noise = SubResource("ns")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("shaker")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("cam_in")
+mouse_sensitivity = 0.05
+min_pitch = -60.0
+
+[editable path="EnvironmentSystem"]

@@ -1,5 +1,5 @@
 """Бабушка Вабита: призрак-воспоминание. Скелет взят у Тико целиком (кости и позы покоя те же),
-поэтому ей подходят его анимации. Кисти, рукава и сапожки — из его меша, остальное построено здесь.
+поэтому ей подходят его анимации. Кисти и сапожки — из его меша, остальное построено здесь.
 Лицо смотрит в -Y (в Godot +Z), низ на z=0. Файлы героя только читаются.
   blender -b --python tools/blender/gen_vabita.py
 -> assets/models/characters/vabita/vabita.glb
@@ -24,7 +24,6 @@ OUT = os.path.join(CHAR_DIR, "vabita", "vabita.glb")
 # Порядок совпадает с цветами в vabita.gdshader
 SKIN, BLUSH, HAIR, SHAWL, TRIM, DRESS, APRON, LINE, STONE, GOLD = range(10)
 PARTS = 16
-HERO_CUFF = (6, 17)      # цвет манжет Тико на палитре
 V = Vector
 
 
@@ -67,7 +66,7 @@ def w_skirt(p):
 
 def w_shawl(p):
     s = "l" if p.x > 0 else "r"
-    arm = 0.80 * smooth((abs(p.x) - 0.15) / 0.24)
+    arm = 0.85 * smooth((abs(p.x) - 0.14) / 0.18)
     low = 0.6 * smooth((0.86 - p.z) / 0.25)
     return {"arm_stretch." + s: arm, "spine_02.x": (1 - arm) * (1 - low), "spine_01.x": (1 - arm) * low}
 
@@ -337,8 +336,9 @@ M.ball(back + V((0, 0.022, 0)), (0.030, 0.026, 0.030), SHAWL, w_torso, 8, 5)
 
 # ------------------------------------------------------------------ шаль: на плечах, уголок на спине, бахрома
 #          t     бок    перед    зад     z бок   z перед z зад
-SHAWL_T = [(0.00, 0.135, -0.120, 0.130, 1.100, 1.050, 1.120), (0.18, 0.225, -0.185, 0.215, 1.095, 1.020, 1.080), (0.42, 0.340, -0.232, 0.275, 1.075, 0.960, 0.985),
-           (0.66, 0.432, -0.250, 0.298, 1.005, 0.895, 0.850), (0.86, 0.484, -0.252, 0.298, 0.915, 0.850, 0.715), (1.00, 0.508, -0.250, 0.290, 0.850, 0.825, 0.615)]
+# Бок лежит поверх плеча и кончается выше локтя: рука выходит из-под края и не протыкает накидку
+SHAWL_T = [(0.00, 0.135, -0.120, 0.130, 1.100, 1.050, 1.120), (0.18, 0.225, -0.185, 0.215, 1.095, 1.020, 1.080), (0.42, 0.330, -0.232, 0.275, 1.070, 0.978, 0.985),
+           (0.66, 0.385, -0.250, 0.298, 1.035, 0.931, 0.850), (0.86, 0.408, -0.252, 0.298, 1.000, 0.910, 0.715), (1.00, 0.420, -0.250, 0.290, 0.980, 0.885, 0.615)]
 SH = 40
 
 
@@ -360,7 +360,7 @@ for t, inset, drop in ((1.0, 0.09, 0), (1.0, 0.0, 1), (0.90, 0, 0), (0.76, 0, 0)
     for i in range(SH):
         p = shawl_pt(math.tau * i / SH, t, inset)
         if drop and i % 2:
-            p.z -= 0.052
+            p.z -= 0.040
         ring.append(p)
         tooth.append(0.75 if drop and i % 2 else 1.0)
     rings.append(ring)
@@ -426,28 +426,38 @@ def hero_parts():
     return rig
 
 
+#         t      радиус  сплющен  часть до следующего кольца
+SLEEVE = [(-0.10, 0.060, 1.00, DRESS), (0.06, 0.074, 1.00, DRESS), (0.20, 0.078, 1.00, DRESS), (0.32, 0.077, 1.00, DRESS), (0.41, 0.075, 1.00, DRESS), (0.50, 0.074, 1.00, DRESS),
+          (0.59, 0.077, 1.00, DRESS), (0.69, 0.084, 1.00, DRESS), (0.79, 0.092, 1.00, DRESS), (0.86, 0.097, 1.00, TRIM), (0.95, 0.103, 1.00, TRIM), (0.945, 0.070, 1.00, SHAWL), (0.80, 0.050, 1.00, SHAWL)]
+
+
 def arm(isl, weights, uv):
-    """Рукав до запястья: голое предплечье Тико раздуто в ткань, кисть та же."""
-    s = 1 if isl[0].co.x > 0 else -1
-    a, b = V((s * 0.278, 0.046, 0.959)), V((s * 0.652, 0.033, 0.724))
+    """Кисть Тико, а рукав свой: ровная трубка, которая плавно гнётся в локте. Начало спрятано под накидкой."""
+    side = "l" if isl[0].co.x > 0 else "r"
+    s = 1 if side == "l" else -1
+    a, b = V((s * 0.278, 0.046, 0.959)), V((s * 0.652, 0.033, 0.724))       # плечо и запястье, локоть ровно посередине
     d = (b - a).normalized()
-    ids = {v: k for k, v in enumerate(isl)}
+    u = d.cross(V((0, 1, 0))).normalized()
+    v = d.cross(u)
+    rings = [[a + (b - a) * t + (u * math.cos(k) + v * math.sin(k) * f) * r for k in (math.tau * i / 12 for i in range(12))] for t, r, f, _ in SLEEVE]
+
+    def bend(p):
+        t = (p - a).dot(d) / (b - a).length
+        fore = smooth((t - 0.34) / 0.32)
+        return {"arm_stretch." + side: 1 - fore, "forearm_stretch." + side: fore}
+    M.loft(rings, lambda r, c: SLEEVE[r][3], bend, caps=(False, False))
+
+    ids = {q: k for k, q in enumerate(isl)}
     pts, along = [], []
-    for v in isl:
-        t = (v.co - a).dot(d) / (b - a).length
-        axis = a + d * (v.co - a).dot(d)
-        puff = 1 + 0.42 * smooth((t - 0.30) / 0.25) * (1 - smooth((t - 0.66) / 0.10))
-        p = axis + (v.co - axis) * puff
+    for q in isl:
+        t = (q.co - a).dot(d) / (b - a).length
         grow = 1 + 0.20 * smooth((t - 0.92) / 0.12)                        # кисти чуть крупнее: жесты читаются издалека
-        pts.append(b + (p - b) * grow)
+        pts.append(b + (q.co - b) * grow)
         along.append(t)
-    faces, parts = [], []
-    for f in {f for v in isl for f in v.link_faces}:
-        faces.append([ids[v] for v in f.verts])
-        t = sum(along[ids[v]] for v in f.verts) / len(f.verts)
-        cell = tuple(int(q * 1024 / 51.8) for q in f.loops[0][uv].uv)       # клетка палитры Тико
-        parts.append(SHAWL if cell == HERO_CUFF else (DRESS if t < 0.80 else SKIN))
-    M.add(pts, faces, parts, [weights[v.index] for v in isl])
+    faces = [[ids[q] for q in f.verts] for f in {f for q in isl for f in q.link_faces} if min(along[ids[q]] for q in f.verts) > 0.84]
+    used = sorted({i for f in faces for i in f})
+    new = {i: k for k, i in enumerate(used)}
+    M.add([pts[i] for i in used], [[new[i] for i in f] for f in faces], SKIN, [weights[isl[i].index] for i in used])
 
 
 def boots(isl, weights):

@@ -23,6 +23,7 @@ const ZONES = {
 	"Zone02": {"radius": 20.0, "clumps": 52},
 	"Zone03": {"radius": 17.0, "clumps": 38},
 	"Zone04": {"radius": 17.0, "clumps": 38},
+	"GuardYard": {"radius": 17.0, "clumps": 34},
 	"Zone05": {"radius": 12.0, "clumps": 20},
 	"Zone06": {"radius": 17.0, "clumps": 34},
 }
@@ -35,7 +36,7 @@ const PLANTS = {
 	"Flowers_White": {"range": 60.0, "scale": Vector2(0.8, 1.15), "green": false},
 }
 # Отступ от детей этих узлов уровня
-const CLEARANCE = {"Chests": 2.4, "MemoryNodes": 2.6, "Collectables": 1.1, "Obstacles": 2.2, "Enemies": 1.5}
+const CLEARANCE = {"Chests": 2.4, "MemoryNodes": 2.6, "Collectables": 1.1, "Obstacles": 2.2, "Enemies": 1.5, "GuardYard": 1.5}
 
 var _space: PhysicsDirectSpaceState3D
 var _rng := RandomNumberGenerator.new()

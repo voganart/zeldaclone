@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/portal/portal_panel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/page.png" id="page"]
+
+[node name="PortalPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 80
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shade" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.094, 0.118, 0.243, 0.55)
+
+[node name="Center" type="Control" parent="Root"]
+custom_minimum_size = Vector2(1920, 1080)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(960, 540)
+
+[node name="Page" type="TextureRect" parent="Root/Center"]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 34.0
+offset_right = 1460.0
+offset_bottom = 1046.0
+texture = ExtResource("page")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Root/Center"]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 104.0
+offset_right = 1380.0
+offset_bottom = 198.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 76
+text = "level_name_level_01"
+horizontal_alignment = 1
+
+[node name="Question" type="Label" parent="Root/Center"]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 196.0
+offset_right = 1380.0
+offset_bottom = 248.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 38
+text = "portal_question"
+horizontal_alignment = 1
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="List" type="VBoxContainer" parent="Root/Center"]
+layout_mode = 0
+offset_left = 570.0
+offset_top = 272.0
+offset_right = 1350.0
+offset_bottom = 680.0
+theme_override_constants/separation = 8
+
+[node name="About" type="Label" parent="Root/Center"]
+layout_mode = 0
+offset_left = 580.0
+offset_top = 706.0
+offset_right = 1340.0
+offset_bottom = 850.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 40
+text = "portal_about_0"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+auto_translate_mode = 2
+theme_override_constants/line_spacing = -6
+
+[node name="Keys" type="HBoxContainer" parent="Root/Center"]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 868.0
+offset_right = 1380.0
+offset_bottom = 938.0
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="BtnEnter" type="Button" parent="Root/Center/Keys"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/icon_normal_color = Color(0.11, 0.125, 0.25, 1)
+theme_override_colors/icon_hover_color = Color(0.886, 0.282, 0.184, 1)
+theme_override_colors/icon_pressed_color = Color(0.886, 0.282, 0.184, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.886, 0.282, 0.184, 1)
+theme_override_constants/icon_max_width = 56
+text = "portal_go"
+
+[node name="BtnClose" type="Button" parent="Root/Center/Keys"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 42
+theme_override_colors/icon_normal_color = Color(0.11, 0.125, 0.25, 1)
+theme_override_colors/icon_hover_color = Color(0.886, 0.282, 0.184, 1)
+theme_override_colors/icon_pressed_color = Color(0.886, 0.282, 0.184, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.886, 0.282, 0.184, 1)
+theme_override_constants/icon_max_width = 56
+text = "shop_close"

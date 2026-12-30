@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/houses/meshes/House_PieceRoof.res" id="mesh"]
+
+[sub_resource type="ConvexPolygonShape3D" id="s0"]
+points = PackedVector3Array(-1.5, -0.2, 1.72, -1.5, 2.36, -1.52, -1.5, -0.2, -1.6, 1.5, -0.2, 1.72, 1.5, 2.36, -1.52, 1.5, -0.2, -1.6)
+
+[node name="House_PieceRoof" type="StaticBody3D"]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+shape = SubResource("s0")

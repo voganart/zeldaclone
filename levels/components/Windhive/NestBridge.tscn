@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="1_le6k4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/NestBridge.res" id="2_53dj6"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="3_on0q6"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/NestBridge_outline.res" id="4_4ovny"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2tktn"]
+size = Vector3(1.9, 0.3, 4.1)
+
+[node name="NestBridge" type="StaticBody3D" unique_id=1063602184]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=533502692]
+material_override = ExtResource("1_le6k4")
+mesh = ExtResource("2_53dj6")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=143104203]
+material_override = ExtResource("3_on0q6")
+cast_shadow = 0
+mesh = ExtResource("4_4ovny")
+
+[node name="Floor" type="CollisionShape3D" parent="." unique_id=943382184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+shape = SubResource("BoxShape3D_2tktn")

@@ -1,0 +1,363 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://d1esqmsoucu5a"
+path="res://.godot/imported/houses_kit.glb-3bfd9e23728319804bb94121b043fbf0.scn"
+
+[deps]
+
+source_file="res://assets/models/environment/houses/houses_kit.glb"
+dest_files=["res://.godot/imported/houses_kit.glb-3bfd9e23728319804bb94121b043fbf0.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"RuinGlow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/environment/hub/materials/Mat_hub_glow.tres",
+"use_external/path": "res://assets/models/environment/hub/materials/Mat_hub_glow.tres"
+},
+"RuinProps": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/environment/ruins/materials/Mat_ruins_props.tres",
+"use_external/path": "res://assets/models/environment/ruins/materials/Mat_ruins_props.tres"
+},
+"RuinStone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/environment/ruins/materials/Mat_ruins_stone.tres",
+"use_external/path": "res://assets/models/environment/ruins/materials/Mat_ruins_stone.tres"
+}
+},
+"meshes": {
+"houses_kit_House_Corner": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_Corner.res",
+"save_to_file/path": "uid://dayayohhlr6o5"
+},
+"houses_kit_House_Hearth": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_Hearth.res",
+"save_to_file/path": "uid://6fwnfmh7v0da"
+},
+"houses_kit_House_PieceCorner": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_PieceCorner.res",
+"save_to_file/path": "uid://byw1gbjsr6kxy"
+},
+"houses_kit_House_PieceDoor": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_PieceDoor.res",
+"save_to_file/path": "uid://csxj7tutv0wb1"
+},
+"houses_kit_House_PieceRoof": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_PieceRoof.res",
+"save_to_file/path": "uid://c7ixwna226so0"
+},
+"houses_kit_House_Shed": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_Shed.res",
+"save_to_file/path": "uid://dea3400t5jq4g"
+},
+"houses_kit_House_Tower": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_Tower.res",
+"save_to_file/path": "uid://d2pehlxvx0ww1"
+},
+"houses_kit_House_Workshop": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/House_Workshop.res",
+"save_to_file/path": "uid://d0hscdtsce0yh"
+},
+"houses_kit_Prop_Barrel": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Barrel.res",
+"save_to_file/path": "uid://dpxs5qrpy3b04"
+},
+"houses_kit_Prop_Basket": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Basket.res",
+"save_to_file/path": "uid://7ubi0613vi1"
+},
+"houses_kit_Prop_Bench": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Bench.res",
+"save_to_file/path": "uid://0l3eqign6uys"
+},
+"houses_kit_Prop_BookOpen": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_BookOpen.res",
+"save_to_file/path": "uid://c1u70opeu6ayx"
+},
+"houses_kit_Prop_BookStack": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_BookStack.res",
+"save_to_file/path": "uid://dc6lvh6pwlaii"
+},
+"houses_kit_Prop_Box": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Box.res",
+"save_to_file/path": "uid://ce8pjuqvxv4vx"
+},
+"houses_kit_Prop_BoxStack": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_BoxStack.res",
+"save_to_file/path": "uid://byluautrkfpq4"
+},
+"houses_kit_Prop_Broom": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Broom.res",
+"save_to_file/path": "uid://c6jybyobvsc5e"
+},
+"houses_kit_Prop_Chair": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Chair.res",
+"save_to_file/path": "uid://b3pr23382q454"
+},
+"houses_kit_Prop_ChairFallen": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_ChairFallen.res",
+"save_to_file/path": "uid://bdddbgcbwfkvk"
+},
+"houses_kit_Prop_Clothesline": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Clothesline.res",
+"save_to_file/path": "uid://b2gbjvpr16nti"
+},
+"houses_kit_Prop_GearL": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_GearL.res",
+"save_to_file/path": "uid://bacpaccc82ujb"
+},
+"houses_kit_Prop_GearM": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_GearM.res",
+"save_to_file/path": "uid://dc3x7p1w5jhui"
+},
+"houses_kit_Prop_GearS": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_GearS.res",
+"save_to_file/path": "uid://cpfwkbfye6yeh"
+},
+"houses_kit_Prop_Lamp": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Lamp.res",
+"save_to_file/path": "uid://dow18q5u12lad"
+},
+"houses_kit_Prop_Papers": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Papers.res",
+"save_to_file/path": "uid://dxtoptwudbd5n"
+},
+"houses_kit_Prop_Pots": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Pots.res",
+"save_to_file/path": "uid://c16aomgyvph1i"
+},
+"houses_kit_Prop_Rug": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Rug.res",
+"save_to_file/path": "uid://7rcl8a6x01vi"
+},
+"houses_kit_Prop_Shelf": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Shelf.res",
+"save_to_file/path": "uid://cnjylowl6ovbc"
+},
+"houses_kit_Prop_Sign": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Sign.res",
+"save_to_file/path": "uid://cw3vpg2x38smx"
+},
+"houses_kit_Prop_SupperTable": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_SupperTable.res",
+"save_to_file/path": "uid://dkxo0rimi4eo4"
+},
+"houses_kit_Prop_Table": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Table.res",
+"save_to_file/path": "uid://bqdxyaxsxccho"
+},
+"houses_kit_Prop_Toy": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Toy.res",
+"save_to_file/path": "uid://bkm73ry3770t4"
+},
+"houses_kit_Prop_Wheel": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Wheel.res",
+"save_to_file/path": "uid://dq1k8xhwi4sec"
+},
+"houses_kit_Prop_Workbench": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/houses/meshes/Prop_Workbench.res",
+"save_to_file/path": "uid://b6u3xo37amf4j"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

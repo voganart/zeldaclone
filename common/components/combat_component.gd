@@ -6,6 +6,8 @@ signal hit_landed(contact: Vector3, is_heavy: bool, is_prop: bool)
 
 enum Faction { PLAYER, ENEMY }
 
+const ARC_WALLS := 8 | 64
+
 # --- НАСТРОЙКИ ФРАКЦИИ ---
 @export_group("Faction Settings")
 @export var faction: Faction = Faction.PLAYER
@@ -173,6 +175,36 @@ func activate_hitbox_check(duration: float = 0.1) -> void:
 	hitbox_active_timer = duration
 	_process_hitbox_check()
 
+## Дуга клинка: каждый перед героем получает удар один раз за взмах. Стена прикрывает, соседний враг — нет
+func strike_arc(reach: float, half_angle: float) -> void:
+	var shape := SphereShape3D.new()
+	shape.radius = reach
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin = actor.global_position + Vector3.UP * 0.7
+	query.collision_mask = punch_hand_r.collision_mask | BreakableGlass.LAYER
+	query.exclude = [actor.get_rid()]
+	var forward := Vector3(actor.global_basis.z.x, 0.0, actor.global_basis.z.z).normalized()
+	for hit in actor.get_world_3d().direct_space_state.intersect_shape(query, 48):
+		var body := hit.collider as Node3D
+		if not body or hit_enemies_current_attack.has(body.get_instance_id()):
+			continue
+		var offset := body.global_position - actor.global_position
+		offset.y = 0.0
+		if offset.length() > 0.7 and rad_to_deg(forward.angle_to(offset)) > half_angle:
+			continue
+		if not _has_line_of_sight(body, ARC_WALLS):
+			continue
+		var is_target := body.is_in_group(target_group_name)
+		if body.is_in_group(&"cuttable"):
+			body.cut(forward)
+		elif is_target or body.has_method("take_damage"):
+			var contact := actor.global_position + offset.limit_length(maxf(offset.length() - 0.4, 0.3)) + Vector3.UP * 0.7
+			_apply_hit(body, not is_target, contact)
+		else:
+			continue
+		hit_enemies_current_attack[body.get_instance_id()] = "target" if is_target else "prop"
+
 func _process_hitbox_check() -> void:
 	var hits_occurred = false
 	if punch_hand_r: hits_occurred = _check_hand_overlap(punch_hand_r) or hits_occurred
@@ -323,7 +355,7 @@ func _apply_hit(body: Node3D, is_prop: bool, contact: Vector3) -> void:
 		if self_recoil_strength > 0:
 			actor.velocity -= dir * self_recoil_strength
 
-func _has_line_of_sight(target: Node3D) -> bool:
+func _has_line_of_sight(target: Node3D, mask: int = 0xFFFFFFFF) -> bool:
 	if not actor: return false
 	var space_state = actor.get_world_3d().direct_space_state
 	
@@ -338,6 +370,7 @@ func _has_line_of_sight(target: Node3D) -> bool:
 	
 	var query = PhysicsRayQueryParameters3D.create(origin, dest)
 	query.exclude = [actor]
+	query.collision_mask = mask
 	
 	var result = space_state.intersect_ray(query)
 	

@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="1_vxssb"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Trunk.res" id="2_kwdk4"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="3_whx6s"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Trunk_outline.res" id="4_7kv5u"]
+[ext_resource type="Shape3D" path="res://assets/models/environment/windhive/meshes/Trunk_shape.res" id="5_u2bg0"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Boughs.res" id="6_0ajq7"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Boughs_outline.res" id="7_m1ryk"]
+
+[node name="WindTree" type="StaticBody3D" unique_id=1417223588]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1205612489]
+material_override = ExtResource("1_vxssb")
+mesh = ExtResource("2_kwdk4")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=539755675]
+material_override = ExtResource("3_whx6s")
+cast_shadow = 0
+mesh = ExtResource("4_7kv5u")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1297927860]
+shape = ExtResource("5_u2bg0")
+
+[node name="Boughs" type="MeshInstance3D" parent="." unique_id=849335757]
+material_override = ExtResource("1_vxssb")
+mesh = ExtResource("6_0ajq7")
+
+[node name="Outline" type="MeshInstance3D" parent="Boughs" unique_id=160212897]
+material_override = ExtResource("3_whx6s")
+cast_shadow = 0
+mesh = ExtResource("7_m1ryk")

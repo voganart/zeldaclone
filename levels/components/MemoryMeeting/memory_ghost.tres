@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://boc4dlkfdfmen"]
+
+[ext_resource type="Shader" uid="uid://ypkf0aa7enhx" path="res://entities/npc/vabita/vabita.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="color"]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/depth_only = false
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/energy = 1.0
+shader_parameter/body_alpha = 0.8
+shader_parameter/rim_color = Color(0.5, 0.82, 1, 1)
+shader_parameter/rim_energy = 1.3
+shader_parameter/rim_power = 3.4
+shader_parameter/stone_energy = 1.5
+shader_parameter/flow_speed = 0.35
+
+[resource]
+render_priority = 0
+next_pass = SubResource("color")
+shader = ExtResource("1")
+shader_parameter/depth_only = true
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/energy = 1.0
+shader_parameter/body_alpha = 0.8
+shader_parameter/rim_color = Color(0.5, 0.82, 1, 1)
+shader_parameter/rim_energy = 1.3
+shader_parameter/rim_power = 3.4
+shader_parameter/stone_energy = 1.5
+shader_parameter/flow_speed = 0.35

@@ -27,12 +27,23 @@ func _ready() -> void:
 			enemy.queue_free()
 		return
 	for enemy in enemies:
-		enemy.vision_component.watch_area = self
-		enemy.patrol_zone = self
-		enemy.died.connect(_on_enemy_died)
+		_adopt(enemy)
 	_alive = enemies.size()
 	if memory_node and _alive > 0:
 		memory_node.set_locked(true)
+
+
+## Ещё один враг области, уже во время игры
+func add_enemy(enemy: Enemy) -> void:
+	enemies.append(enemy)
+	_adopt(enemy)
+	_alive += 1
+
+
+func _adopt(enemy: Enemy) -> void:
+	enemy.vision_component.watch_area = self
+	enemy.patrol_zone = self
+	enemy.died.connect(_on_enemy_died)
 
 
 func _on_enemy_died() -> void:

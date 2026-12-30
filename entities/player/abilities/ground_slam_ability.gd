@@ -1,8 +1,10 @@
 class_name GroundSlamAbility
 extends Node
 
+const TREE_SHAKE := preload("res://vfx/tree_shake/tree_shake.gd")
+
 @export_group("Ground Slam")
-@export var slam_damage: float = 1.0
+@export var slam_damage: float = 2.0 ## Жакамче хватает одного удара
 @export var slam_radius: float = 3.0
 @export var slam_descent_speed: float = 20.0
 @export var slam_knockback: float = 0.3
@@ -12,6 +14,12 @@ extends Node
 @export var slam_min_height: float = 2.5
 @export var slam_end_anim_speed: float = 1.5
 @export var slam_vfx_index: int = 2
+## Ступень I-III (1-3): вид удара и сила тряски
+@export_range(1, 3) var slam_tier: int = 1
+
+@export_group("Crowd") # Удар сверху — ответ на толпу мелочи
+@export var crowd_size: int = 3 ## Столько врагов одним ударом — уже толпа
+@export var crowd_refund: float = 0.75 ## Какую долю перезарядки возвращает толпа
 
 @export_group("Juice & Feedback")
 @export var hs_time_scale: float = 0.05
@@ -20,6 +28,8 @@ extends Node
 @export var camera_shake_duration: float = 0.25
 ## Тряска при ударе в пустую землю
 @export var empty_shake_strength: float = 0.45
+## Доля тряски на каждой ступени
+@export var tier_shake: PackedFloat32Array = [0.4, 0.7, 1.0]
 
 var is_slamming: bool = false
 var is_recovering: bool = false
@@ -228,6 +238,7 @@ func _perform_impact() -> void:
 	var wait_time = anim_len / slam_end_anim_speed
 	
 	_spawn_impact_vfx()
+	TREE_SHAKE.shake_around(actor.get_tree(), actor.global_position, slam_radius)
 	_deal_damage() 
 	for seal in actor.get_tree().get_nodes_in_group("slam_seals"):
 		if actor.global_position.distance_to(seal.global_position) < seal.radius:
@@ -248,8 +259,9 @@ func _perform_impact() -> void:
 func _spawn_impact_vfx() -> void:
 	var vfx = VfxPool.spawn_effect(slam_vfx_index, actor.global_position)
 	if vfx:
-		# Экземпляр общий с боссом и прошлыми ударами: размер задаём каждый раз
+		# Экземпляр общий с боссом и прошлыми ударами: размер и ступень задаём каждый раз
 		vfx.radius = slam_radius
+		vfx.tier = slam_tier
 
 func _deal_damage() -> void:
 	if not slam_area: return
@@ -257,6 +269,7 @@ func _deal_damage() -> void:
 	var bodies = slam_area.get_overlapping_bodies()
 	
 	var targets_hit = 0
+	var beaten := 0
 	
 	for body in bodies:
 		if not is_instance_valid(body): continue
@@ -274,10 +287,25 @@ func _deal_damage() -> void:
 			elif body is RigidBody3D:
 				body.apply_central_impulse(push_dir * 10.0) 
 			
+			var was_alive: bool = body is Enemy and body.health_component.current_health > 0.0
 			body.take_damage(slam_damage, knockback_vec, true)
+			if was_alive and body.health_component.current_health <= 0.0:
+				beaten += 1
 	
+	if beaten >= crowd_size:
+		_reward_crowd(beaten)
+	var shake := tier_shake[slam_tier - 1]
 	if targets_hit > 0:
-		GameEvents.camera_shake_requested.emit(camera_shake_strength, camera_shake_duration)
+		GameEvents.camera_shake_requested.emit(camera_shake_strength * shake, camera_shake_duration)
 		GameManager.hit_stop_smooth(hs_time_scale, hs_duration, 0.0, 0.1)
 	else:
-		GameEvents.camera_shake_requested.emit(empty_shake_strength, camera_shake_duration)
+		GameEvents.camera_shake_requested.emit(empty_shake_strength * shake, camera_shake_duration)
+
+# Чем больше врагов под одним ударом, тем щедрее: Вабо сверх обычного и почти готовый следующий удар
+func _reward_crowd(beaten: int) -> void:
+	cooldown_timer *= 1.0 - crowd_refund
+	GameEvents.save_feedback_requested.emit(StringName(tr("slam_crowd") % beaten))
+	for i in beaten - crowd_size + 1:
+		var pickup = ItemPool.spawn_item(1, actor.global_position + Vector3.UP)
+		if pickup:
+			pickup.apply_impulse(Vector3(randf_range(-1.0, 1.0), 5.0, randf_range(-1.0, 1.0)).normalized() * 5.0)

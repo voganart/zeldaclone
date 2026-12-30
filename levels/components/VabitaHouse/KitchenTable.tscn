@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/memory/meshes/Kitchen_Table.res" id="mesh"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/memory/meshes/Kitchen_Table_outline.res" id="smooth"]
+[ext_resource type="Material" path="res://levels/components/VabitaHouse/kitchen_palette.tres" id="palette"]
+[ext_resource type="Material" uid="uid://dmrecklaxbldq" path="res://assets/_master/x-ray_mat.tres" id="outline"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(1.86, 0.64, 0.82)
+
+[node name="Table" type="StaticBody3D"]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("palette")
+mesh = ExtResource("mesh")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh"]
+material_override = ExtResource("outline")
+cast_shadow = 0
+mesh = ExtResource("smooth")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+shape = SubResource("Shape")

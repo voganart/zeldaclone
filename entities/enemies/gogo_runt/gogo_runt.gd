@@ -7,7 +7,7 @@ extends Enemy
 @export var hop_time_slow: float = 0.62 ## Длительность прыжка на медленном шаге
 @export var hop_time_fast: float = 0.46 ## ...и на бегу
 @export var hop_acceleration: float = 70.0
-@export var lunge_duration: float = 0.2
+@export var leap_up: float = 3.2 ## Подскок в броске, м/с
 @export var dust_min_speed: float = 3.0 ## Медленные прыжки не пылят
 
 @export_group("Death ball")
@@ -30,6 +30,12 @@ const BALL_REST_SPEED := 0.6
 const BALL_REST_TIME := 0.35
 const BALL_BUMP_SPEED := 2.5
 
+const CROWD_HOP_GAP := 80 # мс: стая не булькает хором
+
+static var _last_hop := 0
+
+@onready var sfx_hop: RandomAudioPlayer3D = $SoundBank/SfxHop
+
 var _wish := Vector3.ZERO
 var _hopping := false
 var _phase := 0.0
@@ -45,19 +51,23 @@ func _init() -> void:
 	footprint_kind = 2
 
 func _physics_process(delta: float) -> void:
-	_update_hop(delta)
+	# Вдалеке физика почти стоит — без этого слизень скакал бы на месте
+	if not is_in_combat() and is_instance_valid(player) \
+			and global_position.distance_squared_to(player.global_position) > physics_lod_distance_sq:
+		_hopping = false
+		_blend_hop(delta)
+	else:
+		_update_hop(delta)
 	super(delta)
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	_wish = Vector3(safe_velocity.x, 0.0, safe_velocity.z)
 
-# Рывок укуса отличаем от толчков игрока по величине
-func receive_push(push: Vector3) -> void:
-	if push.is_equal_approx(global_transform.basis.z.normalized() * attack_component.attack_impulse):
-		_lunge = push
-		_lunge_time = lunge_duration
-	else:
-		super(push)
+func leap(push: Vector3, time: float) -> void:
+	_lunge = push
+	_lunge_time = time
+	velocity.y = leap_up
+	sfx_hop.play_random()
 
 func _update_hop(delta: float) -> void:
 	if is_knocked_back or hurt_lock_timer > 0.0:
@@ -71,14 +81,19 @@ func _update_hop(delta: float) -> void:
 	if _lunge_time > 0.0:
 		_lunge_time -= delta
 		_hopping = false
-		planar = _lunge
+		planar = _lunge if _lunge_time > 0.0 else _lunge * 0.2
+		velocity.x = planar.x
+		velocity.z = planar.z
 	elif _hopping or (speed > MIN_SPEED and is_on_floor()):
 		if not _hopping:
 			_hopping = true
 			_phase = 0.0
 		var pace := clampf(inverse_lerp(1.0, run_speed, speed), 0.0, 1.0)
 		var was_airborne := _phase < HOP_LAND
+		var was_grounded := _phase < HOP_TAKEOFF
 		_phase += delta / lerpf(hop_time_slow, hop_time_fast, pace)
+		if was_grounded and _phase >= HOP_TAKEOFF:
+			_take_off()
 		if was_airborne and _phase >= HOP_LAND:
 			_land(speed)
 		if _phase >= 1.0:
@@ -97,6 +112,12 @@ func _blend_hop(delta: float) -> void:
 		var gait := clampf(inverse_lerp(walk_speed * 0.7, run_speed, _wish.length()), 0.0, 1.0)
 		anim_tree.set("parameters/HopGait/blend_amount", gait)
 		anim_tree.set("parameters/HopSeek/seek_request", _phase * HOP_ANIM_LENGTH)
+
+func _take_off() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_hop >= CROWD_HOP_GAP:
+		_last_hop = now
+		sfx_hop.play_random()
 
 func _land(speed: float) -> void:
 	Footprints.stamp(self, footprint_kind)

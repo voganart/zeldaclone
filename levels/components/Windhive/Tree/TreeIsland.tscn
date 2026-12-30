@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="1_avm81"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Island.res" id="2_2gmtd"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="3_c2sus"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Island_outline.res" id="4_8oykd"]
+[ext_resource type="Shape3D" path="res://assets/models/environment/windhive/meshes/Island_shape.res" id="5_8q7oj"]
+
+[node name="TreeIsland" type="StaticBody3D" unique_id=552133079]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1892198591]
+material_override = ExtResource("1_avm81")
+mesh = ExtResource("2_2gmtd")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=1808942234]
+material_override = ExtResource("3_c2sus")
+cast_shadow = 0
+mesh = ExtResource("4_8oykd")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=185075094]
+shape = ExtResource("5_8q7oj")

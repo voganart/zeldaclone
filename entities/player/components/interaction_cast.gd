@@ -31,7 +31,7 @@ func _ready() -> void:
 	GameEvents.player_health_changed.connect(_on_health_changed)
 
 
-func begin(target: Node3D, duration: float, text_key: String, on_done: Callable, sound: AudioStream = null) -> void:
+func begin(target: Node3D, duration: float, text_key: String, on_done: Callable, sound: AudioStream = null, stop_on_damage := true) -> void:
 	if is_active or not _can_work():
 		return
 	is_active = true
@@ -39,7 +39,7 @@ func begin(target: Node3D, duration: float, text_key: String, on_done: Callable,
 	_duration = duration
 	_on_done = on_done
 	_elapsed = 0.0
-	_health = _player.health_component.current_health
+	_health = _player.health_component.current_health if stop_on_damage else 0.0
 	# Зажатое направление не мешает: Тико останавливается, а прерывает только новое нажатие
 	_player.input_handler.input_enabled = false
 	_hud = get_tree().get_first_node_in_group("hud") as PlayerHUD
@@ -50,6 +50,10 @@ func begin(target: Node3D, duration: float, text_key: String, on_done: Callable,
 		_sound.stream = sound
 		_sound.play()
 	set_physics_process(true)
+
+
+func get_progress() -> float:
+	return clampf(_elapsed / _duration, 0.0, 1.0)
 
 
 func cancel() -> void:

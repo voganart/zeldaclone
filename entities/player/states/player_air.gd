@@ -21,8 +21,13 @@ func enter() -> void:
 	
 	_coyote_timer = coyote_time if player.current_jump_count == 0 else 0.0
 
+func exit() -> void:
+	player.glide_ability.stop()
+
 func physics_update(delta: float) -> void:
-	player.apply_gravity(delta)
+	var is_gliding: bool = player.glide_ability.update(delta, player.input_handler.is_jump_held)
+	if not is_gliding:
+		player.apply_gravity(delta)
 	if _coyote_timer > 0.0:
 		_coyote_timer -= delta
 	
@@ -34,7 +39,8 @@ func physics_update(delta: float) -> void:
 	
 	# Управление в воздухе
 	var input_vec = player.get_movement_vector()
-	player.apply_movement_velocity(delta, input_vec, player.movement_component.air_speed)
+	if not is_gliding: # Под плащом скорость ведёт сама способность
+		player.apply_movement_velocity(delta, input_vec, player.movement_component.air_speed)
 	player.rot_char(delta)
 	player.tilt_character(delta) 
 	# --- ПЕРЕХОДЫ ---
@@ -61,6 +67,7 @@ func physics_update(delta: float) -> void:
 			can_jump = true
 			
 		if can_jump:
+			player.glide_ability.stop()
 			player.perform_jump()
 			player.set_jump_state("Start") # Рестарт анимации прыжка
 			

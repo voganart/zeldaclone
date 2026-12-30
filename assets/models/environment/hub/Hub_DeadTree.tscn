@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/hub/meshes/Hub_DeadTree.res" id="mesh"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.6, 3, 0.6)
+
+[node name="Hub_DeadTree" type="StaticBody3D"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh")
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.08, 1.4, 0)
+shape = SubResource("shape0")

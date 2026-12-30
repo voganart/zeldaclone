@@ -1,10 +1,17 @@
 [gd_scene format=3 uid="uid://c364awakh0qqj"]
 
+[ext_resource type="Script" path="res://entities/player/abilities/glide_ability.gd" id="glide_ability"]
+[ext_resource type="Script" path="res://entities/player/components/glide_pose.gd" id="glide_pose"]
 [ext_resource type="PackedScene" path="res://entities/player/components/Cape/Cape.tscn" id="cape_scene"]
+[ext_resource type="PackedScene" path="res://entities/player/lantern/Lantern.tscn" id="lantern_scene"]
+[ext_resource type="PackedScene" path="res://entities/player/sword/Sword.tscn" id="sword_scene"]
 [ext_resource type="PackedScene" path="res://entities/player/components/AmuletGlow/AmuletGlow.tscn" id="amulet_glow"]
 [ext_resource type="Script" path="res://entities/player/states/player_crouch.gd" id="st_crouch"]
+[ext_resource type="Script" path="res://entities/player/states/player_slip.gd" id="st_slip"]
 [ext_resource type="Script" path="res://entities/player/components/crouch_pose.gd" id="crouch_pose"]
 [ext_resource type="Script" path="res://entities/player/components/interact_pose.gd" id="interact_pose"]
+[ext_resource type="Script" path="res://entities/player/components/hero_reactions.gd" id="hero_reactions"]
+[ext_resource type="AnimationLibrary" path="res://entities/player/animations/hero_reactions.tres" id="hero_reactions_clips"]
 [ext_resource type="Script" path="res://entities/player/components/interaction_cast.gd" id="interaction_cast"]
 [ext_resource type="Script" uid="uid://pvqa8xdknxqq" path="res://entities/player/player.gd" id="1_1hmtu"]
 [ext_resource type="PackedScene" uid="uid://bh7ppnkyaubf7" path="res://vfx/hit_flash/HitFlash.tscn" id="2_8fjmc"]
@@ -374,6 +381,9 @@ air_dash_speed = 10.0
 air_dash_distance = 3.5
 air_dash_cooldown = 1.5
 
+[node name="GlideAbility" type="Node" parent="Abilities"]
+script = ExtResource("glide_ability")
+
 [node name="GroundSlamAbility" type="Node" parent="Abilities" unique_id=1144292838]
 script = ExtResource("7_26q78")
 slam_descent_speed = 50.0
@@ -386,8 +396,7 @@ hs_duration = 0.09
 [node name="RollAbility" type="Node" parent="Abilities" unique_id=1271733319]
 script = ExtResource("6_2soq1")
 roll_jump_cancel_threshold = 0.6
-roll_cooldown = 1.2
-roll_recharge_time = 3.0
+roll_cooldown = 1.8
 
 [node name="Components" type="Node" parent="." unique_id=964891447]
 
@@ -460,6 +469,9 @@ clearance_hold_time = 0.0
 [node name="Crouch" type="Node" parent="StateMachine"]
 script = ExtResource("st_crouch")
 
+[node name="Slip" type="Node" parent="StateMachine"]
+script = ExtResource("st_slip")
+
 [node name="Dash" type="Node" parent="StateMachine" unique_id=518102643]
 script = ExtResource("13_gx6sm")
 
@@ -471,6 +483,7 @@ script = ExtResource("15_gx6sm")
 
 [node name="HitFlash" parent="." unique_id=492121658 instance=ExtResource("2_8fjmc")]
 mesh_path = NodePath("../character/root/Skeleton3D/Character_mesh")
+extra_meshes = Array[NodePath]([NodePath("../character/root/Skeleton3D/Hero_head")])
 flash_color = Color(1, 0.16328245, 0.16328245, 1)
 flash_time = 0.2
 
@@ -483,8 +496,24 @@ script = ExtResource("interaction_cast")
 script = ExtResource("crouch_pose")
 player = NodePath("../../../..")
 
+[node name="GlidePose" type="SkeletonModifier3D" parent="character/root/Skeleton3D" node_paths=PackedStringArray("player", "cape")]
+script = ExtResource("glide_pose")
+player = NodePath("../../../..")
+cape = NodePath("../Cape")
+
 [node name="InteractPose" type="SkeletonModifier3D" parent="character/root/Skeleton3D" node_paths=PackedStringArray("player")]
 script = ExtResource("interact_pose")
+player = NodePath("../../../..")
+
+[node name="HeroReactions" type="SkeletonModifier3D" parent="character/root/Skeleton3D" node_paths=PackedStringArray("player")]
+script = ExtResource("hero_reactions")
+player = NodePath("../../../..")
+clips = ExtResource("hero_reactions_clips")
+
+[node name="Lantern" parent="character/root/Skeleton3D" node_paths=PackedStringArray("player") instance=ExtResource("lantern_scene")]
+player = NodePath("../../../..")
+
+[node name="Sword" parent="character/root/Skeleton3D" node_paths=PackedStringArray("player") instance=ExtResource("sword_scene")]
 player = NodePath("../../../..")
 
 [node name="Cape" parent="character/root/Skeleton3D" instance=ExtResource("cape_scene")]

@@ -1,4 +1,4 @@
-[gd_resource type="NoiseTexture2D" format=3]
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://b00fyo1arw33h"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_mhisg"]
 frequency = 0.012

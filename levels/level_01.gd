@@ -1,5 +1,7 @@
 extends Node3D
 
+const ECHO_CROWD := preload("res://levels/components/Echo/echo_crowd.gd")
+
 @export_group("Setup")
 @export var player_scene: PackedScene 
 @export var auto_spawn_player: bool = true
@@ -62,6 +64,8 @@ func _ready() -> void:
 		_setup_hud(current_player)
 		if _spawned_at_autosave:
 			_look_along(current_player)
+	
+	ECHO_CROWD.populate(self)
 	
 	# ЗАПУСКАЕМ МУЗЫКУ УРОВНЯ
 	MusicBrain.play_level_music()

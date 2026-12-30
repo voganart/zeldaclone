@@ -1,7 +1,10 @@
-[gd_scene load_steps=5 format=3 uid="uid://k5os7k8wlcvf"]
+[gd_scene load_steps=8 format=3 uid="uid://k5os7k8wlcvf"]
 
 [ext_resource type="PackedScene" uid="uid://csr3wt4d4pa2g" path="res://assets/models/characters/character.glb" id="1_mqt3v"]
 [ext_resource type="Material" uid="uid://c3gmswlr7otco" path="res://assets/_master/MasterPalette.tres" id="2_gbq34"]
+[ext_resource type="ArrayMesh" path="res://assets/models/characters/hero_head_mesh.res" id="hero_head_mesh"]
+[ext_resource type="Skin" path="res://assets/models/characters/hero_head_skin.res" id="hero_head_skin"]
+[ext_resource type="Script" uid="uid://clxh1b0bgs8y5" path="res://entities/player/components/hero_face.gd" id="hero_face"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_brhp1"]
 radius = 0.8
@@ -138,6 +141,13 @@ transform = Transform3D(0.9999999, 0, 0, 0, 1.0000005, 0, 0, 0, 0.9999997, 0, 0,
 remote_path = NodePath("../../../../HitboxesContainer/punch_hand_l")
 update_rotation = false
 update_scale = false
+
+[node name="Hero_head" type="MeshInstance3D" parent="root/Skeleton3D" index="3"]
+layers = 2
+mesh = ExtResource("hero_head_mesh")
+skin = ExtResource("hero_head_skin")
+surface_material_override/0 = ExtResource("2_gbq34")
+script = ExtResource("hero_face")
 
 [node name="AnimationPlayer" parent="." index="2"]
 root_motion_track = NodePath("root/Skeleton3D:c_traj")

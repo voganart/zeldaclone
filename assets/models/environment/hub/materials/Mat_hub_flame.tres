@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/models/environment/hub/materials/hub_flame.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/sunken_gardens/noise_macro.tres" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/noise = ExtResource("2")
+shader_parameter/outer = Color(1, 0.36, 0.1, 1)
+shader_parameter/inner = Color(1, 0.8, 0.32, 1)
+shader_parameter/glow = 1.6

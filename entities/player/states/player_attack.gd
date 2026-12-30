@@ -22,6 +22,7 @@ var player: Player
 var attack_friction: float = 25.0
 var current_anim_length: float = 0.0
 var recover_time: float = 0.0
+var anim_speed: float = 1.0 # Секунды удара в секунды анимации
 var elapsed_time: float = 0.0
 var step: int = 0
 var lunge_target: Node3D = null
@@ -30,6 +31,8 @@ var lunge_target: Node3D = null
 var is_chaining: bool = false
 var attack_queued: bool = false
 
+var _sword: bool = false # Чем бьём, решается в начале удара
+var _steps: Array[Dictionary] = STEPS
 var _left_hand_next: bool = false
 var _last_attack_msec: int = 0
 
@@ -44,15 +47,20 @@ func enter() -> void:
 	is_chaining = false
 	attack_queued = false
 	
+	_sword = player.sword.is_equipped()
+	_steps = player.sword.STEPS if _sword else STEPS
 	step = _pick_step()
 	_setup_step_parameters()
 	
 	lunge_target = player.apply_attack_impulse()
 	_update_lunge()
-	player.play_attack_feedback(step)
 	
-	var data: Dictionary = STEPS[step]
+	var data: Dictionary = _steps[step]
 	var speed: float = maxf(player.primary_attack_speed * float(data["speed"]), 0.01)
+	if _sword:
+		player.sword.swing(step, speed)
+	else:
+		player.play_attack_feedback(step)
 	player.set_tree_attack_speed(speed)
 	player.trigger_attack(step)
 	
@@ -64,8 +72,12 @@ func enter() -> void:
 		push_warning("Animation not found: " + anim_name)
 	
 	recover_time = float(data["recover"]) / speed
+	anim_speed = speed
 	
-	player.start_hitbox_monitoring()
+	if _sword:
+		player.combat_component.hit_enemies_current_attack.clear()
+	else:
+		player.start_hitbox_monitoring()
 
 func physics_update(delta: float) -> void:
 	player.apply_gravity(delta)
@@ -74,6 +86,8 @@ func physics_update(delta: float) -> void:
 	elapsed_time += delta
 	if lunge_target:
 		_update_lunge()
+	if _sword:
+		_update_blade()
 	
 	# --- 1. ПРЕРЫВАНИЕ РОЛЛОМ (в любой момент удара) ---
 	if player.input_handler.is_roll_buffered and player.can_roll():
@@ -96,6 +110,7 @@ func physics_update(delta: float) -> void:
 	
 	if elapsed_time >= recover_time:
 		player.stop_punch_trails()
+		player.sword.stop_trail()
 	
 	# --- 3. ВЫХОД ИЗ ОТКАТА В ПРЫЖОК ИЛИ БЕГ ---
 	if elapsed_time >= recover_time:
@@ -114,6 +129,12 @@ func physics_update(delta: float) -> void:
 	# --- 5. ЗАВЕРШЕНИЕ АНИМАЦИИ ---
 	if elapsed_time >= current_anim_length:
 		transitioned.emit(self, GameConstants.STATE_MOVE)
+
+func _update_blade() -> void:
+	var data := _steps[step]
+	var time := elapsed_time * anim_speed
+	if time >= data["hit"] and time <= data["hit"] + player.sword.HIT_WINDOW:
+		player.combat_component.strike_arc(data["reach"], data["angle"])
 
 func _is_combo_unlocked() -> bool:
 	return player.combat_component.max_combo_hits > 1
@@ -157,7 +178,7 @@ func _update_lunge() -> void:
 		var offset := lunge_target.global_position - player.global_position
 		offset.y = 0.0
 		var gap := maxf(offset.length() - LUNGE_STOP_DISTANCE, 0.0)
-		var reach := float(STEPS[step]["lunge"]) * LUNGE_TRACKING
+		var reach := float(_steps[step]["lunge"]) * LUNGE_TRACKING
 		player.root_motion_speed_factor = clampf(gap / reach, 0.0, LUNGE_FACTOR_MAX)
 	elif player.input_handler.move_vector.length() > 0.2:
 		player.root_motion_speed_factor = 1.0
@@ -169,6 +190,7 @@ func exit() -> void:
 	player.has_hyper_armor = false
 	player.root_motion_speed_factor = 1.0
 	player.stop_punch_trails()
+	player.sword.end_swing()
 	
 	if is_chaining:
 		return

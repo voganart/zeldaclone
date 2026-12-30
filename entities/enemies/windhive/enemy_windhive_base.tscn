@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_windhive_base.gd" id="base"]
+[ext_resource type="PackedScene" path="res://entities/enemies/components/AlertIndicator/alert_indicator.tscn" id="alert"]
+[ext_resource type="PackedScene" path="res://ui/HealthBar3D/health_bar_3d.tscn" id="bar"]
+[ext_resource type="Script" path="res://ui/HealthBar3D/enemy_health_bar.gd" id="barscript"]
+[ext_resource type="PackedScene" path="res://ui/health_component/HealthComponent.tscn" id="hp"]
+[ext_resource type="PackedScene" path="res://vfx/hit_flash/HitFlash.tscn" id="flash"]
+[ext_resource type="Script" path="res://common/components/combat_component.gd" id="combat"]
+[ext_resource type="Script" path="res://common/components/animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://common/components/movement_component.gd" id="move"]
+[ext_resource type="Script" path="res://entities/enemies/components/vision_component.gd" id="vision"]
+[ext_resource type="Script" path="res://entities/enemies/components/enemy_attack_component.gd" id="eatk"]
+[ext_resource type="Script" path="res://common/fsm/state_machine.gd" id="fsm"]
+[ext_resource type="Script" uid="uid://ilu7xai8rnii" path="res://common/utils/random_audio_player_3d.gd" id="rnd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_01.wav" id="hurt_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_02.wav" id="hurt_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_01.wav" id="hit_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_02.wav" id="hit_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_03.wav" id="hit_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_01.wav" id="hit_heavy_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_02.wav" id="hit_heavy_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_03.wav" id="hit_heavy_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_01.wav" id="death_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_02.wav" id="death_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_03.wav" id="death_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_01.wav" id="windup_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_02.wav" id="windup_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_03.wav" id="windup_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_01.wav" id="snap_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_02.wav" id="snap_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_03.wav" id="snap_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_01.wav" id="bite_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_02.wav" id="bite_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_03.wav" id="bite_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_01.wav" id="taunt_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_02.wav" id="taunt_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_03.wav" id="taunt_3"]
+
+[node name="EnemyWindhiveBase" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+script = ExtResource("base")
+can_flee = false
+elite_chance = 0.0
+show_debug_label = false
+help_radius = 8.0
+
+[node name="AlertIndicator" parent="." instance=ExtResource("alert")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+aggro_color = Color(1, 1, 0, 0.78431374)
+attack_color = Color(1, 0, 0, 0.78431374)
+
+[node name="HealthBar3D" parent="." instance=ExtResource("bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+script = ExtResource("barscript")
+fade_delay = 5.0
+
+[node name="Components" type="Node" parent="."]
+
+[node name="HealthComponent" parent="Components" instance=ExtResource("hp")]
+max_health = 3.0
+
+[node name="AnimationController" type="Node" parent="Components"]
+script = ExtResource("anim")
+
+[node name="CombatComponent" type="Node" parent="Components"]
+script = ExtResource("combat")
+faction = 1
+kb_strength_normal = 5.0
+kb_height_normal = 5.0
+
+[node name="MovementComponent" type="Node" parent="Components"]
+script = ExtResource("move")
+
+[node name="EnemyAttackComponent" type="Node" parent="Components"]
+script = ExtResource("eatk")
+
+[node name="VisionComponent" type="Node3D" parent="Components"]
+script = ExtResource("vision")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("fsm")
+
+[node name="HitFlash" parent="." instance=ExtResource("flash")]
+flash_time = 0.2
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.75
+max_neighbors = 5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+
+[node name="DebugLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+visible = false
+billboard = 1
+text = "Debug"
+font_size = 22
+outline_size = 2
+
+[node name="SoundBank" type="Node3D" parent="."]
+
+[node name="SfxHurtVoice" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -8.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("hurt_1"), ExtResource("hurt_2")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxFleshHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -2.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("hit_1"), ExtResource("hit_2"), ExtResource("hit_3")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxHeavyHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -1.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("hit_heavy_1"), ExtResource("hit_heavy_2"), ExtResource("hit_heavy_3")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxDeathImpact" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -6.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("death_1"), ExtResource("death_2"), ExtResource("death_3")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxAttackVoice" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -7.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("windup_1"), ExtResource("windup_2"), ExtResource("windup_3")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxStrike" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -4.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("snap_1"), ExtResource("snap_2"), ExtResource("snap_3")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxAttackHit" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = 0.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("bite_1"), ExtResource("bite_2"), ExtResource("bite_3")])
+min_pitch = 0.93
+max_pitch = 1.08
+
+[node name="SfxTaunt" type="AudioStreamPlayer3D" parent="SoundBank"]
+volume_db = -9.0
+max_distance = 35.0
+bus = &"SFX"
+script = ExtResource("rnd")
+streams = Array[AudioStream]([ExtResource("taunt_1"), ExtResource("taunt_2"), ExtResource("taunt_3")])
+min_pitch = 0.93
+max_pitch = 1.08

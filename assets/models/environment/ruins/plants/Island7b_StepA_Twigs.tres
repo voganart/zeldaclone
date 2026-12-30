@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/ruins/meshes/Twigs.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(0.81342, 0, 0.12297, 1.0802, 0, 0.82266, 0, -0.02456, -0.12297, 0, 0.81342, -0.18791)

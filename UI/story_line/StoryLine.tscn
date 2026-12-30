@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/story_line/story_line.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/stroke_dark.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/vabita.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/diary/vabita_ghost.png" id="3"]
 
 [node name="StoryLine" type="CanvasLayer"]
 layer = 51

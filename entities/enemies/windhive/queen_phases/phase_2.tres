@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/windhive/queen_phase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 18.0
+walk_speed = 2.2
+turn_speed = 120.0
+swipe_speed = 0.95
+swipe_count = 2
+pause = 1.2
+leap = true
+call_every = 20.0

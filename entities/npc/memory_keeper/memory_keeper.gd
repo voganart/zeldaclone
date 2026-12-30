@@ -18,6 +18,7 @@ const CRYSTAL_POWER := 0.55 ## Свечение кристаллов Вабо, 0
 var _stare := 0.0
 var _silence := 0.0
 var _greeted := false
+var _telling := false
 var _said: Array[String] = [] # Последние реплики, чтобы не повторяться
 
 @onready var _bubble: SpeechBubble = $BubblePoint/SpeechBubble
@@ -59,6 +60,8 @@ func _process(delta: float) -> void:
 
 
 func _chat(near: bool, player: Player, delta: float) -> void:
+	if _telling:
+		return
 	_silence -= delta
 	if not near:
 		if _greeted and _stare > 4.0 and player and not _bubble.is_busy():
@@ -97,6 +100,25 @@ func _say(topic: StringName) -> void:
 	if _said.size() > 12:
 		_said.pop_front()
 	_bubble.say(tr(key))
+	_voice.speak(tr(key))
+
+
+## Пока идёт рассказ, лавка и обычная болтовня ждут
+func set_telling(value: bool) -> void:
+	_telling = value
+	if value:
+		_bubble.close()
+	$InteractionArea.set_deferred("monitoring", not value)
+	_silence = SILENCE.x
+	_greeted = true
+
+
+func is_telling() -> bool:
+	return _telling
+
+
+## Бормотание к строке внизу экрана
+func murmur(key: String) -> void:
 	_voice.speak(tr(key))
 
 

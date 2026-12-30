@@ -32,6 +32,7 @@ shader_parameter/clamp_diffuse_to_max = true
 shader_parameter/cuts = 4
 shader_parameter/wrap = 0.1000000997499999
 shader_parameter/steepness = 3.000000095
+shader_parameter/band_softness = 0.45
 shader_parameter/use_attenuation = true
 shader_parameter/use_specular = true
 shader_parameter/specular_strength = 0.005

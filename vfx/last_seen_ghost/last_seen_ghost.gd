@@ -34,7 +34,10 @@ func _ready() -> void:
 ## Запоминает позу, в которой героя видели
 func capture(player: Player, place: Vector3) -> void:
 	var body := player.get_node("character/root/Skeleton3D/Character_mesh") as MeshInstance3D
-	mesh = body.bake_mesh_from_current_skeleton_pose()
+	var pose := body.bake_mesh_from_current_skeleton_pose()
+	var head := player.face.bake_mesh_from_current_skeleton_pose()
+	pose.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, head.surface_get_arrays(0))
+	mesh = pose
 	global_transform = Transform3D(body.global_basis, body.global_position + place - player.global_position)
 	# Мог быть в прыжке с поджатыми ногами: ставим силуэт на землю
 	global_position.y += place.y - (global_transform * mesh.get_aabb()).position.y

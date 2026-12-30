@@ -27,10 +27,12 @@ extends CanvasLayer
 @onready var sections: VBoxContainer = $Panel/Margin/Scroll/Sections
 
 const STATS_UPDATE_MSEC := 250
+const MENU_SECTIONS: Array[StringName] = [&"debug_category_levels", &"debug_category_cheats"]
 const SPAWN_COUNTS: Array[int] = [1, 3, 5]
 const TIME_SCALE_PRESETS: Array[float] = [0.1, 0.25, 0.5, 1.0, 2.0]
 
 var _stats_label: Label
+var _hotkeys_label: Label
 var _checkpoint_list: VBoxContainer
 var _god_mode_toggle: CheckBox
 var _infinite_health_toggle: CheckBox
@@ -46,6 +48,7 @@ var _enemy_labels_toggle: CheckBox
 var _vision_toggle: CheckBox
 var _navigation_toggle: CheckBox
 var _collision_toggle: CheckBox
+var _sections: Array[Array] = [] ## [ключ, заголовок, содержимое]
 var _next_stats_update_msec := 0
 
 
@@ -117,8 +120,21 @@ func set_open(value: bool) -> void:
 		_rebuild_checkpoint_list()
 		_sync_state()
 		_update_stats()
+		_fit_to_place(DebugTools.is_in_menu())
 	else:
 		_hide_reset_confirmation()
+
+
+# Из меню открывают ради переходов: лишнее прячем, список уровней сразу раскрыт
+func _fit_to_place(in_menu: bool) -> void:
+	_stats_label.visible = not in_menu
+	_hotkeys_label.visible = not in_menu
+	for section in _sections:
+		var useful: bool = not in_menu or section[0] in MENU_SECTIONS
+		section[1].visible = useful
+		section[2].visible = useful and section[1].button_pressed
+		if in_menu and section[0] == &"debug_category_levels":
+			_set_section_expanded(section[1], section[2], section[0], true)
 
 
 func _process(_delta: float) -> void:
@@ -140,6 +156,7 @@ func _connect_section(
 	header.pressed.connect(
 		_toggle_section.bind(header, content, title_key)
 	)
+	_sections.append([title_key, header, content])
 	_set_section_expanded(header, content, title_key, expanded)
 
 
@@ -234,12 +251,12 @@ func _build_extra_controls() -> void:
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sections.add_child(_stats_label)
 	sections.move_child(_stats_label, 1)
-	var hotkeys_label := Label.new()
-	hotkeys_label.text = "debug_hotkeys_hint"
-	hotkeys_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hotkeys_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
-	sections.add_child(hotkeys_label)
-	sections.move_child(hotkeys_label, 2)
+	_hotkeys_label = Label.new()
+	_hotkeys_label.text = "debug_hotkeys_hint"
+	_hotkeys_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hotkeys_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
+	sections.add_child(_hotkeys_label)
+	sections.move_child(_hotkeys_label, 2)
 
 	_add_button(save_content, &"debug_save_now", _on_save_now_pressed)
 	_add_button(
@@ -339,14 +356,22 @@ func _build_extra_controls() -> void:
 	)
 
 	var levels := _add_section(&"debug_category_levels")
-	_add_button(levels, &"debug_open_playground", DebugTools.open_playground)
+	var travel_hint := Label.new()
+	travel_hint.text = "debug_travel_hint"
+	travel_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	travel_hint.modulate = Color(1.0, 1.0, 1.0, 0.6)
+	levels.add_child(travel_hint)
+	for point: Array in DebugTools.TRAVEL_POINTS:
+		_add_button(levels, StringName(point[0]), DebugTools.visit_level.bind(point[1], point[2], point[3]))
 	_add_button(levels, &"playground_switch_time", DebugTools.toggle_day_night)
+	_add_button(levels, &"debug_open_sword_trial", DebugTools.open_sword_trial)
 	_add_button(levels, &"debug_open_ai_arena", DebugTools.open_ai_test_arena)
 	_add_button(
 		levels,
 		&"debug_back_to_level_01",
 		DebugTools.return_to_level_01
 	)
+	_add_button(levels, &"debug_open_hub", DebugTools.open_hub)
 
 
 func _add_section(title_key: StringName) -> VBoxContainer:

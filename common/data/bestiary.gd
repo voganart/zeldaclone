@@ -15,6 +15,19 @@ const PORTRAITS: Dictionary[StringName, Texture2D] = {
 }
 
 
+## Чем бить лучше и чем почти без толку. Подписи — bestiary_by_<ключ>.
+## Когда появятся меч и булава: гоголайцу и Стражу лучше всего булава, цветку — меч
+const STRONG: Dictionary[StringName, Array] = {
+	&"gogo_runt": ["fists", "slam"],
+	&"gogolaec": ["combo", "slam"],
+	&"ancient_guardian": ["combo", "slam"],
+	&"night_spirit": ["lantern"],
+}
+const WEAK: Dictionary[StringName, Array] = {
+	&"night_spirit": ["fists"],
+}
+
+
 static func name_key(id: StringName) -> String:
 	return "bestiary_%s" % id
 

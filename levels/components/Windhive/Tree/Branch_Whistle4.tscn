@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_palette.tres" id="1_pbep1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Branch_Whistle4.res" id="2_ea08r"]
+[ext_resource type="Material" path="res://levels/components/Windhive/windhive_outline.tres" id="3_oxs7m"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/windhive/meshes/Branch_Whistle4_outline.res" id="4_vjlhh"]
+[ext_resource type="Shape3D" path="res://assets/models/environment/windhive/meshes/Branch_Whistle4_shape.res" id="5_8ywhj"]
+
+[node name="Branch_Whistle4" type="StaticBody3D" unique_id=207335739]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=708501803]
+material_override = ExtResource("1_pbep1")
+mesh = ExtResource("2_ea08r")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh" unique_id=516219975]
+material_override = ExtResource("3_oxs7m")
+cast_shadow = 0
+mesh = ExtResource("4_vjlhh")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1312270922]
+shape = ExtResource("5_8ywhj")

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="1"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/queen_boss_finale.gd" id="2"]
+
+[node name="QueenBossFinale" instance=ExtResource("1")]
+script = ExtResource("2")
+return_time = 1.2

@@ -37,6 +37,14 @@ const ABILITIES: Dictionary[StringName, Dictionary] = {
 		"icon": preload("res://assets/ui/diary/fists.png"),
 		"keys": ["first_attack", "first_attack", "first_attack"],
 	},
+	&"lantern": {
+		"icon": preload("res://assets/ui/diary/lantern.png"),
+		"keys": ["lantern"],
+	},
+	&"sword": {
+		"icon": preload("res://assets/ui/diary/sword.png"),
+		"keys": ["swap_weapon", "first_attack"],
+	},
 }
 
 var _queue: Array[StringName] = []
@@ -144,6 +152,10 @@ func _is_used(ability: StringName) -> bool:
 			return player.air_dash_ability.is_dashing
 		&"3_hit_combo":
 			return player.combat_component.combo_count >= 3
+		&"lantern":
+			return player.lantern.is_lit
+		&"sword":
+			return player.is_attacking and player.sword.is_equipped()
 	return false
 
 

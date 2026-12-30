@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/memory/meshes/Kitchen_Hearth.res" id="mesh"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/memory/meshes/Kitchen_Hearth_outline.res" id="smooth"]
+[ext_resource type="Material" path="res://levels/components/VabitaHouse/kitchen_palette.tres" id="palette"]
+[ext_resource type="Material" uid="uid://dmrecklaxbldq" path="res://assets/_master/x-ray_mat.tres" id="outline"]
+[ext_resource type="Shader" path="res://levels/components/VabitaHouse/house_roof.gdshader" id="roof"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/memory/meshes/Kitchen_HearthTop.res" id="top_mesh"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(2.42, 1.7, 0.96)
+
+[sub_resource type="BoxShape3D" id="Chimney"]
+size = Vector3(1.44, 2.6, 0.78)
+
+[sub_resource type="Gradient" id="spark_gradient"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.28, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.95, 1, 0.6, 0.6, 0.85, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="spark_texture"]
+gradient = SubResource("spark_gradient")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="spark_material"]
+render_priority = 2
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.45, 1.1, 1.9, 1)
+albedo_texture = SubResource("spark_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Curve" id="spark_curve"]
+_data = [Vector2(0, 0), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="spark_scale"]
+curve = SubResource("spark_curve")
+
+[sub_resource type="ParticleProcessMaterial" id="flame"]
+emission_shape = 3
+emission_box_extents = Vector3(0.28, 0.02, 0.12)
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.35
+initial_velocity_max = 0.8
+gravity = Vector3(0, 0.6, 0)
+scale_min = 0.5
+scale_max = 1.4
+scale_curve = SubResource("spark_scale")
+
+[sub_resource type="QuadMesh" id="flame_quad"]
+material = SubResource("spark_material")
+size = Vector2(0.2, 0.26)
+
+[sub_resource type="ShaderMaterial" id="top"]
+shader = ExtResource("roof")
+
+[node name="Hearth" type="StaticBody3D"]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("palette")
+mesh = ExtResource("mesh")
+
+[node name="Outline" type="MeshInstance3D" parent="Mesh"]
+material_override = ExtResource("outline")
+cast_shadow = 0
+mesh = ExtResource("smooth")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("Shape")
+
+[node name="Chimney" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0.08)
+shape = SubResource("Chimney")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+material_override = SubResource("top")
+mesh = ExtResource("top_mesh")
+
+[node name="Fire" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+
+[node name="Flame" type="GPUParticles3D" parent="Fire"]
+cast_shadow = 0
+amount = 26
+lifetime = 0.8
+visibility_aabb = AABB(-1.5, -1, -1.5, 3, 3, 3)
+process_material = SubResource("flame")
+draw_pass_1 = SubResource("flame_quad")
+
+[node name="Light" type="OmniLight3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.9)
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 3.2
+omni_range = 8.5
+omni_attenuation = 1.2
+light_specular = 0.2

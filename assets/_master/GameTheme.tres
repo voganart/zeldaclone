@@ -1,53 +1,23 @@
 [gd_resource type="Theme" format=3 uid="uid://dr2pg07g3aupy"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Caveat.ttf" id="caveat"]
+[ext_resource type="FontFile" uid="uid://c3nn7ii75o3fp" path="res://assets/fonts/Caveat.ttf" id="caveat"]
+[ext_resource type="Texture2D" uid="uid://cqlk5mxaxjsjk" path="res://assets/ui/diary/grabber.png" id="grabber"]
+[ext_resource type="Texture2D" uid="uid://bjca3sfqkexf1" path="res://assets/ui/diary/grabber_focus.png" id="grabber_focus"]
+[ext_resource type="Texture2D" uid="uid://karx7avo2qyq" path="res://assets/ui/diary/line.png" id="line"]
+[ext_resource type="Texture2D" uid="uid://b3hdemje7yt5o" path="res://assets/ui/diary/line_red.png" id="line_red"]
 [ext_resource type="FontFile" uid="uid://qcn87qp5uk18" path="res://assets/fonts/Nunito-Bold.ttf" id="nunito"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/stroke.png" id="stroke"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/stroke_red.png" id="stroke_red"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/stroke_dark.png" id="stroke_dark"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/stroke_pale.png" id="stroke_pale"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/ring.png" id="ring"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/page.png" id="page"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/line.png" id="line"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/line_red.png" id="line_red"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/grabber.png" id="grabber"]
-[ext_resource type="Texture2D" path="res://assets/ui/diary/grabber_focus.png" id="grabber_focus"]
+[ext_resource type="Texture2D" uid="uid://dkjvuaf7y00q6" path="res://assets/ui/diary/page.png" id="page"]
+[ext_resource type="Texture2D" uid="uid://snbwc6kmw7py" path="res://assets/ui/diary/stroke.png" id="stroke"]
+[ext_resource type="Texture2D" uid="uid://bwx03i0o8ebqp" path="res://assets/ui/diary/stroke_dark.png" id="stroke_dark"]
+[ext_resource type="Texture2D" uid="uid://bxboo0y66lylv" path="res://assets/ui/diary/stroke_pale.png" id="stroke_pale"]
+[ext_resource type="Texture2D" uid="uid://b68nacqrfqjr4" path="res://assets/ui/diary/stroke_red.png" id="stroke_red"]
 
-[sub_resource type="FontVariation" id="font"]
-base_font = ExtResource("caveat")
-variation_opentype = {
-"wght": 700
-}
-fallbacks = Array[Font]([ExtResource("nunito")])
-
-[sub_resource type="StyleBoxTexture" id="btn_normal"]
+[sub_resource type="StyleBoxTexture" id="brush"]
 content_margin_left = 56.0
-content_margin_top = 10.0
+content_margin_top = 8.0
 content_margin_right = 56.0
-content_margin_bottom = 12.0
+content_margin_bottom = 10.0
 texture = ExtResource("stroke")
-texture_margin_left = 70.0
-texture_margin_top = 20.0
-texture_margin_right = 70.0
-texture_margin_bottom = 20.0
-
-[sub_resource type="StyleBoxTexture" id="btn_focus"]
-content_margin_left = 56.0
-content_margin_top = 10.0
-content_margin_right = 56.0
-content_margin_bottom = 12.0
-texture = ExtResource("stroke_red")
-texture_margin_left = 70.0
-texture_margin_top = 20.0
-texture_margin_right = 70.0
-texture_margin_bottom = 20.0
-
-[sub_resource type="StyleBoxTexture" id="btn_pressed"]
-content_margin_left = 56.0
-content_margin_top = 10.0
-content_margin_right = 56.0
-content_margin_bottom = 12.0
-texture = ExtResource("stroke_dark")
 texture_margin_left = 70.0
 texture_margin_top = 20.0
 texture_margin_right = 70.0
@@ -64,22 +34,56 @@ texture_margin_top = 20.0
 texture_margin_right = 70.0
 texture_margin_bottom = 20.0
 
-[sub_resource type="StyleBoxEmpty" id="paper_btn"]
-content_margin_left = 44.0
-content_margin_top = 8.0
-content_margin_right = 44.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxTexture" id="btn_focus"]
+content_margin_left = 56.0
+content_margin_top = 10.0
+content_margin_right = 56.0
+content_margin_bottom = 12.0
+texture = ExtResource("stroke_red")
+texture_margin_left = 70.0
+texture_margin_top = 20.0
+texture_margin_right = 70.0
+texture_margin_bottom = 20.0
 
-[sub_resource type="StyleBoxTexture" id="paper_btn_focus"]
-content_margin_left = 44.0
-content_margin_top = 8.0
-content_margin_right = 44.0
+[sub_resource type="StyleBoxTexture" id="btn_normal"]
+content_margin_left = 56.0
+content_margin_top = 10.0
+content_margin_right = 56.0
+content_margin_bottom = 12.0
+texture = ExtResource("stroke")
+texture_margin_left = 70.0
+texture_margin_top = 20.0
+texture_margin_right = 70.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="btn_pressed"]
+content_margin_left = 56.0
+content_margin_top = 10.0
+content_margin_right = 56.0
+content_margin_bottom = 12.0
+texture = ExtResource("stroke_dark")
+texture_margin_left = 70.0
+texture_margin_top = 20.0
+texture_margin_right = 70.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="track_fill"]
+content_margin_left = 0.0
+content_margin_top = 10.0
+content_margin_right = 0.0
 content_margin_bottom = 10.0
-texture = ExtResource("ring")
-texture_margin_left = 0.0
-texture_margin_top = 0.0
-texture_margin_right = 0.0
-texture_margin_bottom = 0.0
+texture = ExtResource("line_red")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
+
+[sub_resource type="StyleBoxTexture" id="track"]
+content_margin_left = 0.0
+content_margin_top = 10.0
+content_margin_right = 0.0
+content_margin_bottom = 10.0
+texture = ExtResource("line")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
 
 [sub_resource type="StyleBoxTexture" id="paper"]
 content_margin_left = 96.0
@@ -92,42 +96,24 @@ texture_margin_top = 70.0
 texture_margin_right = 70.0
 texture_margin_bottom = 70.0
 
-[sub_resource type="StyleBoxTexture" id="brush"]
-content_margin_left = 56.0
+[sub_resource type="StyleBoxEmpty" id="paper_btn"]
+content_margin_left = 44.0
 content_margin_top = 8.0
-content_margin_right = 56.0
+content_margin_right = 44.0
 content_margin_bottom = 10.0
-texture = ExtResource("stroke")
-texture_margin_left = 70.0
-texture_margin_top = 20.0
-texture_margin_right = 70.0
-texture_margin_bottom = 20.0
 
-[sub_resource type="StyleBoxTexture" id="track"]
-content_margin_left = 0.0
-content_margin_top = 10.0
-content_margin_right = 0.0
-content_margin_bottom = 10.0
-texture = ExtResource("line")
-texture_margin_left = 12.0
-texture_margin_top = 0.0
-texture_margin_right = 12.0
-texture_margin_bottom = 0.0
-
-[sub_resource type="StyleBoxTexture" id="track_fill"]
-content_margin_left = 0.0
-content_margin_top = 10.0
-content_margin_right = 0.0
-content_margin_bottom = 10.0
-texture = ExtResource("line_red")
-texture_margin_left = 12.0
-texture_margin_top = 0.0
-texture_margin_right = 12.0
-texture_margin_bottom = 0.0
+[sub_resource type="FontVariation" id="font"]
+fallbacks = Array[Font]([ExtResource("nunito")])
+base_font = ExtResource("caveat")
+variation_opentype = {
+"wght": 700
+}
 
 [resource]
 default_font = SubResource("font")
 default_font_size = 32
+BrushPanel/base_type = &"PanelContainer"
+BrushPanel/styles/panel = SubResource("brush")
 Button/colors/font_color = Color(0.984, 0.945, 0.863, 1)
 Button/colors/font_disabled_color = Color(0.984, 0.945, 0.863, 0.6)
 Button/colors/font_focus_color = Color(0.984, 0.945, 0.863, 1)
@@ -140,8 +126,6 @@ Button/styles/focus = SubResource("btn_focus")
 Button/styles/hover = SubResource("btn_focus")
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/pressed = SubResource("btn_pressed")
-BrushPanel/base_type = &"PanelContainer"
-BrushPanel/styles/panel = SubResource("brush")
 HSlider/icons/grabber = ExtResource("grabber")
 HSlider/icons/grabber_highlight = ExtResource("grabber_focus")
 HSlider/styles/grabber_area = SubResource("track_fill")

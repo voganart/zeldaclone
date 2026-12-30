@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://ui/notice_eye/notice_eye.gd" id="2_eye"]
 [ext_resource type="PackedScene" uid="uid://d2l2i5saam18b" path="res://ui/tutorial/tutorial_overlay.tscn" id="5_7pawb"]
 [ext_resource type="PackedScene" path="res://ui/ability_banner/AbilityBanner.tscn" id="10_banner"]
+[ext_resource type="PackedScene" path="res://ui/find_card/FindCard.tscn" id="find_card"]
 [ext_resource type="PackedScene" path="res://ui/day_clock/DayClock.tscn" id="11_clock"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/heart.png" id="heart"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/heart_empty.png" id="heart_empty"]
@@ -381,6 +382,9 @@ pivot_offset_ratio = Vector2(0.5, 0)
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("message_stroke")
 horizontal_alignment = 1
+
+[node name="FindCard" parent="." instance=ExtResource("find_card")]
+layout_mode = 1
 
 [node name="AbilityBanner" parent="." instance=ExtResource("10_banner")]
 layout_mode = 1

@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://common/utils/random_audio_player_3d.gd" id="g1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/guardian/hit_heavy_01.wav" id="g2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/guardian/hit_heavy_02.wav" id="g3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crate/crate_break_02.wav" id="g4"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_garden_base.tscn" id="g5"]
+[ext_resource type="Script" path="res://entities/enemies/garden/enemy_armored_gogolaec.gd" id="g6"]
+[ext_resource type="Script" path="res://entities/enemies/garden/enemy_armored_gogolaec_attack.gd" id="g7"]
+[ext_resource type="Script" path="res://entities/enemies/garden/garden_pause.gd" id="g8"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/armored_gogolaec.tscn" id="g9"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.62
+height = 2.0
+
+[node name="ArmoredGogolaec" instance=ExtResource("g5")]
+script = ExtResource("g6")
+bestiary_id = &"armored_gogolaec"
+scales_health = true
+agent_radius = 0.8
+break_free_hits = 2
+break_free_chance = 0.7
+counter_chance = 0.7
+move_anim_speed = 1.9
+attack_anim_hit = 1.033
+footprint_kind = 1
+footprint_scale = 1.2
+
+[node name="AlertIndicator" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+
+[node name="HealthBar3D" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3000000000000003, 0)
+
+[node name="HealthComponent" parent="Components"]
+max_health = 6.0
+
+[node name="MovementComponent" parent="Components"]
+walk_speed = 1.6
+run_speed = 3.2
+
+[node name="EnemyAttackComponent" parent="Components"]
+attack_range = 2.4
+attack_cooldown = 1.6
+press_weight = 3.0
+
+[node name="Attack" parent="StateMachine"]
+script = ExtResource("g7")
+
+[node name="Rage" type="Node" parent="StateMachine"]
+script = ExtResource("g8")
+clip = &"armor_lost"
+looped = false
+duration = 1.4
+
+[node name="Body" parent="Monstr" instance=ExtResource("g9")]
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("body")
+
+[node name="SfxPot" type="AudioStreamPlayer3D" parent="SoundBank"]
+bus = &"SFX"
+volume_db = 0.0
+max_db = 6.0
+max_distance = 35.0
+script = ExtResource("g1")
+streams = Array[AudioStream]([ExtResource("g2"), ExtResource("g3"), ExtResource("g4")])
+min_pitch = 1.09
+max_pitch = 1.22

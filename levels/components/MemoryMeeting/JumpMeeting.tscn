@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="base"]
+[ext_resource type="Script" path="res://levels/components/MemoryMeeting/jump_meeting.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/story_line/StoryLine.tscn" id="line"]
+[ext_resource type="PackedScene" path="res://common/interaction/InteractionArea.tscn" id="hint"]
+[ext_resource type="PackedScene" path="res://entities/npc/vabita/vabita.tscn" id="vabita"]
+
+[sub_resource type="Gradient" id="ring_gradient"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.55, 0.74, 0.8, 0.88, 1)
+colors = PackedColorArray(0.4, 0.75, 1, 0.22, 0.25, 0.6, 1, 0.1, 0.45, 0.85, 1, 0.75, 0.95, 1, 1, 1, 0.3, 0.7, 1, 0.6, 0.1, 0.4, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="ring_texture"]
+gradient = SubResource("ring_gradient")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="ring_material"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_texture = SubResource("ring_texture")
+disable_fog = true
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+material = SubResource("ring_material")
+size = Vector2(1.7, 1.7)
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(10, 4, 2)
+
+[sub_resource type="SphereShape3D" id="hint"]
+radius = 2.4
+
+[node name="JumpMeeting" node_paths=PackedStringArray("hint", "run_points", "edge", "landing") instance=ExtResource("base")]
+script = ExtResource("script")
+seen_id = &"level01_meeting_jump"
+ability = &"double_jump"
+hint = NodePath("Hint")
+run_points = [NodePath("Run1"), NodePath("Run2")]
+edge = NodePath("Edge")
+landing = NodePath("Landing")
+
+[node name="Zone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Zone"]
+shape = SubResource("zone")
+
+[node name="Tiko" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -3)
+
+[node name="Run1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 0.2)
+
+[node name="Run2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 2.7)
+
+[node name="Edge" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="Landing" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.3)
+
+[node name="Vabita" parent="." instance=ExtResource("vabita")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 0.2)
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="Hint" parent="." instance=ExtResource("hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 3.4)
+action_label_key = "tutorial_double_jump_prompt"
+input_action = "jump"
+
+[node name="CollisionShape3D" parent="Hint" index="0"]
+shape = SubResource("hint")
+
+[node name="StoryLine" parent="." instance=ExtResource("line")]
+
+[editable path="Hint"]

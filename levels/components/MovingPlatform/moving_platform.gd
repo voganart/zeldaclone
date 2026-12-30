@@ -236,6 +236,7 @@ func _start_collapse() -> void:
 
 	_set_collision(false)
 	_visuals.hide()
+	Footprints.wipe(_body)
 	AudioManager.play_sfx_3d(CRUMBLE_SOUND, _body.global_position)
 	VfxPool.spawn_effect(CRUMBLE_VFX, _body.global_position + Vector3.UP * 0.25, _body.global_rotation)
 

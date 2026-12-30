@@ -11,7 +11,7 @@ const PLATE_DORMANT := 0.17
 const PLATE_PRESSED := 0.115
 
 @export var persistent_id: StringName
-@export var radius := 2.2 ## Удар не дальше этого расстояния от центра засчитывается
+@export var radius := 3.0 ## Удар не дальше этого расстояния от центра засчитывается
 @export var start_available := false
 @export var press_sound: AudioStream
 @export var light_sound: AudioStream

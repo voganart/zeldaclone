@@ -1,0 +1,205 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Windhive/WindArena.tscn" id="r27"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://common/utils/occlusion_fader.gd" id="69_ee1cm"]
+[ext_resource type="PackedScene" path="res://levels/components/Environment/environment_system.tscn" id="70_jbsu0"]
+[ext_resource type="Shader" path="res://assets/shaders/sky_gradient.gdshader" id="72_ysf0q"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://levels/test_level/occlusion_test.gd" id="test"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="occ_cut"]
+[ext_resource type="PackedScene" path="res://levels/components/Windhive/Tree/Branch_P3.tscn" id="branch"]
+[ext_resource type="PackedScene" path="res://levels/components/Windhive/NestPlatformL.tscn" id="platform"]
+
+[sub_resource type="Gradient" id="EveSun"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.88, 0.74, 1, 1, 0.88, 0.74, 1)
+
+[sub_resource type="Gradient" id="EveTop"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.40, 0.58, 0.76, 1, 0.40, 0.58, 0.76, 1)
+
+[sub_resource type="Gradient" id="EveHorizon"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.98, 0.80, 0.62, 1, 0.98, 0.80, 0.62, 1)
+
+[sub_resource type="Gradient" id="EveBottom"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.88, 0.68, 0.62, 1, 0.88, 0.68, 0.62, 1)
+
+[sub_resource type="Gradient" id="EveCloudLight"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.93, 0.80, 1, 1, 0.93, 0.80, 1)
+
+[sub_resource type="Gradient" id="EveCloudShadow"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.86, 0.62, 0.58, 1, 0.86, 0.62, 0.58, 1)
+
+[sub_resource type="Curve" id="EveEnergy"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 0.95), 0.0, 0.0, 0, 0, Vector2(1, 0.95), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_86enh"]
+shader = ExtResource("72_ysf0q")
+shader_parameter/sky_top_color = Color(0.40, 0.58, 0.76, 1)
+shader_parameter/sky_horizon_color = Color(0.98, 0.80, 0.62, 1)
+shader_parameter/sky_bottom_color = Color(0.88, 0.68, 0.62, 1)
+shader_parameter/horizon_curve = 0.6
+shader_parameter/stars_intensity = 0.0
+shader_parameter/stars_speed = 2.0
+shader_parameter/stars_density = 0.026000001235
+
+[sub_resource type="Sky" id="Sky_w3bij"]
+sky_material = SubResource("ShaderMaterial_86enh")
+
+[sub_resource type="Environment" id="Environment_iobgm"]
+background_mode = 2
+sky = SubResource("Sky_w3bij")
+ambient_light_source = 3
+ambient_light_color = Color(0.62, 0.64, 0.86, 1)
+tonemap_mode = 2
+ssr_enabled = true
+ssao_enabled = true
+ssao_radius = 0.5
+ssao_intensity = 3.0
+ssao_power = 3.2153225
+ssil_enabled = true
+ssil_intensity = 2.0
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.95, 0.78, 0.66, 1)
+fog_light_energy = 0.9
+fog_sun_scatter = 0.08
+fog_density = 0.6
+fog_sky_affect = 0.0
+fog_depth_curve = 0.9
+fog_depth_begin = 90.0
+fog_depth_end = 420.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0015
+volumetric_fog_albedo = Color(1, 0.9, 0.76, 1)
+volumetric_fog_sky_affect = 0.5
+adjustment_enabled = true
+adjustment_contrast = 1.12
+adjustment_saturation = 1.08
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[node name="OcclusionTest" type="Node3D" node_paths=PackedStringArray("cut", "label", "player_start", "phantom_camera", "hud")]
+script = ExtResource("test")
+cut = NodePath("OcclusionCut")
+label = NodePath("Hint/Label")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="WindArena" parent="." instance=ExtResource("r27")]
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0.2, 10)
+
+[node name="Overhead" type="Node3D" parent="."]
+
+[node name="Platform" parent="Overhead" instance=ExtResource("platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.2, 3)
+
+[node name="Branch" parent="Overhead" instance=ExtResource("branch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.2, 3)
+
+[node name="Hint" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Hint"]
+offset_left = 24.0
+offset_top = 140.0
+offset_right = 600.0
+offset_bottom = 170.0
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="OcclusionManager" type="Node3D" parent="."]
+script = ExtResource("69_ee1cm")
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("occ_cut")
+
+[node name="EnvironmentSystem" parent="." instance=ExtResource("70_jbsu0")]
+time_of_day = 8.4
+is_playing = false
+sun_color = SubResource("EveSun")
+sun_energy = SubResource("EveEnergy")
+sky_top_color = SubResource("EveTop")
+sky_horizon_color = SubResource("EveHorizon")
+sky_bottom_color = SubResource("EveBottom")
+cloud_light_color = SubResource("EveCloudLight")
+cloud_shadow_color = SubResource("EveCloudShadow")
+
+[node name="WorldEnvironment" parent="EnvironmentSystem" index="0"]
+environment = SubResource("Environment_iobgm")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0
+
+[editable path="EnvironmentSystem"]

@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/ruins/meshes/Pebbles.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(-1.1013, 0, 0.6016, -1.295, 0, 1.2549, 0, 0.0094103, -0.6016, 0, -1.1013, -0.25384)

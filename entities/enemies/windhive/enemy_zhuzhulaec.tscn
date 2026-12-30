@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_windhive_base.tscn" id="basescene"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_zhuzhulaec.gd" id="self"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/zhuzhulaec.tscn" id="model"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_windhive_fly_patrol.gd" id="s_patrol"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_windhive_fly_chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_windhive_fly_stance.gd" id="s_stance"]
+[ext_resource type="PackedScene" path="res://vfx/drop_shadow/drop_shadow.tscn" id="shadow"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_zhuzhulaec_attack.gd" id="s_attack"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_zhuzhulaec_carry.gd" id="s_carry"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_zhuzhulaec_leave.gd" id="s_dead"]
+[ext_resource type="Script" path="res://entities/enemies/night_spirit/spirit_loot.gd" id="loot"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.55
+height = 1.5
+
+[sub_resource type="AnimationNodeAnimation" id="Tree"]
+animation = &"fly_idle"
+
+[node name="EnemyZhuzhulaec" instance=ExtResource("basescene")]
+script = ExtResource("self")
+bestiary_id = &"zhuzhulaec"
+collision_mask = 456
+motion_mode = 1
+fly_height = 0.9
+fly_sharpness = 6.0
+
+[node name="AnimationController" parent="Components" index="1" node_paths=PackedStringArray("anim_tree")]
+anim_tree = NodePath("../../Monstr/AnimationTree")
+
+[node name="HealthComponent" parent="Components" index="0"]
+max_health = 2.0
+
+[node name="EnemyAttackComponent" parent="Components" index="4"]
+attack_range = 5.8
+attack_cooldown = 3.0
+press_weight = -50.0
+
+[node name="VisionComponent" parent="Components" index="5"]
+sight_range = 10.0
+sight_angle = 140.0
+show_indicator = false
+
+[node name="StateMachine" parent="." index="3" node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("Patrol")
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("s_patrol")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("s_chase")
+
+[node name="CombatStance" type="Node" parent="StateMachine"]
+script = ExtResource("s_stance")
+orbit_radius = 4.2
+orbit_speed = 3.0
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("s_attack")
+
+[node name="Carry" type="Node" parent="StateMachine"]
+script = ExtResource("s_carry")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("s_dead")
+
+[node name="HitFlash" parent="." index="4"]
+mesh_path = NodePath("../Monstr/Zhuzhulaec/Skeleton3D/Body")
+extra_meshes = Array[NodePath]([NodePath("../Monstr/Zhuzhulaec/Skeleton3D/Mask")])
+
+[node name="CollisionShape3D" parent="." index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Shape")
+
+[node name="Monstr" parent="." instance=ExtResource("model")]
+
+[node name="root" type="Node3D" parent="Monstr"]
+
+[node name="Skeleton3D" type="Skeleton3D" parent="Monstr/root"]
+
+[node name="AnimationTree" type="AnimationTree" parent="Monstr"]
+tree_root = SubResource("Tree")
+anim_player = NodePath("../AnimationPlayer")
+
+[node name="DropShadow" parent="." instance=ExtResource("shadow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Loot" type="Node3D" parent="."]
+script = ExtResource("loot")

@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/ruins/meshes/Shards.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(-0.35631, 0, 0.84126, 0.55027, 0, 0.91361, 0, -0.013981, -0.84126, 0, -0.35631, 0.16624, 0.68487, 0, -1.0477, 3.342, 0, 1.2517, 0, 0.017393, 1.0477, 0, 0.68487, 4.8292)

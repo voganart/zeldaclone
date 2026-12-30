@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/LotusPuzzle/lotus_bud.gd" id="1_7t0ld"]
+[ext_resource type="Material" path="res://levels/components/LotusPuzzle/lotus_palette.tres" id="2_6sslr"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/BudPetalInner.res" id="3_flmdv"]
+[ext_resource type="Material" path="res://assets/_master/x-ray_mat.tres" id="4_q1a5r"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/BudPetalInner_outline.res" id="5_x824q"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/BudPetalOuter.res" id="6_asma8"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/lotus/meshes/BudPetalOuter_outline.res" id="7_7pecm"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_5uhfi"]
+height = 2.6
+radius = 1.45
+
+[sub_resource type="Curve" id="Curve_fxwea"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_py0yt"]
+curve = SubResource("Curve_fxwea")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_kcxgq"]
+emission_shape = 1
+emission_sphere_radius = 0.8
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -1.2, 0)
+damping_min = 1.0
+damping_max = 2.0
+scale_min = 0.5
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_py0yt")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6f2n0"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.4, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_cws0m"]
+material = SubResource("StandardMaterial3D_6f2n0")
+radius = 0.06
+height = 0.12
+radial_segments = 6
+rings = 3
+
+[node name="LotusBud" type="Node3D" unique_id=532244241]
+script = ExtResource("1_7t0ld")
+
+[node name="Petals" type="Node3D" parent="." unique_id=1641637030]
+
+[node name="Inner1" type="Node3D" parent="Petals" unique_id=1711834146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.08)
+metadata/outer = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Inner1" unique_id=646912546]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("3_flmdv")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Inner1/Mesh" unique_id=488245168]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("5_x824q")
+
+[node name="Inner2" type="Node3D" parent="Petals" unique_id=1780696497]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 0.93530744, 0, 0.54)
+metadata/outer = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Inner2" unique_id=971206989]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("3_flmdv")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Inner2/Mesh" unique_id=118542556]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("5_x824q")
+
+[node name="Inner3" type="Node3D" parent="Petals" unique_id=465329507]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, 0.93530744, 0, -0.54)
+metadata/outer = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Inner3" unique_id=1993144518]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("3_flmdv")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Inner3/Mesh" unique_id=2129579010]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("5_x824q")
+
+[node name="Inner4" type="Node3D" parent="Petals" unique_id=167024056]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.322575e-16, 0, -1.08)
+metadata/outer = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Inner4" unique_id=737840617]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("3_flmdv")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Inner4/Mesh" unique_id=473959081]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("5_x824q")
+
+[node name="Inner5" type="Node3D" parent="Petals" unique_id=581010445]
+transform = Transform3D(-0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, -0.4999999, -0.93530744, 0, -0.54)
+metadata/outer = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Inner5" unique_id=131419780]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("3_flmdv")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Inner5/Mesh" unique_id=201352455]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("5_x824q")
+
+[node name="Inner6" type="Node3D" parent="Petals" unique_id=599754067]
+transform = Transform3D(0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.4999999, -0.93530744, 0, 0.54)
+metadata/outer = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Inner6" unique_id=1277280404]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("3_flmdv")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Inner6/Mesh" unique_id=1720694361]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("5_x824q")
+
+[node name="Outer1" type="Node3D" parent="Petals" unique_id=203243727]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0.59, 0, 1.02191)
+metadata/outer = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Outer1" unique_id=1582267095]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("6_asma8")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Outer1/Mesh" unique_id=1167299364]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("7_7pecm")
+
+[node name="Outer2" type="Node3D" parent="Petals" unique_id=2146201621]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.18, 0, 7.225177e-17)
+metadata/outer = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Outer2" unique_id=2052529920]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("6_asma8")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Outer2/Mesh" unique_id=1247149971]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("7_7pecm")
+
+[node name="Outer3" type="Node3D" parent="Petals" unique_id=137224934]
+transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 0.59, 0, -1.02191)
+metadata/outer = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Outer3" unique_id=830790139]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("6_asma8")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Outer3/Mesh" unique_id=716233889]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("7_7pecm")
+
+[node name="Outer4" type="Node3D" parent="Petals" unique_id=704167150]
+transform = Transform3D(-0.8660254, 0, -0.49999997, 0, 1, 0, 0.49999997, 0, -0.8660254, -0.59, 0, -1.02191)
+metadata/outer = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Outer4" unique_id=935975609]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("6_asma8")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Outer4/Mesh" unique_id=1633705034]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("7_7pecm")
+
+[node name="Outer5" type="Node3D" parent="Petals" unique_id=1924270775]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -1.18, 0, -2.1675532e-16)
+metadata/outer = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Outer5" unique_id=1195806498]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("6_asma8")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Outer5/Mesh" unique_id=1306169889]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("7_7pecm")
+
+[node name="Outer6" type="Node3D" parent="Petals" unique_id=95279982]
+transform = Transform3D(0.8660253, 0, -0.5000002, 0, 1, 0, 0.5000002, 0, 0.8660253, -0.59, 0, 1.02191)
+metadata/outer = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Petals/Outer6" unique_id=996507894]
+material_override = ExtResource("2_6sslr")
+mesh = ExtResource("6_asma8")
+
+[node name="Outline" type="MeshInstance3D" parent="Petals/Outer6/Mesh" unique_id=510086496]
+material_override = ExtResource("4_q1a5r")
+cast_shadow = 0
+mesh = ExtResource("7_7pecm")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1596736706]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1249482981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("CylinderShape3D_5uhfi")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1478866418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 0.0
+distance_fade_enabled = true
+omni_range = 6.0
+
+[node name="Burst" type="GPUParticles3D" parent="." unique_id=1115617317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+emitting = false
+amount = 40
+lifetime = 2.2
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("ParticleProcessMaterial_kcxgq")
+draw_pass_1 = SubResource("SphereMesh_cws0m")

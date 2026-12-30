@@ -37,36 +37,90 @@ offset_bottom = 1052.0
 texture = ExtResource("book")
 expand_mode = 1
 
-[node name="Title" type="Label" parent="Center"]
+[node name="Tabs" type="HBoxContainer" parent="Center"]
 layout_mode = 0
 offset_left = 160.0
-offset_top = 96.0
+offset_top = 100.0
 offset_right = 880.0
 offset_bottom = 200.0
-theme_type_variation = &"PaperLabel"
-theme_override_font_sizes/font_size = 76
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="BtnMonsters" type="Button" parent="Center/Tabs"]
+layout_mode = 2
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 60
 text = "bestiary_title"
-horizontal_alignment = 1
+
+[node name="BtnFinds" type="Button" parent="Center/Tabs"]
+layout_mode = 2
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 60
+text = "finds_title"
 
 [node name="Cards" type="GridContainer" parent="Center"]
 layout_mode = 0
-offset_left = 166.0
+offset_left = 181.0
 offset_top = 216.0
 offset_right = 874.0
 offset_bottom = 910.0
 theme_override_constants/h_separation = 18
 theme_override_constants/v_separation = 8
-columns = 3
+columns = 2
 
 [node name="BtnBack" type="Button" parent="Center"]
 layout_mode = 0
-offset_left = 400.0
+offset_left = 166.0
 offset_top = 916.0
-offset_right = 640.0
+offset_right = 406.0
 offset_bottom = 986.0
 theme_type_variation = &"PaperButton"
 theme_override_font_sizes/font_size = 44
 text = "ui_back"
+
+[node name="BtnPrev" type="Button" parent="Center"]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 916.0
+offset_right = 580.0
+offset_bottom = 986.0
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
+text = "<"
+
+[node name="PageNumber" type="Label" parent="Center"]
+layout_mode = 0
+offset_left = 580.0
+offset_top = 916.0
+offset_right = 740.0
+offset_bottom = 986.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnNext" type="Button" parent="Center"]
+layout_mode = 0
+offset_left = 740.0
+offset_top = 916.0
+offset_right = 820.0
+offset_bottom = 986.0
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
+text = ">"
+
+[node name="Traits" type="Label" parent="Center"]
+layout_mode = 0
+offset_left = 1026.0
+offset_top = 650.0
+offset_right = 1754.0
+offset_bottom = 744.0
+theme_type_variation = &"PaperLabel"
+theme_override_colors/font_color = Color(0.72, 0.2, 0.13, 1)
+theme_override_constants/line_spacing = -6
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Portrait" type="TextureRect" parent="Center"]
 texture_filter = 4
@@ -74,16 +128,16 @@ layout_mode = 0
 offset_left = 1050.0
 offset_top = 96.0
 offset_right = 1730.0
-offset_bottom = 636.0
+offset_bottom = 556.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="MonsterName" type="Label" parent="Center"]
 layout_mode = 0
 offset_left = 1020.0
-offset_top = 646.0
+offset_top = 556.0
 offset_right = 1760.0
-offset_bottom = 746.0
+offset_bottom = 650.0
 theme_type_variation = &"PaperLabel"
 theme_override_font_sizes/font_size = 76
 horizontal_alignment = 1

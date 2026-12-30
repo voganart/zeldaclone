@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/boss/guardian_phase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 16.0
+shield = true
+minions = true
+jab = true
+twin = true
+quake = true
+max_combo = 2
+rings = 2
+walk_speed = 3.0
+turn_speed = 140.0
+attack_speed = 1.05
+pause = 1.4

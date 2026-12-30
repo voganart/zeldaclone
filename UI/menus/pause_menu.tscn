@@ -154,7 +154,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"PaperButton"
 theme_override_font_sizes/font_size = 48
-text = "bestiary_title"
+text = "diary_notes"
 
 [node name="BtnSettings" type="Button" parent="Root/Center/Buttons"]
 layout_mode = 2
@@ -162,6 +162,13 @@ size_flags_horizontal = 4
 theme_type_variation = &"PaperButton"
 theme_override_font_sizes/font_size = 48
 text = "ui_settings"
+
+[node name="BtnHub" type="Button" parent="Root/Center/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 48
+text = "ui_to_hub"
 
 [node name="BtnMenu" type="Button" parent="Root/Center/Buttons"]
 layout_mode = 2

@@ -9,6 +9,7 @@ render_mode specular_disabled;
 
 uniform bool flying = false;
 uniform vec3 stone : source_color = vec3(0.56, 0.5, 0.46);
+uniform float fire = 1.0; // Жар на нижних гранях, 0 - холодный камень
 uniform vec3 stone_dark : source_color = vec3(0.3, 0.22, 0.2);
 
 const float GRAVITY = 17.0;
@@ -73,7 +74,7 @@ void fragment() {
 	ALBEDO = mix(stone_dark, tint, smoothstep(0.05, 0.12, above));
 	ALBEDO = mix(ALBEDO, tint * 1.35, step(0.72, n.y));
 	float heat = 1.0 - smoothstep(0.1, 0.95, late);
-	EMISSION = WARM * heat * heat * (1.0 - smoothstep(0.0, 0.38, above)) * 0.9;
+	EMISSION = WARM * fire * heat * heat * (1.0 - smoothstep(0.0, 0.38, above)) * 0.9;
 }
 
 void light() {

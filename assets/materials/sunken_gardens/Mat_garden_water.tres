@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c8gvqptn1wo40"]
 
-[ext_resource type="Shader" path="res://assets/materials/sunken_gardens/garden_water.gdshader" id="1_lpteo"]
+[ext_resource type="Shader" uid="uid://b7pu4iyba55bg" path="res://assets/materials/sunken_gardens/garden_water.gdshader" id="1_lpteo"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_1fmlg"]
 noise_type = 2
@@ -31,12 +31,12 @@ render_priority = 0
 shader = ExtResource("1_lpteo")
 shader_parameter/ripple_normal = SubResource("NoiseTexture2D_q7rgm")
 shader_parameter/cells = SubResource("NoiseTexture2D_dkk1d")
-shader_parameter/shallow_color = null
-shader_parameter/mid_color = null
-shader_parameter/deep_color = null
-shader_parameter/foam_color = null
-shader_parameter/mid_depth = null
-shader_parameter/deep_depth = null
-shader_parameter/foam_width = null
-shader_parameter/glint_strength = null
-shader_parameter/flow_speed = null
+shader_parameter/shallow_color = Color(0.45, 0.85, 0.72, 1)
+shader_parameter/mid_color = Color(0.1, 0.55, 0.55, 1)
+shader_parameter/deep_color = Color(0.03, 0.28, 0.36, 1)
+shader_parameter/foam_color = Color(0.92, 1, 0.95, 1)
+shader_parameter/mid_depth = 1.4
+shader_parameter/deep_depth = 6.0
+shader_parameter/foam_width = 0.38
+shader_parameter/glint_strength = 0.25
+shader_parameter/flow_speed = 0.02

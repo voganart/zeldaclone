@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/windhive/queen_pollen.gd" id="1"]
+[ext_resource type="Shader" path="res://entities/enemies/windhive/queen_marker.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="MarkerMat"]
+render_priority = 5
+shader = ExtResource("2")
+
+[sub_resource type="PlaneMesh" id="MarkerMesh"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="BallMat"]
+diffuse_mode = 3
+specular_mode = 2
+albedo_color = Color(1, 0.72, 0.12, 1)
+emission_enabled = true
+emission = Color(0.9, 0.4, 0.02, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="SphereMesh" id="BallMesh"]
+material = SubResource("BallMat")
+radius = 0.42
+height = 0.84
+radial_segments = 9
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="PuffMat"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="PuffMesh"]
+material = SubResource("PuffMat")
+radius = 0.16
+height = 0.32
+radial_segments = 7
+rings = 4
+
+[sub_resource type="Curve" id="Shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.8, 0.0, 0, 0]
+point_count = 2
+
+[node name="QueenPollen" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = SubResource("MarkerMat")
+cast_shadow = 0
+mesh = SubResource("MarkerMesh")
+instance_shader_parameters/tint = Color(0.9, 0.12, 0.02, 1)
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+mesh = SubResource("BallMesh")
+
+[node name="Trail" type="CPUParticles3D" parent="Ball"]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.45
+mesh = SubResource("PuffMesh")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -1, 0)
+initial_velocity_max = 0.5
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("Shrink")
+color = Color(1, 0.8, 0.25, 1)
+
+[node name="Puff" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("PuffMesh")
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, -5, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 4.5
+damping_min = 2.0
+damping_max = 3.0
+scale_amount_min = 0.8
+scale_amount_max = 1.9
+scale_amount_curve = SubResource("Shrink")
+color = Color(1, 0.76, 0.2, 1)

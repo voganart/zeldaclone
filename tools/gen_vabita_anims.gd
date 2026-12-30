@@ -113,6 +113,61 @@ var clips := {
 		[0.98, CLAP_SHUT],
 		[1.7, {}],
 	]],
+	# Бежит, придерживая юбку: частые старушечьи шажки
+	&"run": [0.48, true, [
+		[0.0, RUN_L],
+		[0.12, {"drop": Vector3(0, 0.030, 0.02), "hips": Vector3(16, 0, 0), "spine": Vector3(12, 0, 0), "chest": Vector3(12, 0, 0), "head": Vector3(-34, 0, 0), "foot_l": Vector3(0, 0.01, 0.0), "foot_r": Vector3(0, 0.15, -0.02)}.merged(SKIRT)],
+		[0.24, RUN_R],
+		[0.36, {"drop": Vector3(0, 0.030, 0.02), "hips": Vector3(16, 0, 0), "spine": Vector3(12, 0, 0), "chest": Vector3(12, 0, 0), "head": Vector3(-34, 0, 0), "foot_l": Vector3(0, 0.15, -0.02), "foot_r": Vector3(0, 0.01, 0.0)}.merged(SKIRT)],
+		[0.48, RUN_L],
+	]],
+	# Ступает по воздуху: присела на одной ноге, взлетела, раскинув руки. Два шага — два прыжка по STEP_TIME
+	&"air_step": [1.0, true, [
+		[0.0, STEP_L],
+		[0.22, {"drop": Vector3(0, 0.02, 0.0), "hips": Vector3(2, 0, 5), "chest": Vector3(2, 0, 4), "head": Vector3(-16, 0, 6), "foot_l": Vector3(0, 0.03, -0.12), "foot_r": Vector3(0, 0.26, 0.20)}.merged(WINGS_UP)],
+		[0.5, STEP_R],
+		[0.72, {"drop": Vector3(0, 0.02, 0.0), "hips": Vector3(2, 0, -5), "chest": Vector3(2, 0, -4), "head": Vector3(-16, 0, -6), "foot_r": Vector3(0, 0.03, -0.12), "foot_l": Vector3(0, 0.26, 0.20)}.merged(WINGS_UP)],
+		[1.0, STEP_L],
+	]],
+	# Месит тесто: раз, два — и третий от сердца (PRESSES в combo_meeting.gd). Голова вниз и вбок, к маленькому слева
+	&"knead": [3.0, true, [
+		[0.0, KNEAD_UP],
+		[0.35, KNEAD_DOWN, SOFT],
+		[0.70, KNEAD_UP],
+		[1.05, KNEAD_DOWN, SOFT],
+		[1.45, {"drop": Vector3(0, -0.01, -0.03), "hips": Vector3(0, 0, 0), "spine": Vector3(4, 0, 0), "chest": Vector3(2, 6, 0), "head": Vector3(-14, 30, 6), "shoulder_l": Vector3(0, -22, 6), "shoulder_r": Vector3(0, -22, 6),
+			"hand_l": Vector3(0.060, 0.985, 0.300), "fingers_l": Vector3(-0.75, 0.65, 0.10), "palm_l": Vector3(-0.10, 0.10, -1.0), "elbow_l": Vector3(0.9, -0.35, -0.2), "fist_l": 0.5,
+			"hand_r": Vector3(0.050, 0.940, 0.330), "fingers_r": Vector3(-0.80, 0.55, 0.10), "palm_r": Vector3(-0.10, 0.10, -1.0), "elbow_r": Vector3(0.9, -0.35, -0.2), "fist_r": 0.5}],
+		[1.85, {"drop": Vector3(0, -0.005, -0.05), "hips": Vector3(-2, 0, 0), "spine": Vector3(2, 0, 0), "chest": Vector3(-2, 2, 0), "head": Vector3(-6, 12, 2),
+			"hand_l": Vector3(0.150, 1.130, 0.330), "fingers_l": Vector3(-0.20, 0.55, 0.80), "palm_l": Vector3(-0.20, -0.85, 0.45), "elbow_l": Vector3(0.9, -0.3, -0.2), "fist_l": 0.35,
+			"hand_r": Vector3(0.150, 1.130, 0.330), "fingers_r": Vector3(-0.20, 0.55, 0.80), "palm_r": Vector3(-0.20, -0.85, 0.45), "elbow_r": Vector3(0.9, -0.3, -0.2), "fist_r": 0.35}, SNAP],
+		[2.0, KNEAD_HEART],
+		[2.35, {"drop": Vector3(0, -0.055, 0.045), "hips": Vector3(12, 0, 0), "spine": Vector3(12, 0, 0), "chest": Vector3(14, 6, 0), "neck": Vector3(6, 6, 0), "head": Vector3(-16, 34, 8)}.merged(DOUGH_HANDS)],
+		[3.0, KNEAD_UP],
+	]],
+	# Накидывает плащ на плечи Тико (он выше): взмах над головой, ткань легла (DRAPE_TIME в dash_meeting.gd), расправила у ворота
+	&"drape": [2.2, false, [
+		[0.0, HOLD_CLOAK],
+		[0.55, {"drop": Vector3(0, -0.01, -0.06), "hips": Vector3(-3, 0, 0), "spine": Vector3(0, 0, 0), "chest": Vector3(-6, 0, 0), "head": Vector3(-20, 0, 0), "shoulder_l": Vector3(0, -8, 22), "shoulder_r": Vector3(0, -8, 22), "stretch_l": 1.12, "stretch_r": 1.12,
+			"hand_l": Vector3(0.330, 1.360, 0.210), "fingers_l": Vector3(-0.15, 0.85, 0.45), "palm_l": Vector3(-0.45, -0.35, 0.80), "elbow_l": Vector3(1.0, 0.1, -0.3), "fist_l": 0.8,
+			"hand_r": Vector3(0.330, 1.360, 0.210), "fingers_r": Vector3(-0.15, 0.85, 0.45), "palm_r": Vector3(-0.45, -0.35, 0.80), "elbow_r": Vector3(1.0, 0.1, -0.3), "fist_r": 0.8}],
+		[0.95, {"drop": Vector3(0, 0.0, 0.10), "hips": Vector3(8, 0, 0), "spine": Vector3(4, 0, 0), "chest": Vector3(4, 0, 0), "head": Vector3(-30, 0, 0), "shoulder_l": Vector3(0, -30, 8), "shoulder_r": Vector3(0, -30, 8), "stretch_l": 1.25, "stretch_r": 1.25,
+			"hand_l": Vector3(0.240, 1.080, 0.590), "fingers_l": Vector3(-0.10, 0.15, 1.0), "palm_l": Vector3(-0.30, -0.95, 0.0), "elbow_l": Vector3(0.9, -0.3, 0.0), "fist_l": 0.6,
+			"hand_r": Vector3(0.240, 1.080, 0.590), "fingers_r": Vector3(-0.10, 0.15, 1.0), "palm_r": Vector3(-0.30, -0.95, 0.0), "elbow_r": Vector3(0.9, -0.3, 0.0), "fist_r": 0.6}],
+		[1.35, {"drop": Vector3(0, -0.02, 0.07), "hips": Vector3(6, 0, 0), "spine": Vector3(5, 0, 0), "chest": Vector3(6, 4, 0), "head": Vector3(-24, 0, 4), "stretch_l": 1.12, "stretch_r": 1.12, "shoulder_l": Vector3(0, -26, 2), "shoulder_r": Vector3(0, -26, 2),
+			"hand_l": Vector3(0.085, 0.960, 0.560), "fingers_l": Vector3(-0.35, 0.60, 0.70), "palm_l": Vector3(-0.70, -0.20, 0.65), "elbow_l": Vector3(0.9, -0.6, 0.0), "fist_l": 0.75,
+			"hand_r": Vector3(0.085, 0.960, 0.560), "fingers_r": Vector3(-0.35, 0.60, 0.70), "palm_r": Vector3(-0.70, -0.20, 0.65), "elbow_r": Vector3(0.9, -0.6, 0.0), "fist_r": 0.75}],
+		[1.65, {"drop": Vector3(0, -0.03, 0.06), "hips": Vector3(6, 0, 0), "spine": Vector3(5, 0, 0), "chest": Vector3(9, -4, 0), "head": Vector3(-26, 0, -4), "stretch_l": 1.12, "stretch_r": 1.12, "shoulder_l": Vector3(0, -24, 0), "shoulder_r": Vector3(0, -24, 0),
+			"hand_l": Vector3(0.080, 0.930, 0.545), "fingers_l": Vector3(-0.35, 0.60, 0.70), "palm_l": Vector3(-0.70, -0.20, 0.65), "elbow_l": Vector3(0.9, -0.6, 0.0), "fist_l": 0.75,
+			"hand_r": Vector3(0.080, 0.930, 0.545), "fingers_r": Vector3(-0.35, 0.60, 0.70), "palm_r": Vector3(-0.70, -0.20, 0.65), "elbow_r": Vector3(0.9, -0.6, 0.0), "fist_r": 0.75}],
+		[2.2, ON_SHOULDERS],
+	]],
+	# Держит за плечи и смотрит: обнимает взглядом
+	&"gaze": [3.6, true, [
+		[0.0, ON_SHOULDERS],
+		[1.8, {"drop": Vector3(0, -0.012, 0.055), "hips": Vector3(5, 0, 0), "spine": Vector3(5, 0, 0), "chest": Vector3(5, 0, 2), "head": Vector3(-22, 0, 7)}.merged(SHOULDER_HANDS)],
+		[3.6, ON_SHOULDERS],
+	]],
 }
 
 const CLAP_OPEN := {"drop": Vector3(0, -0.015, -0.03), "chest": Vector3(6, 0, 0), "head": Vector3(-14, 0, 6),
@@ -121,6 +176,53 @@ const CLAP_OPEN := {"drop": Vector3(0, -0.015, -0.03), "chest": Vector3(6, 0, 0)
 const CLAP_SHUT := {"drop": Vector3(0, -0.035, -0.02), "chest": Vector3(11, 0, 0), "head": Vector3(-12, 0, 2),
 	"hand_l": Vector3(0.050, 0.960, 0.370), "fingers_l": Vector3(-0.05, 0.70, 0.70), "palm_l": Vector3(-1.0, 0.0, 0.0), "elbow_l": Vector3(0.8, -0.6, 0.0), "fist_l": 0.0,
 	"hand_r": Vector3(0.050, 0.960, 0.370), "fingers_r": Vector3(-0.05, 0.70, 0.70), "palm_r": Vector3(-1.0, 0.0, 0.0), "elbow_r": Vector3(0.8, -0.6, 0.0), "fist_r": 0.0}
+
+const SKIRT := {
+	"hand_l": Vector3(0.275, 0.600, 0.105), "fingers_l": Vector3(-0.15, -0.75, 0.55), "palm_l": Vector3(-0.90, 0.15, -0.20), "elbow_l": Vector3(0.9, 0.0, -0.6), "fist_l": 0.9,
+	"hand_r": Vector3(0.275, 0.600, 0.105), "fingers_r": Vector3(-0.15, -0.75, 0.55), "palm_r": Vector3(-0.90, 0.15, -0.20), "elbow_r": Vector3(0.9, 0.0, -0.6), "fist_r": 0.9}
+const RUN_L := {"drop": Vector3(0.015, -0.035, 0.02), "hips": Vector3(18, -8, 5), "spine": Vector3(12, 4, -2), "chest": Vector3(14, 8, -3), "head": Vector3(-36, -4, -3), "foot_l": Vector3(0, 0.02, 0.21), "foot_r": Vector3(0, 0.07, -0.20),
+	"hand_l": Vector3(0.285, 0.610, 0.070), "fingers_l": Vector3(-0.15, -0.75, 0.55), "palm_l": Vector3(-0.90, 0.15, -0.20), "elbow_l": Vector3(0.9, 0.0, -0.6), "fist_l": 0.9,
+	"hand_r": Vector3(0.270, 0.620, 0.140), "fingers_r": Vector3(-0.15, -0.75, 0.55), "palm_r": Vector3(-0.90, 0.15, -0.20), "elbow_r": Vector3(0.9, 0.0, -0.6), "fist_r": 0.9}
+const RUN_R := {"drop": Vector3(-0.015, -0.035, 0.02), "hips": Vector3(18, 8, -5), "spine": Vector3(12, -4, 2), "chest": Vector3(14, -8, 3), "head": Vector3(-36, 4, 3), "foot_r": Vector3(0, 0.02, 0.21), "foot_l": Vector3(0, 0.07, -0.20),
+	"hand_l": Vector3(0.270, 0.620, 0.140), "fingers_l": Vector3(-0.15, -0.75, 0.55), "palm_l": Vector3(-0.90, 0.15, -0.20), "elbow_l": Vector3(0.9, 0.0, -0.6), "fist_l": 0.9,
+	"hand_r": Vector3(0.285, 0.610, 0.070), "fingers_r": Vector3(-0.15, -0.75, 0.55), "palm_r": Vector3(-0.90, 0.15, -0.20), "elbow_r": Vector3(0.9, 0.0, -0.6), "fist_r": 0.9}
+
+const WINGS_UP := {
+	"hand_l": Vector3(0.560, 1.060, 0.060), "fingers_l": Vector3(0.95, 0.25, 0.10), "palm_l": Vector3(0.20, -0.95, 0.10), "elbow_l": Vector3(0.2, -0.6, -0.8), "fist_l": 0.0, "shoulder_l": Vector3(0, -4, 14),
+	"hand_r": Vector3(0.560, 1.060, 0.060), "fingers_r": Vector3(0.95, 0.25, 0.10), "palm_r": Vector3(0.20, -0.95, 0.10), "elbow_r": Vector3(0.2, -0.6, -0.8), "fist_r": 0.0, "shoulder_r": Vector3(0, -4, 14)}
+const WINGS_DOWN := {
+	"hand_l": Vector3(0.500, 0.760, 0.120), "fingers_l": Vector3(0.80, -0.10, 0.45), "palm_l": Vector3(0.0, -1.0, 0.0), "elbow_l": Vector3(0.2, -0.2, -0.9), "fist_l": 0.0,
+	"hand_r": Vector3(0.500, 0.760, 0.120), "fingers_r": Vector3(0.80, -0.10, 0.45), "palm_r": Vector3(0.0, -1.0, 0.0), "elbow_r": Vector3(0.2, -0.2, -0.9), "fist_r": 0.0}
+const STEP_L := {"drop": Vector3(0.02, -0.085, 0.02), "hips": Vector3(12, 0, -4), "spine": Vector3(10, 0, 0), "chest": Vector3(12, 0, -5), "head": Vector3(-26, 0, -4), "foot_l": Vector3(0, 0.0, 0.06), "foot_r": Vector3(0, 0.12, -0.16),
+	"hand_l": WINGS_DOWN.hand_l, "fingers_l": WINGS_DOWN.fingers_l, "palm_l": WINGS_DOWN.palm_l, "elbow_l": WINGS_DOWN.elbow_l, "fist_l": 0.0,
+	"hand_r": WINGS_DOWN.hand_r, "fingers_r": WINGS_DOWN.fingers_r, "palm_r": WINGS_DOWN.palm_r, "elbow_r": WINGS_DOWN.elbow_r, "fist_r": 0.0}
+const STEP_R := {"drop": Vector3(-0.02, -0.085, 0.02), "hips": Vector3(12, 0, 4), "spine": Vector3(10, 0, 0), "chest": Vector3(12, 0, 5), "head": Vector3(-26, 0, 4), "foot_r": Vector3(0, 0.0, 0.06), "foot_l": Vector3(0, 0.12, -0.16),
+	"hand_l": WINGS_DOWN.hand_l, "fingers_l": WINGS_DOWN.fingers_l, "palm_l": WINGS_DOWN.palm_l, "elbow_l": WINGS_DOWN.elbow_l, "fist_l": 0.0,
+	"hand_r": WINGS_DOWN.hand_r, "fingers_r": WINGS_DOWN.fingers_r, "palm_r": WINGS_DOWN.palm_r, "elbow_r": WINGS_DOWN.elbow_r, "fist_r": 0.0}
+
+## Кисти на столе заданы в осях модели: стол не качается вместе с корпусом
+const DOUGH_HANDS := {
+	"forward_l": true, "hand_l": Vector3(0.090, 0.735, 0.480), "fingers_l": Vector3(-0.35, -0.10, 0.95), "palm_l": Vector3(-0.10, -1.0, -0.05), "elbow_l": Vector3(0.9, 0.1, -0.5), "fist_l": 0.35,
+	"forward_r": true, "hand_r": Vector3(0.090, 0.735, 0.480), "fingers_r": Vector3(-0.35, -0.10, 0.95), "palm_r": Vector3(-0.10, -1.0, -0.05), "elbow_r": Vector3(0.9, 0.1, -0.5), "fist_r": 0.35}
+const KNEAD_UP := {"drop": Vector3(0, -0.025, 0.0), "hips": Vector3(6, 0, 0), "spine": Vector3(9, 0, 0), "chest": Vector3(10, 0, 0), "head": Vector3(-14, 16, 2),
+	"hand_l": Vector3(0.105, 0.760, 0.400), "fingers_l": Vector3(-0.35, 0.10, 0.95), "palm_l": Vector3(-0.10, -1.0, 0.10), "elbow_l": Vector3(0.9, 0.0, -0.5), "fist_l": 0.45,
+	"hand_r": Vector3(0.105, 0.760, 0.400), "fingers_r": Vector3(-0.35, 0.10, 0.95), "palm_r": Vector3(-0.10, -1.0, 0.10), "elbow_r": Vector3(0.9, 0.0, -0.5), "fist_r": 0.45}
+const KNEAD_DOWN := {"drop": Vector3(0, -0.055, 0.04), "hips": Vector3(12, 0, 0), "spine": Vector3(12, 0, 0), "chest": Vector3(15, 0, 0), "head": Vector3(-20, 20, 3),
+	"hand_l": Vector3(0.105, 0.700, 0.440), "fingers_l": Vector3(-0.35, 0.10, 0.95), "palm_l": Vector3(-0.10, -1.0, 0.10), "elbow_l": Vector3(0.9, 0.0, -0.5), "fist_l": 0.45,
+	"hand_r": Vector3(0.105, 0.700, 0.440), "fingers_r": Vector3(-0.35, 0.10, 0.95), "palm_r": Vector3(-0.10, -1.0, 0.10), "elbow_r": Vector3(0.9, 0.0, -0.5), "fist_r": 0.45}
+const KNEAD_HEART := {"drop": Vector3(0, -0.075, 0.065), "hips": Vector3(16, 0, 0), "spine": Vector3(14, 0, 0), "chest": Vector3(20, 0, 0), "head": Vector3(-26, 10, 0),
+	"hand_l": Vector3(0.090, 0.690, 0.450), "fingers_l": Vector3(-0.35, 0.10, 0.95), "palm_l": Vector3(-0.10, -1.0, 0.10), "elbow_l": Vector3(0.9, 0.0, -0.5), "fist_l": 0.35,
+	"hand_r": Vector3(0.090, 0.690, 0.450), "fingers_r": Vector3(-0.35, 0.10, 0.95), "palm_r": Vector3(-0.10, -1.0, 0.10), "elbow_r": Vector3(0.9, 0.0, -0.5), "fist_r": 0.35}
+
+const HOLD_CLOAK := {"drop": Vector3(0, -0.03, 0.0), "chest": Vector3(12, 0, 0), "head": Vector3(-18, 0, 0),
+	"hand_l": Vector3(0.200, 0.830, 0.360), "fingers_l": Vector3(-0.30, 0.20, 0.90), "palm_l": Vector3(-0.60, 0.70, 0.0), "elbow_l": Vector3(0.9, -0.5, -0.2), "fist_l": 0.8,
+	"hand_r": Vector3(0.200, 0.830, 0.360), "fingers_r": Vector3(-0.30, 0.20, 0.90), "palm_r": Vector3(-0.60, 0.70, 0.0), "elbow_r": Vector3(0.9, -0.5, -0.2), "fist_r": 0.8}
+const SHOULDER_HANDS := {"stretch_l": 1.10, "stretch_r": 1.10, "shoulder_l": Vector3(0, -24, 4), "shoulder_r": Vector3(0, -24, 4),
+	"hand_l": Vector3(0.225, 1.020, 0.500), "fingers_l": Vector3(-0.05, 0.20, 0.95), "palm_l": Vector3(-0.55, -0.80, 0.10), "elbow_l": Vector3(0.9, -0.5, 0.0), "fist_l": 0.12,
+	"hand_r": Vector3(0.225, 1.020, 0.500), "fingers_r": Vector3(-0.05, 0.20, 0.95), "palm_r": Vector3(-0.55, -0.80, 0.10), "elbow_r": Vector3(0.9, -0.5, 0.0), "fist_r": 0.12}
+const ON_SHOULDERS := {"drop": Vector3(0, -0.024, 0.055), "hips": Vector3(5, 0, 0), "spine": Vector3(5, 0, 0), "chest": Vector3(7, 0, 0), "head": Vector3(-24, 0, 2), "stretch_l": 1.10, "stretch_r": 1.10, "shoulder_l": Vector3(0, -24, 4), "shoulder_r": Vector3(0, -24, 4),
+	"hand_l": Vector3(0.225, 1.010, 0.500), "fingers_l": Vector3(-0.05, 0.20, 0.95), "palm_l": Vector3(-0.55, -0.80, 0.10), "elbow_l": Vector3(0.9, -0.5, 0.0), "fist_l": 0.12,
+	"hand_r": Vector3(0.225, 1.010, 0.500), "fingers_r": Vector3(-0.05, 0.20, 0.95), "palm_r": Vector3(-0.55, -0.80, 0.10), "elbow_r": Vector3(0.9, -0.5, 0.0), "fist_r": 0.12}
 
 const PALM := Vector3(-0.5, -0.86, 0.0) ## Куда смотрит левая ладонь в покое
 const TORSO := {"hips": "root.x", "spine": "spine_01.x", "chest": "spine_02.x", "neck": "neck.x", "head": "head.x"}

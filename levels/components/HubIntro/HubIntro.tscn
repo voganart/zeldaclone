@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="base"]
+[ext_resource type="Script" path="res://levels/components/HubIntro/hub_intro.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/story_line/StoryLine.tscn" id="line"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/keeper.png" id="keeper"]
+
+[node name="HubIntro" instance=ExtResource("base")]
+script = ExtResource("script")
+
+[node name="StoryLine" parent="." instance=ExtResource("line")]
+
+[node name="Portrait" parent="StoryLine/Panel" index="1"]
+texture = ExtResource("keeper")
+self_modulate = Color(1.5, 1.45, 1.4, 1)
+
+[node name="Texts" parent="StoryLine/Panel" index="2"]
+offset_top = 40.0
+
+[node name="Line" parent="StoryLine/Panel/Texts" index="1"]
+theme_override_constants/line_spacing = -8
+theme_override_font_sizes/font_size = 40
+
+[editable path="StoryLine"]

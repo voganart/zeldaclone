@@ -3,6 +3,7 @@ extends Node3D
 signal cleared
 
 const SKILL_PICKUP_INDEX = 2 # Место SkillPickup в ItemPool
+const ECHO_WAVE := 2 # Столько врагов добавляет к волне каждая ступень Эха
 const SPAWN_CLEARANCE := 1.1 # Свободный радиус вокруг портала обычного врага
 const SPAWN_OBSTACLES := 8 | 64 | 128 | 256 # Окружение, стены, камни и деревья, препятствия
 const SPAWN_LIFT := 0.35 # Зазор над землёй, чтобы кочки не считались препятствием
@@ -42,7 +43,7 @@ func _ready():
 	# Отключаем коллизию барьеров (если они StaticBody)
 	_set_barriers_collision(false)
 
-	if not persistent_id.is_empty() and SaveManager.is_persistent_id_complete(persistent_id):
+	if not persistent_id.is_empty() and SaveManager.is_persistent_id_complete(PlayerData.visit_id(persistent_id)):
 		is_cleared = true
 	_set_reward_visible(is_cleared)
 	if is_cleared:
@@ -76,11 +77,12 @@ func _start_wave(index: int):
 func _get_wave_size() -> int:
 	if waves.is_empty():
 		return total_enemies_to_kill
-	return waves[current_wave]
+	# В Эхе волны больше, но одиночка (босс) так и остаётся одиночкой
+	return waves[current_wave] + (PlayerData.echo_rank * ECHO_WAVE if waves[current_wave] > 1 else 0)
 
 func _try_spawn_next():
 	# Пока не достигли лимита спавна и лимита активных
-	while active_enemies < max_active_enemies and enemies_spawned_total < _get_wave_size():
+	while active_enemies < max_active_enemies + PlayerData.echo_rank and enemies_spawned_total < _get_wave_size():
 		_spawn_one_enemy()
 		await get_tree().create_timer(0.5).timeout # Небольшая пауза между спавнами
 		if not is_inside_tree(): return
@@ -175,7 +177,7 @@ func end_battle():
 	_set_reward_visible(true)
 	_spawn_reward_ability()
 	if not persistent_id.is_empty():
-		SaveManager.complete_persistent_id(persistent_id)
+		SaveManager.complete_persistent_id(PlayerData.visit_id(persistent_id))
 	cleared.emit()
 
 func _spawn_reward_ability() -> void:

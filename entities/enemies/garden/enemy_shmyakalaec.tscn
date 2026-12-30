@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_garden_base.tscn" id="g1"]
+[ext_resource type="Script" path="res://entities/enemies/garden/enemy_shmyakalaec.gd" id="g2"]
+[ext_resource type="Script" path="res://entities/enemies/garden/enemy_shmyakalaec_attack.gd" id="g3"]
+[ext_resource type="Script" path="res://entities/enemies/garden/enemy_shmyakalaec_stance.gd" id="g4"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/shmyakalaec.tscn" id="g5"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.65
+height = 1.9
+
+[node name="Shmyakalaec" instance=ExtResource("g1")]
+script = ExtResource("g2")
+bestiary_id = &"shmyakalaec"
+scales_health = true
+agent_radius = 0.8
+break_free_hits = 0
+move_anim_speed = 2.0
+attack_anim_hit = 1.28
+
+[node name="AlertIndicator" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+
+[node name="HealthBar3D" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5500000000000003, 0)
+
+[node name="HealthComponent" parent="Components"]
+max_health = 5.0
+
+[node name="MovementComponent" parent="Components"]
+walk_speed = 1.6
+run_speed = 3.6
+
+[node name="EnemyAttackComponent" parent="Components"]
+attack_range = 2.0
+attack_cooldown = 2.2
+press_weight = -20.0
+
+[node name="VisionComponent" parent="Components"]
+sight_range = 12.0
+lost_sight_range = 13.0
+
+[node name="Attack" parent="StateMachine"]
+script = ExtResource("g3")
+
+[node name="CombatStance" parent="StateMachine"]
+script = ExtResource("g4")
+
+[node name="Body" parent="Monstr" instance=ExtResource("g5")]
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("body")
+
+[node name="SfxHurtVoice" parent="SoundBank"]
+min_pitch = 0.72
+max_pitch = 0.85
+
+[node name="SfxDeathImpact" parent="SoundBank"]
+min_pitch = 0.72
+max_pitch = 0.85
+
+[node name="SfxAttackVoice" parent="SoundBank"]
+min_pitch = 0.72
+max_pitch = 0.85
+
+[node name="SfxTaunt" parent="SoundBank"]
+min_pitch = 0.72
+max_pitch = 0.85

@@ -36,7 +36,6 @@ extends Control
 @export_group("Colors")
 @export var color_ready: Color = Color("ffffff")
 @export var color_recharging: Color = Color("ffffff80")
-@export var color_penalty: Color = Color("ff4d4d")
 @export var color_unavailable: Color = Color("777777cc")
 
 # --- ПРЕВЬЮ В РЕДАКТОРЕ ---
@@ -53,6 +52,8 @@ var player: Player
 var hearts: Array[TextureRect] = []
 var save_feedback_tween: Tween
 
+const FISTS := preload("res://assets/ui/diary/fists.png")
+const SWORD := preload("res://assets/ui/diary/sword.png")
 const EYE_TOP := 22.0
 const MESSAGE_TOP := 140.0
 
@@ -111,9 +112,13 @@ func _connect_progress_signals() -> void:
 		_on_ability_state_changed
 	):
 		PlayerData.ability_state_changed.connect(_on_ability_state_changed)
+	PlayerData.weapon_changed.connect(_sync_progress_feedback)
 
 
 func _sync_progress_feedback() -> void:
+	var sword := PlayerData.sword_equipped and PlayerData.is_ability_unlocked(&"sword")
+	combo_bar.texture_under = SWORD if sword else FISTS
+	combo_bar.texture_progress = combo_bar.texture_under
 	_on_vabo_changed(PlayerData.current_vabo)
 	var indicators: Dictionary = {
 		&"punch": combo_bar,
@@ -175,7 +180,7 @@ func setup_player(new_player: Player) -> void:
 		_update_roll_pips()
 
 # Вспомогательная функция, чтобы сигнал приходил корректно
-func _on_roll_charges_changed_from_player(_current: int, _max_val: int, _is_penalty: bool) -> void:
+func _on_roll_charges_changed_from_player(_current: int, _max_val: int) -> void:
 	# Мы просто вызываем обновление UI, так как оно берет данные из переменной player
 	_update_roll_pips()
 
@@ -237,17 +242,10 @@ func _update_roll_pips() -> void:
 	roll_container.visible = true
 
 	var current_charges = player.current_roll_charges
-	var is_penalty = player.is_roll_recharging
 	
 	for i in range(pips.size()):
 		var pip = pips[i]
-		if is_penalty:
-			pip.tint_progress = color_penalty
-			var max_p = player.roll_recharge_time
-			if max_p > 0: pip.value = 1.0 - (player.roll_penalty_timer / max_p)
-			else: pip.value = 0.0
-			continue
-		
+		pip.visible = i < player.roll_max_charges
 		pip.tint_progress = color_ready
 		if i < current_charges:
 			pip.value = 1.0

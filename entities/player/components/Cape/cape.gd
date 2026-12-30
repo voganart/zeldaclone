@@ -10,10 +10,15 @@ const ROWS := 8
 const COUNT := COLS * ROWS
 const ITERATIONS := 2
 const THICKNESS := 0.018
-const PIN_HALF_WIDTH := 0.25 # Ширина крепления на плечах
+const PIN_HALF_WIDTH := 0.17 # Крепление спрятано под накидкой
+const PIN_HEIGHT := 1.03
+const FLAP_HEIGHT := 0.9 # Выше этого второй ряд не поднимается: ткань выходит из-под края накидки
 const MAX_AIR_SPEED := 9.0 # Быстрее рывок и падение ткань не вытягивают
 const FOLLOW := 0.5 # Доля рывка героя, которую ткань повторяет без запаздывания
 const UNFOLD_TIME := 0.7
+const FLAP_SHAPE := &"cape_flap" # Блендшейп героя: накидка приподнята, под неё заходит плащ
+const SAIL_LENGTH := 0.95 # Раскрытый плащ, от плеч до хвоста
+const SAIL_HAND := 0.42 # На какой доле длины край лежит в кисти
 const RAGGED := [0.92, 0.8, 1.0, 0.84, 0.97, 0.8, 0.9]
 
 @export_group("Look")
@@ -92,8 +97,11 @@ var _last_delta: float = 0.0
 var _last_velocity: Vector3 = Vector3.ZERO
 var _time: float = 0.0
 var _needs_reset: bool = true
+var spread: float = 0.0 ## 1 — плащ раскрыт парусом: Тико держит его за края и планирует
 var _unfold: float = 1.0 # Доля длины, пока плащ раскрывается
 var _mesh_dirty: bool = false
+var _flap_mesh: MeshInstance3D
+var _flap_index: int = -1
 
 func _ready() -> void:
 	_skeleton = get_parent() as Skeleton3D
@@ -117,6 +125,13 @@ func _ready() -> void:
 	while node and not node is CharacterBody3D:
 		node = node.get_parent()
 	_body = node as CharacterBody3D
+
+	for child in _skeleton.get_children():
+		if child is MeshInstance3D and child.find_blend_shape_by_name(FLAP_SHAPE) >= 0:
+			_flap_mesh = child
+			_flap_index = child.find_blend_shape_by_name(FLAP_SHAPE)
+	visibility_changed.connect(func() -> void: _set_flap(float(visible)))
+	_set_flap(float(visible))
 
 	_poses.resize(_bones.size())
 	_read_poses()
@@ -147,10 +162,17 @@ func reset() -> void:
 ## Герой получил плащ: ткань выпадает из-за плеч
 func unfold() -> void:
 	visible = true
+	_set_flap(0.0)
+	create_tween().tween_method(_set_flap, 0.0, 1.0, UNFOLD_TIME * 0.4)
 	_unfold = 0.05
 	create_tween().tween_property(self, "_unfold", 1.0, UNFOLD_TIME)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_needs_reset = true
+
+# Без плаща накидка прилегает к спине
+func _set_flap(amount: float) -> void:
+	if _flap_mesh:
+		_flap_mesh.set_blend_shape_value(_flap_index, amount)
 
 func _hem_scale(col: int) -> float:
 	var side := absf(col / 3.0 - 1.0)
@@ -173,9 +195,9 @@ func _rebuild() -> void:
 		for col in COLS:
 			var u := col / 3.0 - 1.0
 			_rest[row * COLS + col] = Vector3(
-				u * lerpf(PIN_HALF_WIDTH, width * 0.5, pow(v, 0.8)),
-				1.09 - 0.04 * u * u - length * _hem_scale(col) * v,
-				-lerpf(0.285 - 0.09 * u * u, 0.34 - 0.08 * u * u, v)
+				u * lerpf(PIN_HALF_WIDTH, width * 0.5, pow(v, 0.55)),
+				lerpf(PIN_HEIGHT, 1.09 - length * _hem_scale(col), v) - 0.04 * u * u,
+				-lerpf(0.25 - 0.07 * u * u, 0.34 - 0.08 * u * u, pow(v, 0.6))
 			)
 	for i in COUNT:
 		if i >= COLS:
@@ -371,7 +393,7 @@ func _simulate(delta: float) -> void:
 		var local := (spine_inverse if upper else pelvis_inverse) * point
 		var surface := -0.3 + maxf(absf(local.x) - 0.08, 0.0) * 0.5
 		# Потолок над плечами: в падении плащ взлетает, но не накрывает голову
-		var ceiling := 1.12 + maxf(-local.z - 0.3, 0.0) * 0.35
+		var ceiling := FLAP_HEIGHT if i < COLS * 2 else 1.12 + maxf(-local.z - 0.3, 0.0) * 0.35
 		if local.z > surface or local.y > ceiling:
 			# Лишнюю высоту переводим в отлёт назад, чтобы ткань не сминалась в ком
 			local.z = minf(local.z, surface) - maxf(local.y - ceiling, 0.0) * 0.7
@@ -395,8 +417,30 @@ func _simulate(delta: float) -> void:
 			if depth > 0.0:
 				point += floor_normal * depth
 		points[i] = point
+	if spread > 0.0:
+		_open_sail(points, root)
 	_points = points
 	_previous = previous
+
+# Парус: верх у плеч, края в кистях, середину и хвост надувает воздух
+func _open_sail(points: PackedVector3Array, root: Transform3D) -> void:
+	var weight := smoothstep(0.0, 1.0, spread)
+	var to_local := root.affine_inverse()
+	for i in range(COLS, COUNT):
+		@warning_ignore("integer_division")
+		var v := (i / COLS) / float(ROWS - 1)
+		var u := (i % COLS) / 3.0 - 1.0
+		var hand := _poses[9 if u > 0.0 else 11].origin
+		var middle := to_local * points[3] + Vector3(0.0, 0.34 * sin(PI * minf(v * 0.8, 1.0)), -SAIL_LENGTH * v)
+		var edge := to_local * points[6 if u > 0.0 else 0]
+		if v < SAIL_HAND:
+			edge = edge.lerp(hand, v / SAIL_HAND)
+		else:
+			var tail := (v - SAIL_HAND) / (1.0 - SAIL_HAND)
+			edge = hand + Vector3(-hand.x * 0.35 * tail, 0.05 * sin(PI * tail), -SAIL_LENGTH * 0.62 * tail)
+		var sail := middle.lerp(edge, pow(absf(u), 1.35))
+		sail.y += 0.12 * (1.0 - u * u) * sin(PI * v) + sin(_time * 13.0 - v * 5.0 + u * 2.0) * 0.03 * v
+		points[i] = points[i].lerp(root * sail, weight)
 
 func _push_out(point: Vector3, start: Vector3, axis: Vector3, radius: float) -> Vector3:
 	var offset := point - start

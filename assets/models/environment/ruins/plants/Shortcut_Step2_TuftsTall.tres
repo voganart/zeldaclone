@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/Grass_B.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(1.1962, 0, 0.14202, -1.4861, 0, 1.2046, 0, -0.11545, -0.14202, 0, 1.1962, 0.53017)

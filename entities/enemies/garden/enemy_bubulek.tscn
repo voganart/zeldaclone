@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_01.wav" id="g1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_02.wav" id="g2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_03.wav" id="g3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_04.wav" id="g4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_01.wav" id="g5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_02.wav" id="g6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_03.wav" id="g7"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_04.wav" id="g8"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_01.wav" id="g9"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_02.wav" id="g10"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_03.wav" id="g11"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_01.wav" id="g12"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_02.wav" id="g13"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_03.wav" id="g14"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_01.wav" id="g15"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_02.wav" id="g16"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_03.wav" id="g17"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_01.wav" id="g18"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_02.wav" id="g19"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_03.wav" id="g20"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_01.wav" id="g21"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_02.wav" id="g22"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_03.wav" id="g23"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_01.wav" id="g24"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_02.wav" id="g25"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_03.wav" id="g26"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_garden_base.tscn" id="g27"]
+[ext_resource type="Script" path="res://entities/enemies/garden/enemy_bubulek.gd" id="g28"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/bubulek.tscn" id="g29"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.3
+height = 0.75
+
+[node name="Bubulek" instance=ExtResource("g27")]
+script = ExtResource("g28")
+bestiary_id = &"bubulek"
+agent_radius = 0.35
+attack_rotation_speed = 6.0
+move_anim_speed = 2.2
+hop_pulse = 2.0
+leap_up = 4.5
+attack_anim_hit = 0.8
+drops_vabo = false
+corpse_time = 0.3
+footprint_scale = 0.5
+
+[node name="AlertIndicator" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="HealthBar3D" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+
+[node name="HealthComponent" parent="Components"]
+max_health = 1.0
+
+[node name="MovementComponent" parent="Components"]
+walk_speed = 2.0
+run_speed = 4.2
+
+[node name="EnemyAttackComponent" parent="Components"]
+attack_range = 2.6
+attack_cooldown = 1.6
+windup_stretch = 1.3
+attack_speed = 1.1
+leap_length = 3.0
+leap_half_width = 0.5
+leap_reach = 0.7
+leap_lock = 0.42
+dodge_chance = 0.15
+tactical_retreat_chance = 0.7
+tactical_retreat_distance = 3.4
+
+[node name="Attack" parent="StateMachine"]
+recovery_duration = 0.3
+
+[node name="Body" parent="Monstr" instance=ExtResource("g29")]
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("body")
+
+[node name="SfxHurtVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4")])
+min_pitch = 1.24
+max_pitch = 1.37
+
+[node name="SfxFleshHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8")])
+min_pitch = 1.24
+max_pitch = 1.37
+
+[node name="SfxDeathImpact" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g9"), ExtResource("g10"), ExtResource("g11")])
+min_pitch = 1.24
+max_pitch = 1.37
+
+[node name="SfxHeavyHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g12"), ExtResource("g13"), ExtResource("g14")])
+min_pitch = 1.24
+max_pitch = 1.37
+
+[node name="SfxAttackVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g15"), ExtResource("g16"), ExtResource("g17")])
+min_pitch = 1.24
+max_pitch = 1.37
+
+[node name="SfxAttackHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g18"), ExtResource("g19"), ExtResource("g20")])
+min_pitch = 1.24
+max_pitch = 1.37
+
+[node name="SfxTaunt" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g21"), ExtResource("g22"), ExtResource("g23")])
+min_pitch = 1.24
+max_pitch = 1.37
+
+[node name="SfxStrike" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("g24"), ExtResource("g25"), ExtResource("g26")])
+min_pitch = 1.19
+max_pitch = 1.32

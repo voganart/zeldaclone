@@ -1,0 +1,7 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/windhive/queen_phase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 14.0

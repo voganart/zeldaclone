@@ -23,3 +23,6 @@ mono_crash.*.json
 
 # Local rollback snapshots
 /_snapshots/
+
+# Python cache
+__pycache__/

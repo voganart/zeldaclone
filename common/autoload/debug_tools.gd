@@ -5,6 +5,19 @@ signal state_changed
 const PANEL_SCENE_PATH := "res://ui/debug_panel/debug_panel.tscn"
 const AI_TEST_ARENA_PATH := "res://levels/test_level/ai_test_arena.tscn"
 const PLAYGROUND_PATH := "res://levels/test_level/playground.tscn"
+const SWORD_TRIAL_PATH := "res://levels/test_level/sword_trial.tscn"
+## Куда можно попасть сразу из панели: ключ текста, уровень, узел, сдвиг от него
+const TRAVEL_POINTS: Array[Array] = [
+	["level_name_playground", PLAYGROUND_PATH, "", Vector3.ZERO],
+	["level_name_level_01", "res://levels/Level_01.tscn", "", Vector3.ZERO],
+	["level_name_level_02_sunkengardens", "res://levels/Level_02_SunkenGardens.tscn", "", Vector3.ZERO],
+	["debug_go_lotus", "res://levels/Level_02_SunkenGardens.tscn", "LotusPuzzle", Vector3(-2.6, 0.6, 4.6)],
+	["level_name_level_03_windhive", "res://levels/Level_03_Windhive.tscn", "", Vector3.ZERO],
+	["debug_go_tree_middle", "res://levels/Level_03_Windhive.tscn", "MemoryNodes/Halfway", Vector3(-1.5, 0.3, 1.5)],
+	["debug_go_tree_top", "res://levels/Level_03_Windhive.tscn", "MemoryNodes/BeforeArena", Vector3(-1.5, 0.3, -1.5)],
+	["debug_go_queen", "res://levels/test_level/QueenArenaTest.tscn", "", Vector3.ZERO],
+	["level_name_hub", "res://levels/Hub.tscn", "", Vector3.ZERO],
+]
 const ARENA_SPAWN_GROUP := "ai_arena_spawn_points"
 const ABILITY_NAMES: Array[StringName] = [
 	&"punch",
@@ -13,11 +26,24 @@ const ABILITY_NAMES: Array[StringName] = [
 	&"ground_slam",
 	&"air_dash",
 	&"3_hit_combo",
+	&"lantern",
+	&"sword",
 ]
-const ENEMY_KINDS: Array[StringName] = [&"standard", &"gogo_runt"]
+const ENEMY_KINDS: Array[StringName] = [
+	&"standard", &"gogo_runt",
+	&"bubulaec", &"armored_gogolaec", &"shmyakalaec", &"vyukolaec",
+	&"blower", &"acorn", &"zhuzhulaec",
+]
 const ENEMY_SCENE_PATHS: Dictionary = {
 	&"standard": "res://entities/enemies/enemy.tscn",
 	&"gogo_runt": "res://entities/enemies/enemy_gogo_runt.tscn",
+	&"bubulaec": "res://entities/enemies/garden/enemy_bubulaec.tscn",
+	&"armored_gogolaec": "res://entities/enemies/garden/enemy_armored_gogolaec.tscn",
+	&"shmyakalaec": "res://entities/enemies/garden/enemy_shmyakalaec.tscn",
+	&"vyukolaec": "res://entities/enemies/garden/enemy_vyukolaec.tscn",
+	&"blower": "res://entities/enemies/windhive/enemy_blower.tscn",
+	&"acorn": "res://entities/enemies/windhive/enemy_acorn.tscn",
+	&"zhuzhulaec": "res://entities/enemies/windhive/enemy_zhuzhulaec.tscn",
 }
 const SPAWN_DISTANCE := 4.0
 const SPAWN_SPACING := 1.5
@@ -39,6 +65,9 @@ var _panel: CanvasLayer
 var _debug_enabled := false
 var _mouse_mode_before_open: int = Input.MOUSE_MODE_VISIBLE
 var _level_return_snapshot: Dictionary = {}
+var _visit_path := "" # Уровень, куда заглянули с полигона: прогресс и сохранение там тоже не меняются
+var _visit_node := ""
+var _visit_offset := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -53,7 +82,7 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(GameConstants.INPUT_DEBUG_PANEL_TOGGLE):
-		if not is_gameplay_input_blocked() and not _get_player():
+		if not is_gameplay_input_blocked() and not _get_player() and not is_in_menu():
 			return
 		set_panel_open(not is_gameplay_input_blocked())
 		get_viewport().set_input_as_handled()
@@ -87,7 +116,7 @@ func _physics_process(_delta: float) -> void:
 func set_panel_open(value: bool) -> void:
 	if not _debug_enabled:
 		return
-	if value and not _get_player():
+	if value and not _get_player() and not is_in_menu():
 		return
 	if not _ensure_panel():
 		return
@@ -99,6 +128,12 @@ func set_panel_open(value: bool) -> void:
 	_panel.call("set_open", value)
 	if not value:
 		Input.set_mouse_mode(_mouse_mode_before_open)
+
+
+## В главном меню панель показывает только переходы и читы
+func is_in_menu() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.scene_file_path == SceneManager.MAIN_MENU_PATH
 
 
 func is_gameplay_input_blocked() -> bool:
@@ -217,18 +252,7 @@ func _reset_player_cooldowns() -> void:
 	var roll := player.roll_ability
 	if roll:
 		roll.roll_interval_timer = 0.0
-		if (
-			roll.is_roll_recharging
-			or roll.current_roll_charges < roll.roll_max_charges
-		):
-			roll.is_roll_recharging = false
-			roll.roll_penalty_timer = 0.0
-			roll.current_roll_charges = roll.roll_max_charges
-			roll.roll_charges_changed.emit(
-				roll.current_roll_charges,
-				roll.roll_max_charges,
-				false
-			)
+		roll.restore_charge()
 	if player.air_dash_ability and player.air_dash_ability.cooldown_timer > 0.0:
 		player.air_dash_ability.cooldown_timer = 0.0
 	if (
@@ -528,6 +552,36 @@ func open_playground() -> void:
 	_open_test_level(PLAYGROUND_PATH)
 
 
+func open_sword_trial() -> void:
+	_open_test_level(SWORD_TRIAL_PATH)
+
+
+## Заглянуть с полигона на уровень и встать у нужного узла
+func visit_level(path: String, node_path: String = "", offset: Vector3 = Vector3.ZERO) -> void:
+	_visit_path = path
+	_visit_node = node_path
+	_visit_offset = offset
+	var scene := get_tree().current_scene
+	if scene and scene.scene_file_path == path and not node_path.is_empty(): # Уже здесь: просто переставить
+		set_panel_open(false)
+		_place_visitor(scene)
+		return
+	_open_test_level(path)
+
+
+func _place_visitor(scene: Node) -> void:
+	for i in 3: # Уровень сам ставит героя в начало
+		await get_tree().physics_frame
+	var player := _get_player()
+	if not is_instance_valid(scene) or not player:
+		return
+	var target := scene.get_node_or_null(_visit_node) as Node3D
+	if target:
+		player.global_position = target.global_position + _visit_offset
+		player.velocity = Vector3.ZERO
+		player.reset_physics_interpolation()
+
+
 func _open_test_level(path: String) -> void:
 	var current_scene := get_tree().current_scene
 	if current_scene and current_scene.scene_file_path == path:
@@ -549,8 +603,13 @@ func _on_scene_changed() -> void:
 		or scene.scene_file_path.begins_with("res://levels/")
 	):
 		return
-	if scene.scene_file_path in [PLAYGROUND_PATH, AI_TEST_ARENA_PATH]:
+	if scene.scene_file_path in [PLAYGROUND_PATH, AI_TEST_ARENA_PATH, SWORD_TRIAL_PATH]:
 		return
+	if scene.scene_file_path == _visit_path and not _level_return_snapshot.is_empty():
+		if not _visit_node.is_empty():
+			_place_visitor(scene)
+		return
+	_visit_path = ""
 	SaveManager.writes_blocked = false
 	if not _level_return_snapshot.is_empty():
 		PlayerData.apply_snapshot(_level_return_snapshot)
@@ -570,6 +629,14 @@ func return_to_level_01() -> void:
 		_level_return_snapshot = {}
 	set_panel_open(false)
 	SceneManager.change_scene_with_loading(SceneManager.LEVEL_1_PATH)
+
+
+func open_hub() -> void:
+	if not _level_return_snapshot.is_empty():
+		PlayerData.apply_snapshot(_level_return_snapshot)
+		_level_return_snapshot = {}
+	set_panel_open(false)
+	SceneManager.enter_level(SceneManager.HUB_PATH)
 
 
 func get_stats_lines() -> PackedStringArray:

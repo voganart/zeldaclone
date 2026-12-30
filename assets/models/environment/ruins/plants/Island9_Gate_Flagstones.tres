@@ -1,0 +1,9 @@
+[gd_resource type="MultiMesh" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/ruins/meshes/Flagstones_A.res" id="1"]
+
+[resource]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("1")
+buffer = PackedFloat32Array(-0.43234, 0, -0.96908, 5.8224, 0, 1.0611, 0, 0.025811, 0.96908, 0, -0.43234, 2.2863, 0.46651, 0, 0.91153, 1.7537, 0, 1.024, 0, -0.022423, -0.91153, 0, 0.46651, 1.2013)

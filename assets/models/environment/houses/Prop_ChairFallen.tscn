@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/houses/meshes/Prop_ChairFallen.res" id="mesh"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.805, 0.598, 0.92)
+
+[node name="Prop_ChairFallen" type="StaticBody3D"]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh")
+visibility_range_end = 50.0
+visibility_range_end_margin = 5.0
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9135, 0, 0.299, 0)
+shape = SubResource("s0")
