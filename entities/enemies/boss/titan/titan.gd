@@ -40,7 +40,8 @@ const FALL_TIME := 0.16
 const REACH := Vector2(5.0, 14.4) ## Куда достаёт кулак из чаши, м от середины
 const WALK_REACH := Vector2(2.4, 8.0) ## ...и в третьей фазе, от самого Титана
 const WALK_RADIUS := 11.0
-const SWEEP_REACH := Vector2(3.6, 14.6)
+const SWEEP_REACH := Vector2(3.0, 17.3) ## От тела до самой стены: укрыться негде, только перепрыгнуть
+const SWEEP_ARC := PI * 1.2 ## Чуть больше половины круга
 const SWEEP_HALF := 0.75 ## Полуширина ладони, м
 const SWEEP_HIGH := 0.85 ## Ступни выше — ладонь прошла под ногами
 const ROAR_TIME := 2.6
@@ -204,15 +205,19 @@ func health_share_after(passed: int) -> float:
 # ----------------------------------------------------------------------------
 ## Арена зовёт, пока бак льёт. Остужен, если под водой кулак, а в третьей фазе — он сам
 func soak(point: Vector3, radius: float) -> bool:
-	if not fighting or state >= Mode.FROZEN or state == Mode.ROAR:
-		return false
-	var under := global_position if phase == 3 else _target
-	if phase < 3 and (state != Mode.FIST or not _acted):
-		return false
-	if _flat(under - point).length() > radius:
+	if not is_under(point, radius):
 		return false
 	_freeze()
 	return true
+
+
+## Под баком кулак (в третьей фазе — он сам): пора дёргать рычаг
+func is_under(point: Vector3, radius: float) -> bool:
+	if not fighting or state >= Mode.FROZEN or state == Mode.ROAR:
+		return false
+	if phase < 3 and (state != Mode.FIST or not _acted):
+		return false
+	return _flat((global_position if phase == 3 else _target) - point).length() <= radius
 
 
 func _freeze() -> void:
@@ -540,21 +545,21 @@ func _begin_sweep() -> void:
 	_go(Mode.SWEEP)
 	_sweep_way = 1.0 if randf() < 0.5 else -1.0
 	var way := _to_player()
-	_sweep_from = atan2(way.x, way.z) - _sweep_way * PI * 0.5
+	_sweep_from = atan2(way.x, way.z) - _sweep_way * SWEEP_ARC * 0.5
 	_hand = 0 if _sweep_way < 0.0 else 1
 	_sound(SND_HEAVE, 2.0)
 
 
 func _update_sweep(delta: float) -> void:
 	_rest_hand_to(1 - _hand, delta)
-	var middle := _sweep_from + _sweep_way * PI * 0.5
+	var middle := _sweep_from + _sweep_way * SWEEP_ARC * 0.5
 	_turn_to(Vector3(sin(middle), 0.0, cos(middle)), delta, 240.0)
 	var windup: float = tuning.sweep_windup
-	var share := clampf((_time - windup) / tuning.sweep_time, 0.0, 1.0)
-	var angle := _sweep_from + _sweep_way * PI * share
+	var share := clampf((_time - windup) / (tuning.sweep_time * SWEEP_ARC / PI), 0.0, 1.0)
+	var angle := _sweep_from + _sweep_way * SWEEP_ARC * share
 	var spot := global_position + Vector3(sin(angle), 0.0, cos(angle)) * (SWEEP_REACH.y - 1.6) + Vector3.UP * 0.55
 	if _time < windup:
-		_show_marker(global_position, SWEEP_REACH.y, _time / windup, middle, PI * 0.5)
+		_show_marker(global_position, SWEEP_REACH.y, _time / windup, middle, SWEEP_ARC * 0.5)
 		_view.palm[_hand] = _time > 0.45
 		_reach(_hand, spot, delta, 8.0)
 		return
@@ -562,7 +567,7 @@ func _update_sweep(delta: float) -> void:
 		_acted = true
 		_sound(SND_SWEEP, 5.0)
 	_view.hands[_hand] = spot
-	_show_marker(global_position, SWEEP_REACH.y, 1.0, middle, PI * 0.5)
+	_show_marker(global_position, SWEEP_REACH.y, 1.0, middle, SWEEP_ARC * 0.5)
 	if share >= 1.0:
 		_rest()
 		return

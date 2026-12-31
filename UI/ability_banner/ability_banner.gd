@@ -6,8 +6,9 @@ extends Control
 signal height_changed(height: float) ## Сколько места сверху занято, 0 — подсказки нет
 
 const PROMPT_ICON_SIZE := 46.0
-const SHOW_TIME := 12.0
-const MIN_TIME := 2.5 ## Столько висит, даже если способность уже опробована
+const SHOW_TIME := 16.0
+const CALM_WAIT := 40.0 ## Дольше конца драки не ждём
+const MIN_TIME := 7.0 ## Столько висит, даже если способность уже опробована
 const INPUT_CLOSE := "pause"
 const FANFARE = preload("res://assets/audio/sfx/sfx_ability_unlocked.wav")
 
@@ -101,7 +102,14 @@ func _on_ability_unlocked(ability: StringName) -> void:
 
 func _show_next() -> void:
 	while not _queue.is_empty():
-		_current = _queue.pop_front()
+		_current = _queue.front()
+		var waited := 0.0
+		while waited < CALM_WAIT and AIDirector.is_fight_on():
+			await get_tree().create_timer(0.4, false).timeout
+			if not is_inside_tree():
+				return
+			waited += 0.4
+		_queue.pop_front()
 		_refresh()
 		await _play()
 		if not is_inside_tree():
@@ -136,7 +144,7 @@ func _play() -> void:
 		if not is_inside_tree():
 			return
 		used = used or _is_used(_current)
-		if not get_tree().paused:
+		if not get_tree().paused and not AIDirector.is_fight_on(): # В драке не до чтения
 			time += get_process_delta_time()
 
 	height_changed.emit(0.0)

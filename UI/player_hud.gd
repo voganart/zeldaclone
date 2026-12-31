@@ -51,6 +51,7 @@ extends Control
 var player: Player
 var hearts: Array[TextureRect] = []
 var save_feedback_tween: Tween
+var _hints: Array[StringName] = [] # Ждут спокойной минуты
 
 const FISTS := preload("res://assets/ui/diary/fists.png")
 const SWORD := preload("res://assets/ui/diary/sword.png")
@@ -81,6 +82,7 @@ func _ready() -> void:
 		GameEvents.save_feedback_requested.connect(
 			_on_save_feedback_requested
 		)
+	GameEvents.hint_requested.connect(_on_hint_requested)
 	$AbilityBanner.height_changed.connect(_on_banner_height_changed)
 	await get_tree().process_frame
 	if not player:
@@ -341,6 +343,32 @@ func _update_cooldown_bar(
 	bar.tint_progress = color_recharging
 
 
+func _on_hint_requested(text_key: StringName) -> void:
+	if text_key in _hints:
+		return
+	_hints.append(text_key)
+	if _hints.size() == 1:
+		_show_hints()
+
+
+func _show_hints() -> void:
+	while not _hints.is_empty():
+		await get_tree().create_timer(0.4, false).timeout
+		if not is_inside_tree():
+			return
+		if $AbilityBanner.visible or AIDirector.is_fight_on() or (save_feedback_tween and save_feedback_tween.is_running()):
+			continue
+		var text_key := _hints[0]
+		_on_save_feedback_requested(text_key)
+		var tween := save_feedback_tween
+		while tween.is_running():
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		if save_feedback_tween == tween: # Срочное сообщение не перебило — прочитана
+			_hints.pop_front()
+
+
 func _on_save_feedback_requested(text_key: StringName) -> void:
 	save_feedback.text = tr(String(text_key))
 	if save_feedback_tween and save_feedback_tween.is_valid():
@@ -353,7 +381,7 @@ func _on_save_feedback_requested(text_key: StringName) -> void:
 		1.0,
 		0.2
 	)
-	save_feedback_tween.tween_interval(1.2)
+	save_feedback_tween.tween_interval(maxf(2.5, save_feedback.text.length() * 0.1)) # Длинное успеть прочитать
 	save_feedback_tween.tween_property(
 		save_feedback,
 		"modulate:a",

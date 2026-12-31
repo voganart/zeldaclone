@@ -481,7 +481,6 @@ min_pitch = -60.0
 
 [node name="OcclusionCut" type="Node" parent="."]
 script = ExtResource("occ_cut")
-behind = 0.0
 whole_level = true
 
 [editable path="EnvironmentSystem"]

@@ -160,6 +160,12 @@ animation = &"hammer/strike_2"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hammer3"]
 animation = &"hammer/strike_3"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hammer_air"]
+animation = &"hammer/slam_air"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hammer_land"]
+animation = &"hammer/slam_land"
+
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_gt4e4"]
 xfade_time = 0.05
 input_0/name = "Attack1"
@@ -190,6 +196,14 @@ input_6/name = "Hammer3"
 input_6/auto_advance = false
 input_6/break_loop_at_end = false
 input_6/reset = true
+input_7/name = "HammerAir"
+input_7/auto_advance = false
+input_7/break_loop_at_end = false
+input_7/reset = true
+input_8/name = "HammerLand"
+input_8/auto_advance = false
+input_8/break_loop_at_end = false
+input_8/reset = true
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_wq0jh"]
 filters = ["root/Skeleton3D:arm_stretch.l", "root/Skeleton3D:arm_stretch.r", "root/Skeleton3D:arm_twist.l", "root/Skeleton3D:arm_twist.r", "root/Skeleton3D:foot.l", "root/Skeleton3D:foot.r", "root/Skeleton3D:forearm_stretch.l", "root/Skeleton3D:forearm_stretch.r", "root/Skeleton3D:forearm_twist.l", "root/Skeleton3D:forearm_twist.r", "root/Skeleton3D:hand.l", "root/Skeleton3D:hand.r", "root/Skeleton3D:head.x", "root/Skeleton3D:leg_stretch.l", "root/Skeleton3D:leg_stretch.r", "root/Skeleton3D:leg_twist.l", "root/Skeleton3D:leg_twist.r", "root/Skeleton3D:middle1.l", "root/Skeleton3D:middle1.r", "root/Skeleton3D:middle2.l", "root/Skeleton3D:middle2.r", "root/Skeleton3D:middle3.l", "root/Skeleton3D:middle3.r", "root/Skeleton3D:neck.x", "root/Skeleton3D:root.x", "root/Skeleton3D:shoulder.l", "root/Skeleton3D:shoulder.r", "root/Skeleton3D:spine_01.x", "root/Skeleton3D:spine_02.x", "root/Skeleton3D:thigh_stretch.l", "root/Skeleton3D:thigh_stretch.r", "root/Skeleton3D:thigh_twist.l", "root/Skeleton3D:thigh_twist.r", "root/Skeleton3D:thumb1.l", "root/Skeleton3D:thumb1.r", "root/Skeleton3D:thumb2.l", "root/Skeleton3D:thumb2.r", "root/Skeleton3D:thumb3.l", "root/Skeleton3D:thumb3.r", "root/Skeleton3D:toes_01.l", "root/Skeleton3D:toes_01.r"]
@@ -331,6 +345,10 @@ nodes/hammer2/node = SubResource("AnimationNodeAnimation_hammer2")
 nodes/hammer2/position = Vector2(256, 720)
 nodes/hammer3/node = SubResource("AnimationNodeAnimation_hammer3")
 nodes/hammer3/position = Vector2(256, 864)
+nodes/hammer_air/node = SubResource("AnimationNodeAnimation_hammer_air")
+nodes/hammer_air/position = Vector2(256, 1008)
+nodes/hammer_land/node = SubResource("AnimationNodeAnimation_hammer_land")
+nodes/hammer_land/position = Vector2(256, 1152)
 nodes/hit/node = SubResource("AnimationNodeAnimation_2soq1")
 nodes/hit/position = Vector2(1072, -208)
 "nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_wq0jh")
@@ -381,7 +399,7 @@ nodes/CrouchSpeed/node = SubResource("AnimationNodeTimeScale_low_passage")
 nodes/CrouchSpeed/position = Vector2(-464, -112)
 nodes/Roll_crouch_loop/node = SubResource("AnimationNodeAnimation_np63p")
 nodes/Roll_crouch_loop/position = Vector2(-640, -112)
-node_connections = [&"output", 0, &"dance_oneshot", &"jump_state", 0, &"start", &"jump_state", 1, &"mid", &"jump_state", 2, &"end", &"dash_oneshot", 0, &"roll_oneshot", &"dash_oneshot", 1, &"Animation 2", &"roll_oneshot", 0, &"attack_oneshot", &"roll_oneshot", 1, &"roll", &"state", 0, &"hit_oneshot", &"state", 1, &"death", &"hit_oneshot", 0, &"dash_oneshot", &"hit_oneshot", 1, &"hit", &"air_transition", 0, &"stopping_oneshot", &"air_transition", 1, &"jump_state", &"slam_state", 0, &"Animation 5", &"slam_state", 1, &"Animation 6", &"slam_state", 2, &"Animation 7", &"slam_state", 3, &"air_transition", &"attack_oneshot", 0, &"slam_state", &"attack_oneshot", 1, &"AttackSpeed", &"LocomotionSpeed", 0, &"CrouchState", &"attack_idx", 0, &"atk1", &"attack_idx", 1, &"atk2", &"attack_idx", 2, &"atk3", &"attack_idx", 3, &"thrust", &"attack_idx", 4, &"hammer1", &"attack_idx", 5, &"hammer2", &"attack_idx", 6, &"hammer3", &"AttackSpeed", 0, &"attack_idx", &"stopping_oneshot", 0, &"LocomotionSpeed", &"stopping_oneshot", 1, &"stopping", &"dance_oneshot", 0, &"state", &"dance_oneshot", 1, &"Animation", &"CrouchState", 0, &"locomotion_blend", &"CrouchState", 1, &"CrouchSpeed", &"CrouchSpeed", 0, &"Roll_crouch_loop"]
+node_connections = [&"output", 0, &"dance_oneshot", &"jump_state", 0, &"start", &"jump_state", 1, &"mid", &"jump_state", 2, &"end", &"dash_oneshot", 0, &"roll_oneshot", &"dash_oneshot", 1, &"Animation 2", &"roll_oneshot", 0, &"attack_oneshot", &"roll_oneshot", 1, &"roll", &"state", 0, &"hit_oneshot", &"state", 1, &"death", &"hit_oneshot", 0, &"dash_oneshot", &"hit_oneshot", 1, &"hit", &"air_transition", 0, &"stopping_oneshot", &"air_transition", 1, &"jump_state", &"slam_state", 0, &"Animation 5", &"slam_state", 1, &"Animation 6", &"slam_state", 2, &"Animation 7", &"slam_state", 3, &"air_transition", &"attack_oneshot", 0, &"slam_state", &"attack_oneshot", 1, &"AttackSpeed", &"LocomotionSpeed", 0, &"CrouchState", &"attack_idx", 0, &"atk1", &"attack_idx", 1, &"atk2", &"attack_idx", 2, &"atk3", &"attack_idx", 3, &"thrust", &"attack_idx", 4, &"hammer1", &"attack_idx", 5, &"hammer2", &"attack_idx", 6, &"hammer3", &"attack_idx", 7, &"hammer_air", &"attack_idx", 8, &"hammer_land", &"AttackSpeed", 0, &"attack_idx", &"stopping_oneshot", 0, &"LocomotionSpeed", &"stopping_oneshot", 1, &"stopping", &"dance_oneshot", 0, &"state", &"dance_oneshot", 1, &"Animation", &"CrouchState", 0, &"locomotion_blend", &"CrouchState", 1, &"CrouchSpeed", &"CrouchSpeed", 0, &"Roll_crouch_loop"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yel1f"]
 margin = 0.01
@@ -404,7 +422,7 @@ shader = ExtResource("28_24ehl")
 [node name="Player" type="CharacterBody3D" unique_id=845397345 groups=["player"]]
 collision_mask = 476
 floor_constant_speed = true
-safe_margin = 0.05
+safe_margin = 0.01
 script = ExtResource("1_1hmtu")
 safe_ground_margin = 2.0
 enable_idle_dance = false

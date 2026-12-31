@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 		_pulse += delta * TAU * 0.8
 		if not night and not _warned:
 			_warned = true
-			GameEvents.save_feedback_requested.emit(&"clock_night_soon")
+			GameEvents.hint_requested.emit(&"clock_night_soon")
 	else:
 		_pulse = 0.0
 	_arrow.texture = ARROW_RED if warning or night else ARROW_INK

@@ -29,7 +29,7 @@ func _check() -> void:
 			monster.remove_from_group(BESTIARY.GROUP)
 		elif _is_met(monster, player, camera):
 			PlayerData.mark_monster_seen(id)
-			GameEvents.save_feedback_requested.emit(StringName(tr("bestiary_new_entry") % tr(BESTIARY.name_key(id))))
+			GameEvents.hint_requested.emit(StringName(tr("bestiary_new_entry") % tr(BESTIARY.name_key(id))))
 			AudioManager.play_ui_sound(SOUND, -6.0)
 			start(MESSAGE_TIME)
 			return

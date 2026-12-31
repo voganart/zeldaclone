@@ -1,6 +1,7 @@
 class_name GroundSlamAbility
 extends Node
 
+const FISSURE := preload("res://entities/player/hammer/hammer_fissure.gd")
 const TREE_SHAKE := preload("res://vfx/tree_shake/tree_shake.gd")
 
 @export_group("Ground Slam")
@@ -17,8 +18,16 @@ const TREE_SHAKE := preload("res://vfx/tree_shake/tree_shake.gd")
 ## Ступень I-III (1-3): вид удара и сила тряски
 @export_range(1, 3) var slam_tier: int = 1
 
-@export_group("Hammer") # Тот же удар с молотом в руках
-@export var hammer_radius: float = 1.4 ## Во сколько раз шире
+@export var slam_toss: float = 6.5 ## Как высоко подбрасывает всех вокруг: удар без молота — против толпы
+
+@export_group("Hammer") # С молотом — против одного крепкого: круг уже, урон больше, и трещина бежит вперёд
+@export var hammer_radius: float = 0.75 ## Во сколько раз уже круг
+@export var hammer_damage: float = 5.0
+@export var hammer_toss: float = 3.0
+@export var fissure_length: float = 7.0 ## Трещина: бьёт всех на пути, сбивает щиты
+@export var fissure_damage: float = 2.0
+@export var hammer_windup: float = 1.7 ## Во сколько раз дольше замах: Тико успевает перекувырнуться
+@export var hammer_ahead: float = 1.0 ## Молот бьёт в землю перед Тико, м: отсюда идут трещины
 @export var hammer_breaks: int = 4 ## Сколько частей брони сбивает: четыре — вся
 
 @export_group("Crowd") # Удар сверху — ответ на толпу мелочи
@@ -39,6 +48,7 @@ var is_slamming: bool = false
 var is_recovering: bool = false
 
 var cooldown_timer: float = 0.0
+var windup_length: float = 0.0
 var _windup_timer: float = 0.0
 var _fall_time: float = 0.0
 var _animation_phase: String = ""
@@ -126,6 +136,10 @@ func can_slam() -> bool:
 	if result: return false
 	return true
 
+## Доля замаха: 0 — начал, 1 — падает
+func windup_share() -> float:
+	return 1.0 - clampf(_windup_timer / maxf(windup_length, 0.01), 0.0, 1.0)
+
 func is_winding_up() -> bool:
 	return is_slamming and _windup_timer > 0.0
 
@@ -139,7 +153,8 @@ func start_slam() -> void:
 	is_slamming = true
 	is_recovering = false
 	cooldown_timer = slam_cooldown
-	_windup_timer = slam_windup_delay
+	windup_length = slam_windup_delay * (hammer_windup if actor.hammer.is_equipped() else 1.0)
+	_windup_timer = windup_length
 	_fall_time = 0.0
 	_animation_phase = "start"
 	_impact_processed = false
@@ -270,11 +285,15 @@ func _perform_impact() -> void:
 	_playing_end_anim = false
 
 func _spawn_impact_vfx() -> void:
-	var vfx = VfxPool.spawn_effect(slam_vfx_index, actor.global_position)
+	var place := actor.global_position
+	var with_hammer: bool = actor.hammer.is_equipped()
+	if with_hammer:
+		place += actor.global_basis.z.slide(Vector3.UP).normalized() * hammer_ahead
+	var vfx = VfxPool.spawn_effect(slam_vfx_index, place)
 	if vfx:
 		# Экземпляр общий с боссом и прошлыми ударами: размер и ступень задаём каждый раз
 		vfx.radius = get_radius()
-		vfx.tier = slam_tier
+		vfx.tier = maxi(slam_tier, 2) if with_hammer else slam_tier # Молот тяжелее: трещины всегда светятся
 
 func _deal_damage() -> void:
 	if not slam_area: return
@@ -283,6 +302,8 @@ func _deal_damage() -> void:
 	
 	var targets_hit = 0
 	var beaten := 0
+	var with_hammer: bool = actor.hammer.is_equipped()
+	var struck: Array[Node3D] = []
 	
 	for body in bodies:
 		if not is_instance_valid(body): continue
@@ -293,7 +314,8 @@ func _deal_damage() -> void:
 			
 			var push_dir = (body.global_position - actor.global_position).normalized()
 			var knockback_vec = push_dir * 8.0 
-			knockback_vec.y = 3.0
+			knockback_vec.y = hammer_toss if with_hammer else slam_toss
+			struck.append(body)
 			
 			if body.has_method("receive_push"):
 				body.receive_push(push_dir * 3.0)
@@ -304,12 +326,14 @@ func _deal_damage() -> void:
 			var breaks: Variant = body.get(&"slam_breaks") if actor.hammer.is_equipped() else null
 			if breaks != null:
 				body.set(&"slam_breaks", hammer_breaks)
-			body.take_damage(slam_damage, knockback_vec, true)
+			body.take_damage(hammer_damage if with_hammer else slam_damage, knockback_vec, true)
 			if breaks != null and is_instance_valid(body):
 				body.set(&"slam_breaks", breaks)
 			if was_alive and (body.is_dead() or body is Enemy and body.health_component.current_health <= 0.0):
 				beaten += 1
 	
+	if with_hammer:
+		FISSURE.launch(actor, fissure_length, fissure_damage, hammer_ahead, struck)
 	if beaten >= crowd_size:
 		_reward_crowd(beaten)
 	var shake := tier_shake[slam_tier - 1]

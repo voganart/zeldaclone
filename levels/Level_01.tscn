@@ -5380,7 +5380,6 @@ zone_size = Vector3(0, 0, 0)
 
 [node name="OcclusionCut" type="Node" parent="."]
 script = ExtResource("occ_cut")
-behind = 0.0
 whole_level = true
 
 [node name="DiggerPig" parent="." instance=ExtResource("pig_digger")]

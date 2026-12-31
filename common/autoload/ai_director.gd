@@ -547,3 +547,11 @@ func _physics_process(delta: float) -> void:
 	if _slot_refresh_timer <= 0.0:
 		_slot_refresh_timer = SLOT_REFRESH_TIME
 		_refresh_slots()
+
+
+## Идёт драка, боссы тоже считаются: подсказкам не время
+func is_fight_on() -> bool:
+	for enemy in get_tree().get_nodes_in_group(GameConstants.GROUP_ENEMIES):
+		if enemy.has_method(&"is_in_combat") and enemy.is_in_combat() and not (enemy.has_method(&"is_dead") and enemy.is_dead()):
+			return true
+	return false

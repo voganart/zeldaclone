@@ -4,11 +4,16 @@
 
 [resource]
 script = ExtResource("1")
-health = 16.0
-pattern = PackedStringArray("fist", "call", "fist", "spit")
-pause = 0.9
+health = 12.0
+pattern = PackedStringArray("fist", "fist", "call", "fist", "spit")
+pause = 1.4
+fist_mark = 1.3
+fist_hold = 4.0
 fist_radius = 3.1
-spit_count = 2
+spit_count = 1
 spit_radius = 1.5
-puddle_time = 4.0
-embers_max = 3
+puddle_time = 2.5
+embers_max = 2
+embers_per_call = 2
+frozen_time = 9.0
+thaw_time = 3.5

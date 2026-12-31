@@ -1728,6 +1728,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.8057, 1.6433728, -84.51432
 [node name="LevelExit" parent="Zone_Arena/ExitGate" unique_id=732890576 instance=ExtResource("35_ukfh1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
 persistent_id = &"level_02_complete"
+forgotten = &"sword"
+forgotten_key = &"sword_left"
 next_level_path = "res://levels/Hub.tscn"
 
 [node name="Light" type="OmniLight3D" parent="Zone_Arena/ExitGate" unique_id=1113441545]
@@ -3083,7 +3085,6 @@ surface_material_override/0 = ExtResource("lotus_beam")
 
 [node name="OcclusionCut" type="Node" parent="."]
 script = ExtResource("occ_cut")
-behind = 0.0
 whole_level = true
 
 [node name="GreenhouseRoof" type="Node3D" parent="Zone_Greenhouse" node_paths=PackedStringArray("roofs")]

@@ -1914,23 +1914,12 @@ size = Vector3(6, 2, 12)
 color = Color(0.6039, 0.6039, 0.6431, 1)
 walk = true
 
-[node name="Exit" parent="." instance=ExtResource("k27")]
+[node name="Exit" parent="." node_paths=PackedStringArray("source") instance=ExtResource("k27")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.7, -218)
 persistent_id = &"level_09_complete"
 next_level_path = "res://levels/Hub.tscn"
-
-[node name="OutSign" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2.9, -219)
-pixel_size = 0.011
-visibility_range_begin = 7.0
-visibility_range_end = 40.0
-billboard = 1
-modulate = Color(1, 1, 1, 1)
-outline_size = 14
-font_size = 64
-text = "Выход"
-autowrap_mode = 2
-width = 900.0
+source = NodePath("../Table")
+event = &"solved"
 
 [node name="FarHeart" parent="Far" instance=ExtResource("k1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 26, -272)

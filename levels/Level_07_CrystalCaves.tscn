@@ -2482,23 +2482,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.55, -25.5, -11)
 size = Vector3(5.7, 7.5, 1)
 color = Color(0.3373, 0.3216, 0.5412, 1)
 
-[node name="Exit" parent="." instance=ExtResource("k31")]
+[node name="Exit" parent="." node_paths=PackedStringArray("source") instance=ExtResource("k31")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 30, -31.5, -16)
 persistent_id = &"level_07_complete"
 next_level_path = "res://levels/Hub.tscn"
-
-[node name="OutSign" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, -27.9, -16)
-pixel_size = 0.011
-visibility_range_begin = 7.0
-visibility_range_end = 40.0
-billboard = 1
-modulate = Color(1, 1, 1, 1)
-outline_size = 14
-font_size = 64
-text = "Выход"
-autowrap_mode = 2
-width = 900.0
+source = NodePath("../ShadowTiko")
+event = &"solved"
 
 [node name="OutLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28, -27.5, -16)

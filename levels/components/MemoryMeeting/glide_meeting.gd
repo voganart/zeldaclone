@@ -1,7 +1,7 @@
 extends MemoryMeeting
 
 ## Урок парения перед Гнездом Ветров: обрыв, который не перепрыгнуть. Вабита раскрывает шаль, хохочет и улетает
-## на нижний остров, игрок летит за ней. Умение только на этот уровень: старые карты под него не рассчитаны.
+## на нижний остров, игрок летит за ней. Умение остаётся навсегда.
 ## Edge — край обрыва, Landing — где она ждёт.
 
 const FLIGHT_TIME := 5.4
@@ -124,7 +124,7 @@ func _settle() -> void:
 
 ## Умение одолжено уровнем: на старые карты не уходит
 func _grant() -> void:
-	_lend()
+	_give()
 	PlayerData.ability_unlocked.emit(ability)
 	SaveManager.save_permanent_event()
 
@@ -149,12 +149,12 @@ func _skip_if_far() -> void:
 	if player and player.is_on_floor() and player.global_position.distance_to(_edge.global_position) > SKIP_DISTANCE:
 		set_physics_process(false)
 		_player = player
-		_lend()
+		_give()
 		_remove()
 
 
-func _lend() -> void:
-	PlayerData.lend_ability(ability)
+func _give() -> void:
+	PlayerData.set_ability_unlocked(ability, true)
 	_player.glide_ability.is_unlocked = true
 	_player.cape.visible = true
 

@@ -5,3 +5,5 @@
 [resource]
 script = ExtResource("1")
 health = 16.0
+fist_mark = 1.1
+fist_hold = 3.2

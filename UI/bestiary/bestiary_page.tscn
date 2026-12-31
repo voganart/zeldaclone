@@ -40,7 +40,7 @@ expand_mode = 1
 
 [node name="Tabs" type="HBoxContainer" parent="Center"]
 layout_mode = 0
-offset_left = 160.0
+offset_left = 140.0
 offset_top = 100.0
 offset_right = 880.0
 offset_bottom = 200.0
@@ -50,20 +50,26 @@ alignment = 1
 [node name="BtnMonsters" type="Button" parent="Center/Tabs"]
 layout_mode = 2
 theme_type_variation = &"PaperButton"
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 31
 text = "bestiary_title"
 
 [node name="BtnFinds" type="Button" parent="Center/Tabs"]
 layout_mode = 2
 theme_type_variation = &"PaperButton"
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 31
 text = "finds_title"
 
 [node name="BtnLevels" type="Button" parent="Center/Tabs"]
 layout_mode = 2
 theme_type_variation = &"PaperButton"
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 31
 text = "levels_title"
+
+[node name="BtnMoves" type="Button" parent="Center/Tabs"]
+layout_mode = 2
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 31
+text = "moves_title"
 
 [node name="Cards" type="GridContainer" parent="Center"]
 layout_mode = 0
@@ -95,7 +101,7 @@ offset_top = 916.0
 offset_right = 406.0
 offset_bottom = 986.0
 theme_type_variation = &"PaperButton"
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 31
 text = "ui_back"
 
 [node name="BtnPrev" type="Button" parent="Center"]

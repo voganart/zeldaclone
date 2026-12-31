@@ -1,7 +1,7 @@
 @tool
 extends StaticBody3D
 
-## Меха: сами набирают воздух, удар выжимает его в горн. Полные дают больше жара, поэтому бить надо в такт.
+## Меха: сперва стоят, запускает их удар сверху. Дальше сами набирают воздух, удар выжимает его в горн. Полные дают больше жара, поэтому бить надо в такт.
 ## Жар держится в зелёной зоне — загораются три лампы. Перегрел — пар, короткая пауза, лампы целы.
 
 signal finished
@@ -18,12 +18,17 @@ const TALL := 3.2
 const REACH := 3.4
 const FULL_TOP := 1.5
 const FLAT_TOP := 0.55
+const SLAM := &"ground_slam"
+const HELP := 7.0 ## Подсказка видна отсюда
 
 @export var gauge_at := Vector3(2.6, 0, 0.6) ## Где столб с жаром
 
 var heat := 0.35
 
+var radius := 4.5 ## Удар сверху достаёт отсюда: зовёт его группа slam_seals
 var _active := false
+var _asleep := false
+var _helped := false
 var _air := 1.0
 var _jam := 0.0
 var _held := 0.0
@@ -76,12 +81,50 @@ func set_active(on: bool) -> void:
 	_gauge.visible = on
 	_ready_ring.visible = on
 	heat = 0.35
+	_asleep = on and PlayerData.is_ability_unlocked(SLAM)
+	if _asleep:
+		_gauge.visible = false
+		heat = 0.12
+		add_to_group("slam_seals")
+
+
+func on_ground_slam() -> void:
+	if not _active or not _asleep:
+		return
+	_asleep = false
+	remove_from_group("slam_seals")
+	_gauge.visible = true
+	heat = 0.45
+	_air = 0.0
+	AudioManager.play_sfx_3d(KIT.BLOW, global_position, true, 0.0)
+	VfxPool.spawn_effect(KIT.DUST, global_position + Vector3.UP)
+	GameEvents.camera_shake_requested.emit(0.25, 0.3)
+
+
+# Пока стоят — как запустить, потом — как держать жар
+func _help() -> void:
+	var player := KIT.hero(self)
+	var hud := get_tree().get_first_node_in_group("hud")
+	if not player or not hud or not hud.get("tutorial_overlay"):
+		return
+	var near := _active and player.global_position.distance_to(global_position) < HELP
+	if near:
+		hud.tutorial_overlay.show_area_prompt(self, "first_attack", "forge_bellows_slam" if _asleep else "forge_bellows_beat")
+	elif _helped:
+		hud.tutorial_overlay.hide_area_prompt(self)
+	_helped = near
 
 
 func _physics_process(delta: float) -> void:
 	_air = minf(_air + delta / FILL, 1.0)
-	if _active:
+	if _asleep and _active:
+		var hero := KIT.hero(self) # Удар мечом с неба тоже годится
+		if hero and hero.plunge_ability.phase == hero.plunge_ability.Phase.REST and hero.global_position.distance_to(global_position) < radius:
+			on_ground_slam()
+	elif _active:
 		_blow(delta)
+	if Engine.get_physics_frames() % 15 == 0:
+		_help()
 	_draw()
 	var camera := get_viewport().get_camera_3d()
 	if camera and _gauge.visible: # Столб лицом к камере
@@ -111,6 +154,7 @@ func _blow(delta: float) -> void:
 	AudioManager.play_sfx_3d(KIT.CHIME, global_position)
 	if before + 1 >= LAMPS:
 		_active = false
+		_help()
 		finished.emit()
 
 
@@ -121,7 +165,7 @@ func _draw() -> void:
 	for i in _folds.size():
 		_folds[i].position.y = lerpf(0.45, top - 0.15, (i + 0.5) / _folds.size())
 		_folds[i].scale.y = (top - 0.5) / 1.2
-	_ready_ring.scale = Vector3.ONE * (1.0 if _air >= 1.0 else 0.4)
+	_ready_ring.scale = Vector3.ONE * (1.2 + sin(Time.get_ticks_msec() * 0.006) * 0.3 if _asleep else 1.0 if _air >= 1.0 else 0.4)
 	_level.scale.y = maxf(heat * TALL, 0.02)
 	_level.position = Vector3(0, 1.0 + heat * TALL * 0.5, -0.1)
 	var good := heat >= GREEN.x and heat <= GREEN.y

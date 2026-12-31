@@ -15,6 +15,8 @@ enum Step {
 
 var current_step: Step = Step.MOVE
 var step_timer: float = 0.0
+var shown_time: float = 0.0 ## Сколько подсказка уже на экране
+const READ_TIME := 4.0 ## Раньше не гаснет, даже если всё получилось сразу
 var is_active: bool = false
 
 func _ready() -> void:
@@ -30,17 +32,19 @@ func setup(p: Player, ov: TutorialOverlay) -> void:
 	set_process_input(true)
 	
 	await get_tree().create_timer(1.0).timeout
+	shown_time = 0.0
 	_start_move_step()
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player): return
+	shown_time += delta
 
 	match current_step:
 		# 1. ДВИЖЕНИЕ
 		Step.MOVE:
 			if player.velocity.length() > 1.0:
 				step_timer += delta
-				if step_timer > 1.5:
+				if step_timer > 1.5 and shown_time > READ_TIME:
 					_complete_step()
 					if GameConstants.CAMERA_TOGGLE_ENABLED:
 						_start_camera_toggle_step()
@@ -65,7 +69,7 @@ func _process(delta: float) -> void:
 			# Мышь тоже добавляет время в step_timer.
 			
 			# Общая проверка завершения
-			if step_timer > 1.0: # Покрутил камерой 1 секунду
+			if step_timer > 1.0 and shown_time > READ_TIME: # Покрутил камерой 1 секунду
 				_complete_step()
 				_start_run_step()
 
@@ -73,7 +77,7 @@ func _process(delta: float) -> void:
 		Step.RUN:
 			if player.is_running and player.velocity.length() > 1.0:
 				step_timer += delta
-			if step_timer > 1.2:
+			if step_timer > 1.2 and shown_time > READ_TIME:
 				_complete_step()
 				# Присед объясняет подсказка у острова со стражей (GuardYard/CrouchHint).
 				# Дальше туториал замирает и ждет триггеров на уровне (например, прыжок)
@@ -92,6 +96,7 @@ func _input(event: InputEvent) -> void:
 func _complete_step():
 	if overlay: overlay.hide_prompt()
 	step_timer = 0.0
+	shown_time = 0.0
 
 # --- ЭТАПЫ ---
 func _start_move_step():
@@ -116,9 +121,9 @@ func trigger_jump_tutorial():
 	if current_step == Step.JUMP or current_step == Step.FINISHED:
 		if overlay: 
 			overlay.show_prompt("jump", "tutorial_jump_prompt")
-			get_tree().create_timer(4.0).timeout.connect(func(): overlay.hide_prompt())
+			get_tree().create_timer(7.0).timeout.connect(func(): overlay.hide_prompt())
 
 func trigger_attack_tutorial():
 	if overlay:
 		overlay.show_prompt("first_attack", "tutorial_attack_prompt")
-		get_tree().create_timer(4.0).timeout.connect(func(): overlay.hide_prompt())
+		get_tree().create_timer(7.0).timeout.connect(func(): overlay.hide_prompt())

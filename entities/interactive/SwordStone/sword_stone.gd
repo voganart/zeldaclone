@@ -12,6 +12,9 @@ const REFUSE_TIME := 2.2
 const GRIND := preload("res://assets/audio/sfx/water/stone_rattle.wav")
 
 @export var hold_time := 4.5
+@export var trail: Array[Node3D] = [] ## Свет у начала пути к мечу: гаснет вместе с маяком
+@export var hint_key := &"sword_hint" ## Скажет в начале уровня, где меч; пусто — молчит
+@export var hint_delay := 7.0
 @export var rise := 0.35 ## Насколько меч выходит, пока Тико тянет
 @export var ambush_scene: PackedScene ## Кто выскочит, когда меч вынут
 @export var ambush_points: Node3D
@@ -34,12 +37,18 @@ func _ready() -> void:
 	_area.interact_callable = _on_interact
 	PlayerData.ability_state_changed.connect(func(id: StringName, _on: bool) -> void: if id == ABILITY: _refresh())
 	_refresh()
+	if not hint_key.is_empty():
+		get_tree().create_timer(hint_delay, false).timeout.connect(func() -> void:
+			if is_inside_tree() and not PlayerData.is_ability_unlocked(ABILITY):
+				GameEvents.hint_requested.emit(hint_key))
 
 
 func _refresh() -> void:
 	var taken := PlayerData.is_ability_unlocked(ABILITY)
 	_sword.visible = not taken
 	_beacon.visible = not taken
+	for light in trail:
+		light.visible = not taken
 	_area.set_deferred("monitoring", not taken)
 
 

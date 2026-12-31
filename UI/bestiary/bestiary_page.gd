@@ -1,14 +1,16 @@
 extends Control
 
-## Записи: разворот дневника. Слева карточки, справа выбранное. Три вкладки: чудовища (common/data/bestiary.gd),
-## находки (common/data/finds.gd) и уровни (common/data/levels.gd, счёт — PlayerData.level_stats).
+## Записи: разворот дневника. Слева карточки, справа выбранное. Четыре вкладки: чудовища (common/data/bestiary.gd),
+## находки (common/data/finds.gd), уровни (common/data/levels.gd, счёт — PlayerData.level_stats) и приёмы (common/data/moves.gd).
 
 signal closed
 
 const BESTIARY := preload("res://common/data/bestiary.gd")
 const FINDS := preload("res://common/data/finds.gd")
 const LEVELS := preload("res://common/data/levels.gd")
+const MOVES := preload("res://common/data/moves.gd")
 const SILHOUETTE := preload("res://ui/bestiary/ink_silhouette.gdshader")
+const KEY_INK := preload("res://ui/menus/controls_ink.gdshader")
 const DOT := preload("res://assets/ui/shop/dot.png")
 const DOT_EMPTY := preload("res://assets/ui/shop/dot_empty.png")
 const VABO := preload("res://assets/ui/diary/vabo.png")
@@ -24,7 +26,7 @@ const FADED := 0.45
 const GLOW_ALPHA := 0.55
 const GOLD_GLOW_ALPHA := 0.95
 
-enum Tab { MONSTERS, FINDS, LEVELS }
+enum Tab { MONSTERS, FINDS, LEVELS, MOVES }
 
 var _tab := Tab.MONSTERS
 var _levels: Dictionary[StringName, Dictionary] = {} ## Путь уровня — строка из levels.gd
@@ -32,6 +34,7 @@ var _selected: StringName
 var _cards: Dictionary[StringName, Button] = {}
 var _fresh: Array[StringName] = [] ## Открыты, но ещё не прочитаны
 var _ink := ShaderMaterial.new()
+var _key_ink := ShaderMaterial.new()
 var _glow_texture := _make_round([0.0, 0.45, 1.0], [0.9, 0.55, 0.0])
 var _dot_texture := _make_round([0.0, 0.8, 0.95], [1.0, 1.0, 0.0])
 
@@ -50,12 +53,13 @@ var _dot_texture := _make_round([0.0, 0.8, 0.95], [1.0, 1.0, 0.0])
 @onready var _level_stats: VBoxContainer = $Center/LevelStats
 @onready var _glow: TextureRect = $Center/Glow
 @onready var _btn_skin: Button = $Center/BtnSkin
-@onready var _tabs: Array[Button] = [$Center/Tabs/BtnMonsters, $Center/Tabs/BtnFinds, $Center/Tabs/BtnLevels]
+@onready var _tabs: Array[Button] = [$Center/Tabs/BtnMonsters, $Center/Tabs/BtnFinds, $Center/Tabs/BtnLevels, $Center/Tabs/BtnMoves]
 
 
 func _ready() -> void:
 	visible = false
 	_ink.shader = SILHOUETTE
+	_key_ink.shader = KEY_INK
 	_glow.texture = _glow_texture
 	for id in BESTIARY.PORTRAITS:
 		_add_card(id, BESTIARY.PORTRAITS[id])
@@ -64,6 +68,8 @@ func _ready() -> void:
 	for level in LEVELS.LEVELS:
 		_levels[StringName(level["path"])] = level
 		_add_card(StringName(level["path"]), level["picture"])
+	for id in MOVES.MOVES:
+		_add_card(id, load(MOVES.ART % MOVES.MOVES[id]["icon"]))
 	_selected = _cards.keys()[0]
 	_btn_back.pressed.connect(close)
 	_btn_skin.pressed.connect(_toggle_skin)
@@ -81,6 +87,10 @@ func _ready() -> void:
 				_fresh.erase(FINDS.SWORD_SKIN)
 				_fresh.append(FINDS.SWORD_SKIN))
 	PlayerData.level_cleared.connect(func(path: String): _fresh.append(StringName(path)))
+	PlayerData.ability_unlocked.connect(func(ability: StringName):
+		for id in MOVES.MOVES:
+			if MOVES.MOVES[id]["need"] == ability and MOVES.is_known(id):
+				_fresh.append(id))
 	resized.connect(_fit_to_view)
 	_fit_to_view()
 
@@ -122,12 +132,16 @@ func _ids() -> Array[StringName]:
 			return FINDS.PORTRAITS.keys()
 		Tab.LEVELS:
 			return _levels.keys()
+		Tab.MOVES:
+			return MOVES.MOVES.keys()
 	return BESTIARY.PORTRAITS.keys()
 
 
 func _tab_of(id: StringName) -> Tab:
 	if _levels.has(id):
 		return Tab.LEVELS
+	if MOVES.MOVES.has(id):
+		return Tab.MOVES
 	return Tab.FINDS if FINDS.PORTRAITS.has(id) else Tab.MONSTERS
 
 
@@ -137,6 +151,8 @@ func _is_known(id: StringName) -> bool:
 			return PlayerData.is_persistent_id_complete(id)
 		Tab.LEVELS:
 			return PlayerData.level_clears.has(String(id))
+		Tab.MOVES:
+			return MOVES.is_known(id)
 	return PlayerData.is_monster_seen(id)
 
 
@@ -306,6 +322,10 @@ func _select(id: StringName) -> void:
 			_about.text = "" if known else "level_unknown_about"
 			if known:
 				_fill_level_stats(String(id))
+		Tab.MOVES:
+			_about.text = MOVES.about_key(id) if known else "move_unknown_about"
+			if known:
+				_fill_keys(id)
 
 
 # Уровень этой страницы и сколько на нём найдено. Названия не пишем: дальних уровней игрок ещё не видел
@@ -354,6 +374,8 @@ func _name_key(id: StringName) -> String:
 			return FINDS.name_key(id)
 		Tab.LEVELS:
 			return _levels[id]["name"]
+		Tab.MOVES:
+			return MOVES.name_key(id)
 	return BESTIARY.name_key(id)
 
 
@@ -437,6 +459,18 @@ func _make_icon(texture: Texture2D, icon_size: Vector2) -> TextureRect:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return icon
+
+
+# Кнопки приёма по порядку, для того устройства, что в руках
+func _fill_keys(id: StringName) -> void:
+	for key: String in MOVES.MOVES[id]["keys"]:
+		if key.begins_with(MOVES.HOLD):
+			var hold := _make_label(34)
+			hold.text = "move_hold"
+			_marks.add_child(hold)
+		var icon := _make_icon(InputHelper.get_icon(key.trim_prefix(MOVES.HOLD)), Vector2(80, 80))
+		icon.material = _key_ink
+		_marks.add_child(icon)
 
 
 # Слабости и стойкость значками: умение и стрелка рядом

@@ -16,6 +16,7 @@ const VFX_SLAM := 2
 const FINGERS: Array[String] = ["middle1", "middle2", "middle3", "thumb1", "thumb2", "thumb3"]
 const RUN_STRIDE := 0.32 ## Разнос стоп на бегу, при котором клип run доходит до края
 const ARM_IN := 0.05
+const FLIP_CENTER := 0.75 ## Вокруг этой высоты Тико кувыркается перед ударом сверху
 const WHOOSH: Array[AudioStream] = [
 	preload("res://assets/audio/sfx/combat/sword_whoosh_heavy_01.wav"),
 	preload("res://assets/audio/sfx/combat/sword_whoosh_heavy_02.wav"),
@@ -226,19 +227,42 @@ func _follow_slam() -> void:
 			phase = &"slam_hit"
 		elif slam.is_slamming:
 			phase = &"slam_start" if slam.is_winding_up() else &"slam_fall"
+	if phase == &"slam_start":
+		_flip(slam.windup_share())
 	if phase == _slam_phase:
 		return
 	_slam_phase = phase
+	if phase != &"slam_start":
+		_flip(0.0)
 	if phase.is_empty():
+		player.anim_controller.abort_attack()
 		end_swing()
 		return
+	if phase != &"slam_fall": # Падает тот же клип, что и кувырок
+		_show_slam("HammerLand" if phase == &"slam_hit" else "HammerAir")
 	_swinging = true
 	_hold = hold_time
 	_swings.play(phase)
-	if phase == &"slam_fall":
+	if phase == &"slam_start":
 		_trail.start()
+		AudioManager.play_sfx_3d(WHOOSH.pick_random(), player.global_position + Vector3.UP, true, 0.0)
 	elif phase == &"slam_hit":
 		_trail.stop()
+		AudioManager.play_sfx_3d(THUD.pick_random(), player.global_position, true, 0.0)
+
+
+# Тело: клипы slam_air и slam_land вместо удара кулаком
+func _show_slam(input: String) -> void:
+	player.set_tree_attack_speed(1.0)
+	player.anim_tree.set(AnimationController.P_ATTACK_IDX, input)
+	player.anim_tree.set(AnimationController.P_ATTACK_SHOT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+# Полный оборот вперёд за время замаха
+func _flip(share: float) -> void:
+	var turn := Basis(Vector3.RIGHT, TAU * smoothstep(0.0, 1.0, share))
+	var center := Vector3.UP * FLIP_CENTER
+	(player.get_node(^"character") as Node3D).transform = Transform3D(turn, center - turn * center)
 
 
 # Стойка и бег. На бегу клип run ведут сами ноги: 0 — впереди левая, 1 — правая

@@ -470,6 +470,8 @@ func apply_snapshot(snapshot: Dictionary) -> void:
 			var id := String(value)
 			if not id.is_empty() and not completed_persistent_ids.has(id):
 				completed_persistent_ids.append(id)
+	if completed_persistent_ids.has("level03_meeting_glide"):
+		abilities["glide"] = true # Раньше парение давали только на уровень 3
 
 	collected_pickup_ids.clear()
 	var saved_pickups: Variant = snapshot.get("collected_pickup_ids", [])

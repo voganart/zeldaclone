@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://levels/components/Blockout/level_10/heart.gd" id="k29"]
 [ext_resource type="PackedScene" path="res://entities/interactive/LevelExit/LevelExit.tscn" id="k30"]
 [ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k31"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_10/guide_light.gd" id="guide"]
 
 [sub_resource type="Resource" id="Resource_wnpoo"]
 script = ExtResource("76_c05ka")
@@ -1660,33 +1661,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.205, -41.579, -49.646)
 [node name="Vabo50" parent="Vabo" instance=ExtResource("k3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.25, -45.329, -38.782)
 
-[node name="Exit" parent="WayOut" instance=ExtResource("k30")]
+[node name="Exit" parent="WayOut" node_paths=PackedStringArray("source") instance=ExtResource("k30")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 17, -88, -60)
 persistent_id = &"level_10_complete"
 next_level_path = "res://levels/Hub.tscn"
-
-[node name="Post1" parent="WayOut" instance=ExtResource("k9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, -83, -62.6)
-size = Vector3(0.9, 5, 0.9)
-color = Color(1, 0.8784, 0.6275, 1)
-
-[node name="Post2" parent="WayOut" instance=ExtResource("k9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, -83, -57.4)
-size = Vector3(0.9, 5, 0.9)
-color = Color(1, 0.8784, 0.6275, 1)
-
-[node name="Beam" parent="WayOut" instance=ExtResource("k9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, -82.2, -60)
-size = Vector3(1, 0.8, 6.8)
-color = Color(1, 0.8784, 0.6275, 1)
-
-[node name="OutSign" type="Label3D" parent="WayOut"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, -81, -60.0)
-billboard = 1
-pixel_size = 0.011
-font_size = 64
-outline_size = 14
-text = "Выход"
+source = NodePath("../../Heart")
+event = &"solved"
 
 [node name="HeartOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
 script = ExtResource("k13")
@@ -1695,6 +1675,24 @@ target = NodePath("../WayOut")
 event = &"solved"
 shift = Vector3(0, 40, 0)
 time = 2.0
+
+[node name="GuideBridge" type="Node3D" parent="." node_paths=PackedStringArray("source")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("guide")
+source = NodePath("../EchoBoss")
+text_key = &"core_echo_done"
+
+[node name="GuideSeal" type="Node3D" parent="." node_paths=PackedStringArray("source")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -48, -49)
+script = ExtResource("guide")
+source = NodePath("../EchoBoss")
+text_key = &""
+
+[node name="GuideGate" type="Node3D" parent="." node_paths=PackedStringArray("source")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -48, -60)
+script = ExtResource("guide")
+source = NodePath("../Heart")
+text_key = &""
 
 [node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
 

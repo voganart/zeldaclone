@@ -1098,6 +1098,7 @@ color = Color(0.498, 0.5176, 0.5882, 1)
 [node name="Crusher5" parent="Forge" instance=ExtResource("k10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, -26, 28)
 size = Vector2(3.2, 7)
+wing = Vector2(0, 0)
 height = 4.2
 period = 3.6
 
@@ -1310,10 +1311,12 @@ arena = NodePath("../Arena")
 gate = NodePath("../ExitGate")
 persistent_id = &"level_04_arena"
 
-[node name="Exit" parent="Titan" instance=ExtResource("k36")]
+[node name="Exit" parent="Titan" node_paths=PackedStringArray("source") instance=ExtResource("k36")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 49, -36, -14)
 persistent_id = &"level_04_complete"
 next_level_path = "res://levels/Hub.tscn"
+source = NodePath("../Arena")
+event = &"finished"
 
 [node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
 

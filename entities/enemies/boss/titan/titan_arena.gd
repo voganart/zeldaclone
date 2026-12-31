@@ -21,7 +21,7 @@ const HOT := Color("#ff7a22")
 const COOL := Color("#4c4456")
 
 @export var persistent_id: StringName ## Пусто — бой каждый раз заново
-@export var sink_time := 5.0 ## Столько островок под лавой
+@export var sink_time := 3.5 ## Столько островок под лавой
 
 var molten := false
 var is_beaten := false
@@ -80,6 +80,7 @@ func _wait_for_player(delta: float) -> void:
 
 
 func _on_phase_changed(phase: int) -> void:
+	GameEvents.save_feedback_requested.emit(StringName("titan_hint_%d" % phase))
 	if phase == 2:
 		_on_warming(_titan.ROAR_TIME)
 	else:
@@ -127,6 +128,7 @@ func _physics_process(delta: float) -> void:
 	for tank in _tanks:
 		if tank.is_pouring:
 			_titan.soak(tank.global_position, tank.radius)
+		tank.is_called = tank.is_full and _titan.is_under(tank.global_position, tank.radius)
 	if _warm > 0.0: # Пол мигает всё ярче: пора на островок
 		_warm -= delta
 		var hot := 0.5 + 0.5 * sin(_clock * 12.0)

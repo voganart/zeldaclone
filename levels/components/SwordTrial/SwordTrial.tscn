@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://entities/interactive/Thicket/Thicket.tscn" id="thicket"]
 [ext_resource type="Texture2D" path="res://assets/textures/environment/generated/mossy_ground.png" id="t_ground"]
 [ext_resource type="Texture2D" path="res://assets/textures/environment/generated/moss_stone.png" id="t_stone"]
+[ext_resource type="PackedScene" path="res://vfx/beacon/Beacon.tscn" id="start_beacon"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_arena"]
 geometry_parsed_geometry_type = 1
@@ -391,9 +392,16 @@ mesh = SubResource("m1p3_0p6")
 [node name="Shape" type="CollisionShape3D" parent="Bridge/Step13"]
 shape = SubResource("c1p3_0p6")
 
-[node name="SwordStone" parent="." node_paths=PackedStringArray("ambush_points", "navigation") instance=ExtResource("stone")]
+[node name="StartBeacon" parent="." instance=ExtResource("start_beacon")]
+transform = Transform3D(1.6, 0, 0, 0, 14, 0, 0, 0, 1.6, 0, 0, -1.8)
+color = Color(1, 0.8, 0.35, 1)
+height = 14.0
+width = 1.6
+
+[node name="SwordStone" parent="." node_paths=PackedStringArray("trail", "ambush_points", "navigation") instance=ExtResource("stone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.388, 14, 18.5724)
 ambush_scene = ExtResource("runt")
+trail = [NodePath("../StartBeacon")]
 ambush_points = NodePath("../Ambush")
 navigation = NodePath("../Navigation")
 

@@ -2817,22 +2817,9 @@ color = Color(0.5451, 0.5608, 0.6196, 1)
 walk = true
 
 [node name="Exit" parent="." instance=ExtResource("k13")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 112.5, 3.6, -70)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 112, 3.6, -70)
 persistent_id = &"level_08_complete"
 next_level_path = "res://levels/Hub.tscn"
-
-[node name="OutSign" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 114.5, 7.2, -70)
-pixel_size = 0.011
-visibility_range_begin = 7.0
-visibility_range_end = 40.0
-billboard = 1
-modulate = Color(1, 1, 1, 1)
-outline_size = 14
-font_size = 64
-text = "Выход"
-autowrap_mode = 2
-width = 900.0
 
 [node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
 

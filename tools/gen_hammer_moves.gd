@@ -55,11 +55,31 @@ const REST_3 := {
 	"foot_l": Vector3(0.10, 0, 0.14), "foot_r": Vector3(0.10, 0, -0.10), "knee_l": Vector3(0.7, 0, 1), "knee_r": Vector3(0.7, 0, 1),
 }
 
+## Удар сверху: сжался в кувырке, прогнулся с молотом за спиной, вбил его в землю с колена
+const TUCK_S := {
+	"drop": Vector3(0, 0.12, 0.0), "hips": Vector3(16, 0, 0), "spine": Vector3(20, 0, 0), "chest": Vector3(14, 0, 0), "neck": Vector3(12, 0, 0), "head": Vector3(14, 0, 0),
+	"foot_l": Vector3(0.04, 0.42, 0.16), "foot_r": Vector3(0.04, 0.42, 0.10), "knee_l": Vector3(0.3, 0, 1), "knee_r": Vector3(0.3, 0, 1),
+}
+const ARCH_S := {
+	"drop": Vector3(0, 0.16, 0.04), "hips": Vector3(12, 0, 0), "spine": Vector3(-20, 0, 0), "chest": Vector3(-18, 0, 0), "neck": Vector3(10, 0, 0), "head": Vector3(14, 0, 0),
+	"foot_l": Vector3(0.08, 0.34, -0.30), "foot_r": Vector3(0.08, 0.24, -0.36), "knee_l": Vector3(0.35, 0, 1), "knee_r": Vector3(0.35, 0, 1),
+}
+const HIT_S := {
+	"drop": Vector3(0, -0.32, 0.06), "hips": Vector3(36, 0, 0), "spine": Vector3(20, 0, 0), "chest": Vector3(14, 0, 0), "neck": Vector3(-20, 0, 0), "head": Vector3(-30, 0, 0),
+	"foot_l": Vector3(0.10, 0, 0.26), "foot_r": Vector3(0.08, 0, -0.32), "heel_r": 50.0, "knee_l": Vector3(0.5, 0.3, 1), "knee_r": Vector3(0.5, -0.4, 1),
+}
+const REST_S := {
+	"drop": Vector3(0, -0.27, 0.05), "hips": Vector3(30, 0, 0), "spine": Vector3(16, 0, 0), "chest": Vector3(10, 0, 0), "neck": Vector3(-16, 0, 0), "head": Vector3(-24, 0, 0),
+	"foot_l": Vector3(0.10, 0, 0.26), "foot_r": Vector3(0.08, 0, -0.32), "heel_r": 46.0, "knee_l": Vector3(0.5, 0.3, 1), "knee_r": Vector3(0.5, -0.4, 1),
+}
+
 ## Длина, ключи [время, поза, easing], шаг вперёд {время: метры}
 var moves := {
 	&"strike_1": [0.95, [[0.0, {}], [0.28, WIND_R, SNAP], [0.42, HIT_R], [0.56, REST_R], [0.95, {}]], {0.0: 0.0, 0.26: 0.0, 0.42: 0.9, 0.95: 0.9}],
 	&"strike_2": [0.95, [[0.0, REST_R], [0.30, WIND_L, SNAP], [0.44, HIT_L], [0.58, REST_L], [0.95, {}]], {0.0: 0.0, 0.28: 0.0, 0.44: 1.0, 0.95: 1.0}],
 	&"strike_3": [1.3, [[0.0, REST_L], [0.36, CROUCH_3], [0.54, HOP_3, SNAP], [0.64, HIT_3], [0.86, REST_3], [1.3, {}]], {0.0: 0.0, 0.38: 0.0, 0.64: 1.5, 1.3: 1.5}],
+	&"slam_air": [3.0, [[0.0, TUCK_S], [0.2, TUCK_S], [0.36, ARCH_S], [3.0, ARCH_S]], {0.0: 0.0}],
+	&"slam_land": [0.75, [[0.0, HIT_S], [0.34, REST_S], [0.75, {}]], {0.0: 0.0}],
 }
 
 ## Молот. Ключ: [время, grip, shaft, flat, spread, twist, easing]
@@ -100,13 +120,14 @@ var swings := {
 		[1.0, Vector3(0.12, -0.20, 0.33), Vector3(0.66, 0.66, -0.02), Vector3.RIGHT, 0.26, 8.0],
 	]],
 	&"slam_start": [0.5, false, [
-		[0.0, Vector3(0.14, -0.10, 0.34), Vector3(0.55, 0.75, 0.05), Vector3.RIGHT, 0.26, 0.0],
-		[0.34, Vector3(0.22, 0.18, 0.26), Vector3(0.68, 0.62, -0.35), Vector3.RIGHT, 0.22, 24.0],
-		[0.5, Vector3(0.20, 0.20, 0.28), Vector3(0.64, 0.68, -0.30), Vector3.RIGHT, 0.22, 24.0],
+		[0.0, Vector3(0.10, -0.04, 0.38), Vector3(0.20, 0.80, 0.55), Vector3.RIGHT, 0.24, 0.0],
+		[0.2, Vector3(0.05, 0.12, 0.40), Vector3(0.06, 0.90, 0.40), Vector3.RIGHT, 0.22, 0.0],
+		[0.34, Vector3(0.04, 0.44, 0.12), Vector3(0.04, 0.50, -0.86), Vector3.RIGHT, 0.2, 0.0],
+		[0.5, Vector3(0.04, 0.44, 0.12), Vector3(0.04, 0.50, -0.86), Vector3.RIGHT, 0.2, 0.0],
 	]],
 	&"slam_fall": [0.2, false, [
-		[0.0, Vector3(0.05, 0.26, 0.40), Vector3(0.10, 0.96, 0.26), Vector3.RIGHT, 0.22, 6.0],
-		[0.2, Vector3(0.04, 0.10, 0.42), Vector3(0.08, 0.70, 0.70), Vector3.RIGHT, 0.24, 0.0],
+		[0.0, Vector3(0.04, 0.44, 0.12), Vector3(0.04, 0.50, -0.86), Vector3.RIGHT, 0.2, 0.0],
+		[0.2, Vector3(0.04, 0.36, 0.32), Vector3(0.04, 0.98, 0.10), Vector3.RIGHT, 0.22, 0.0],
 	]],
 	&"slam_hit": [0.45, false, [
 		[0.0, Vector3(0.03, -0.22, 0.38), Vector3(0.0, -0.42, 0.90), Vector3.RIGHT, 0.26, 0.0],

@@ -55,10 +55,11 @@ surface_material_override/0 = ExtResource("3")
 surface_material_override/1 = SubResource("crystal")
 
 [node name="Beacon" parent="." instance=ExtResource("5")]
-transform = Transform3D(1.5, 0, 0, 0, 40, 0, 0, 0, 1.5, 0, 0.9, 0)
+transform = Transform3D(4, 0, 0, 0, 110, 0, 0, 0, 4, 0, 0.9, 0)
 color = Color(1, 0.8, 0.35, 1)
-height = 40.0
-width = 1.5
+height = 110.0
+width = 4.0
+strength = 1.6
 
 [node name="InteractionArea" parent="." instance=ExtResource("4")]
 action_label_key = "sword_pull_prompt"
