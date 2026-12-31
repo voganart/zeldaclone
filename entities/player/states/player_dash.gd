@@ -1,5 +1,7 @@
 extends State
 
+const STEER := 5.0 ## После рывка падать недолго: повернуть надо успеть сразу
+
 var player: Player
 
 func enter() -> void:
@@ -18,3 +20,6 @@ func physics_update(_delta: float) -> void:
 	if not player.air_dash_ability.is_dashing:
 		transitioned.emit(self, GameConstants.STATE_AIR)
 		return
+
+func exit() -> void:
+	player.movement_component.air_steer = STEER

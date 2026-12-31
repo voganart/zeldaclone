@@ -1,0 +1,1361 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_01.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/crater.gd" id="k0"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/lava.gd" id="k1"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/Block.tscn" id="k2"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/crust.gd" id="k3"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Chest_1/Chest_1.tscn" id="k4"]
+[ext_resource type="PackedScene" path="res://entities/traps/FireJet/FireJet.tscn" id="k5"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="k6"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy.tscn" id="k7"]
+[ext_resource type="PackedScene" path="res://entities/interactive/WoodenCrate/WoodenCrate.tscn" id="k8"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Find/Find.tscn" id="k9"]
+[ext_resource type="PackedScene" path="res://entities/traps/Crusher/Crusher.tscn" id="k10"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_acorn.tscn" id="k11"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/tide_post.gd" id="k12"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_blower.tscn" id="k13"]
+[ext_resource type="PackedScene" path="res://entities/interactive/MemoryNode/MemoryNode.tscn" id="k14"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/sluice.gd" id="k15"]
+[ext_resource type="PackedScene" path="res://entities/traps/SwingLog/SwingLog.tscn" id="k16"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_bubulaec.tscn" id="k17"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_shmyakalaec.tscn" id="k18"]
+[ext_resource type="PackedScene" path="res://entities/traps/SpikePlate/SpikePlate.tscn" id="k19"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/lava_raft.gd" id="k20"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_vyukolaec.tscn" id="k21"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_armored_gogolaec.tscn" id="k22"]
+[ext_resource type="PackedScene" path="res://entities/traps/SpinBar/SpinBar.tscn" id="k23"]
+[ext_resource type="PackedScene" path="res://entities/PickupItems/VaboPickup/VaboPickup.tscn" id="k24"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/cable_cart.gd" id="k25"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/forge.gd" id="k26"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/forge_ingot.gd" id="k27"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/forge_bellows.gd" id="k28"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/forge_anvil.gd" id="k29"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/pile_puzzle.gd" id="k30"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/pile.gd" id="k31"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/melt_bridge.gd" id="k32"]
+[ext_resource type="PackedScene" path="res://entities/interactive/AutosaveZone/AutosaveZone.tscn" id="k33"]
+[ext_resource type="PackedScene" path="res://entities/enemies/boss/titan/titan_arena.tscn" id="k34"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/titan_link.gd" id="k35"]
+[ext_resource type="PackedScene" path="res://entities/interactive/LevelExit/LevelExit.tscn" id="k36"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k37"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.2275, 0.102, 0.1882, 1)
+sky_horizon_color = Color(0.9098, 0.4706, 0.2902, 1)
+ground_bottom_color = Color(0.2275, 0.102, 0.1882, 1)
+ground_horizon_color = Color(0.9098, 0.4706, 0.2902, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="look"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7843, 0.6039, 0.5961, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.6902, 0.3451, 0.2353, 1)
+fog_density = 0.003
+fog_sky_affect = 0.0
+
+[node name="Level_04_AshForge" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("level")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, -0.0871557, 7.304, 0.1, 83.487)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("look")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368687, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 20, 0)
+light_color = Color(1, 0.7529, 0.5647, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("k37")
+whole_level = true
+
+[node name="Crater" type="Node3D" parent="."]
+
+[node name="Plaza" type="Node3D" parent="."]
+
+[node name="Forge" type="Node3D" parent="."]
+
+[node name="PileYard" type="Node3D" parent="."]
+
+[node name="Titan" type="Node3D" parent="."]
+
+[node name="Body" type="StaticBody3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("k0")
+profile = PackedVector3Array(80, 88, 0, 79.961, 87.961, 0, 79.922, 87.922, 0, 79.883, 87.883, 0, 79.844, 87.844, 0, 79.806, 87.806, 0, 79.767, 87.767, 0, 79.728, 87.728, 0, 79.689, 87.689, 0, 79.65, 87.65, 0, 79.611, 91.611, 0, 79.572, 91.572, 0, 79.533, 91.533, 0, 79.494, 91.494, 0, 79.456, 91.456, 0, 79.417, 91.417, 0, 79.378, 87.378, 0, 79.339, 87.339, -0.141, 79.3, 87.3, -0.281, 79.261, 87.261, -0.422, 79.222, 87.222, -0.562, 79.183, 87.183, -0.703, 79.144, 87.144, -0.844, 79.106, 87.106, -0.984, 79.067, 87.067, -1.125, 79.028, 87.028, -1.266, 78.989, 86.989, -1.406, 78.95, 86.95, -1.547, 78.911, 86.911, -1.688, 78.872, 86.872, -1.828, 78.833, 86.833, -1.969, 78.794, 86.794, -2.109, 78.756, 86.756, -2.25, 78.717, 86.717, -2.391, 78.678, 86.678, -2.531, 78.639, 86.639, -2.672, 78.6, 86.6, -2.812, 78.561, 86.561, -2.953, 78.522, 86.522, -3.094, 78.483, 86.483, -3.234, 78.444, 86.444, -3.375, 78.406, 86.406, -3.516, 78.367, 86.367, -3.656, 78.328, 86.328, -3.797, 78.289, 86.289, -3.938, 78.25, 86.25, -4.078, 78.211, 86.211, -4.219, 78.172, 86.172, -4.359, 78.133, 86.133, -4.5, 78.094, 86.094, -4.5, 78.056, 86.056, -4.5, 78.017, 86.017, -4.5, 77.978, 85.978, -4.5, 77.939, 85.939, -4.5, 77.9, 85.9, -4.5, 77.861, 85.861, -4.5, 77.822, 85.822, -4.5, 77.783, 85.783, -4.5, 77.744, 85.744, -4.5, 77.706, 85.706, -4.5, 77.667, 85.667, -4.5, 77.628, 85.628, -4.5, 77.589, 85.589, -4.5, 77.55, 85.55, -4.5, 77.511, 85.511, -4.5, 77.472, 85.472, -4.5, 77.433, 85.433, -4.5, 77.394, 85.394, -4.5, 77.356, 85.356, -4.5, 77.317, 85.317, -4.5, 77.278, 85.278, -4.5, 77.239, 85.239, -4.5, 77.2, 85.2, -4.5, 77.161, 85.161, -4.5, 77.122, 85.122, -4.5, 77.083, 85.083, -4.5, 77.044, 85.044, -4.5, 77.006, 85.006, -4.5, 76.967, 84.967, -4.5, 76.928, 84.928, -4.5, 76.889, 84.889, -4.5, 76.85, 84.85, -4.5, 76.811, 84.811, -4.5, 76.772, 84.772, -4.5, 76.733, 84.733, -4.5, 76.694, 84.694, -4.5, 76.656, 84.656, -4.5, 76.617, 84.617, -4.5, 76.578, 84.578, -4.5, 76.539, 84.539, -4.5, 76.5, 84.5, -4.5, 76.461, 84.461, -4.5, 76.422, 84.422, -4.5, 76.383, 84.383, -4.5, 76.344, 84.344, -4.5, 76.306, 84.306, -4.5, 76.267, 84.267, -4.5, 76.228, 84.228, -4.5, 76.189, 84.189, -4.5, 76.15, 84.15, -4.5, 76.111, 84.111, -4.5, 76.072, 84.072, -4.5, 76.033, 84.033, -4.5, 75.994, 83.994, -4.5, 75.956, 83.956, -4.5, 75.917, 83.917, -4.5, 75.878, 83.878, -4.5, 75.839, 83.839, -4.5, 75.8, 83.8, -4.5, 75.761, 83.761, -4.5, 75.722, 83.722, -4.5, 75.683, 83.683, -4.5, 75.644, 83.644, -4.5, 75.606, 83.606, -4.627, 75.567, 83.567, -4.754, 75.528, 83.528, -4.881, 75.489, 83.489, -5.008, 75.45, 83.45, -5.135, 75.411, 83.411, -5.262, 75.372, 83.372, -5.388, 75.333, 83.333, -5.515, 75.294, 83.294, -5.642, 75.256, 83.256, -5.769, 75.217, 83.217, -5.896, 75.178, 83.178, -6.023, 75.139, 83.139, -6.15, 75.1, 83.1, -6.277, 75.061, 83.061, -6.404, 75.022, 83.022, -6.531, 74.983, 82.983, -6.658, 74.944, 82.944, -6.785, 74.906, 82.906, -6.912, 74.867, 82.867, -7.038, 74.828, 82.828, -7.165, 74.789, 82.789, -7.292, 74.75, 82.75, -7.419, 74.711, 82.711, -7.546, 74.672, 82.672, -7.673, 74.633, 82.633, -7.8, 74.594, 82.594, -7.8, 74.556, 82.556, -7.8, 74.517, 82.517, -7.8, 74.478, 82.478, -7.8, 74.439, 82.439, -7.8, 74.4, 82.4, -7.8, 74.361, 82.361, -7.8, 74.322, 82.322, -7.8, 74.283, 82.283, -8.171, 74.244, 82.244, -8.543, 74.206, 82.206, -8.914, 74.167, 82.167, -9.286, 74.128, 82.128, -9.657, 74.089, 82.089, -10.029, 74.05, 82.05, -10.4, 74.011, 82.011, -10.4, 73.972, 81.972, -10.4, 73.933, 81.933, -10.4, 73.894, 81.894, -10.4, 73.856, 81.856, -10.4, 73.817, 81.817, -10.4, 73.778, 81.778, -10.4, 73.739, 81.739, -10.4, 73.7, 81.7, -10.4, 73.661, 81.661, -10.4, 73.622, 81.622, -10.4, 73.583, 81.583, -10.4, 73.544, 81.544, -10.4, 73.506, 81.506, -10.4, 73.467, 81.467, -10.4, 73.428, 81.428, -10.057, 73.389, 81.389, -9.714, 73.35, 81.35, -9.371, 73.311, 81.311, -9.029, 73.272, 81.272, -8.686, 73.233, 81.233, -8.343, 73.194, 81.194, -8, 73.156, 81.156, -8, 73.117, 81.117, -8, 73.078, 81.078, -8, 73.039, 81.039, -8, 73, 81, -8, 72.961, 80.961, -8, 72.922, 80.922, -8, 72.883, 80.883, -8, 72.844, 80.844, -8, 72.806, 80.806, -8, 72.767, 80.767, -8, 72.728, 80.728, -8, 72.689, 80.689, -8, 72.65, 80.65, -8, 72.611, 80.611, -8, 72.572, 80.572, -8, 72.533, 80.533, -8, 72.494, 80.494, -8.343, 72.456, 80.456, -8.686, 72.417, 80.417, -9.029, 72.378, 80.378, -9.371, 72.339, 80.339, -9.714, 72.3, 80.3, -10.057, 72.261, 80.261, -10.4, 72.222, 80.222, -10.4, 72.183, 80.183, -10.4, 72.144, 80.144, -10.4, 72.106, 80.106, -10.4, 72.067, 80.067, -10.4, 72.028, 80.028, -10.4, 71.989, 79.989, -10.4, 71.95, 79.95, -10.4, 71.911, 79.911, -10.4, 71.872, 79.872, -10.4, 71.833, 79.833, -10.4, 71.794, 79.794, -10.4, 71.756, 79.756, -10.4, 71.717, 79.717, -10.4, 71.678, 79.678, -10.4, 71.639, 79.639, -10.4, 71.6, 79.6, -10.4, 71.561, 79.561, -10.4, 71.522, 79.522, -10.4, 71.483, 79.483, -10.4, 71.444, 79.444, -10.4, 71.406, 79.406, -10.4, 71.367, 79.367, -10.4, 71.328, 79.328, -10.4, 71.289, 79.289, -10.4, 71.25, 79.25, -10.4, 71.211, 79.211, -10.4, 71.172, 79.172, -10.4, 71.133, 79.133, -10.4, 71.094, 79.094, -10.4, 71.056, 79.056, -10.071, 71.017, 79.017, -9.743, 70.978, 78.978, -9.414, 70.939, 78.939, -9.086, 70.9, 78.9, -8.757, 70.861, 78.861, -8.429, 70.822, 78.822, -8.1, 70.783, 78.783, -8.1, 70.744, 78.744, -8.1, 70.706, 78.706, -8.1, 70.667, 78.667, -8.1, 70.628, 78.628, -8.1, 70.589, 78.589, -8.1, 70.55, 78.55, -8.1, 70.511, 78.511, -8.1, 70.472, 78.472, -8.1, 70.433, 78.433, -8.1, 70.394, 78.394, -8.1, 70.356, 78.356, -8.1, 70.317, 78.317, -8.1, 70.278, 78.278, -8.1, 70.239, 78.239, -8.1, 70.2, 78.2, -8.1, 70.161, 78.161, -8.1, 70.122, 78.122, -8.1, 70.083, 78.083, -8.1, 70.044, 78.044, -8.1, 70.006, 78.006, -8.1, 69.967, 77.967, -8.1, 69.928, 77.928, -8.1, 69.889, 77.889, -8.1, 69.85, 77.85, -8.1, 69.811, 77.811, -8.1, 69.772, 77.772, -8.1, 69.733, 77.733, -8.1, 69.694, 77.694, -8.1, 69.656, 77.656, -8.1, 69.617, 77.617, -8.1, 69.578, 77.578, -8.1, 69.539, 77.539, -8.1, 69.5, 77.5, -8.1, 69.461, 77.461, -8.1, 69.422, 77.422, -8.1, 69.383, 77.383, -8.1, 69.344, 77.344, -8.1, 69.306, 77.306, -8.1, 69.267, 77.267, -8.1, 69.228, 77.228, -8.1, 69.189, 77.189, -8.1, 69.15, 77.15, -8.1, 69.111, 77.111, -8.1, 69.072, 77.072, -8.1, 69.033, 77.033, -8.1, 68.994, 76.994, -8.1, 68.956, 76.956, -8.1, 68.917, 76.917, -8.1, 68.878, 76.878, -8.1, 68.839, 76.839, -8.1, 68.8, 76.8, -8.1, 68.761, 76.761, -8.1, 68.722, 76.722, -8.1, 68.683, 76.683, -8.1, 68.644, 76.644, -8.1, 68.606, 76.606, -8.1, 68.567, 76.567, -8.1, 68.528, 76.528, -8.1, 68.489, 76.489, -8.1, 68.45, 76.45, -8.1, 68.411, 76.411, -8.1, 68.372, 76.372, -8.1, 68.333, 76.333, -8.1, 68.294, 76.294, -8.1, 68.256, 76.256, -8.1, 68.217, 76.217, -8.1, 68.178, 76.178, -8.1, 68.139, 76.139, -8.1, 68.1, 76.1, -8.1, 68.061, 76.061, -8.1, 68.022, 76.022, -8.1, 67.983, 75.983, -8.1, 67.944, 75.944, -8.1, 67.906, 75.906, -8.1, 67.867, 75.867, -8.1, 67.828, 75.828, -8.1, 67.789, 75.789, -8.1, 67.75, 75.75, -8.1, 67.711, 75.711, -8.1, 67.672, 75.672, -8.1, 67.633, 75.633, -8.1, 67.594, 75.594, -8.1, 67.556, 75.556, -8.1, 67.517, 75.517, -8.294, 67.478, 75.478, -8.488, 67.439, 75.439, -8.681, 67.4, 75.4, -8.875, 67.361, 75.361, -9.069, 67.322, 75.322, -9.262, 67.283, 75.283, -9.456, 67.244, 75.244, -9.65, 67.206, 75.206, -9.844, 67.167, 75.167, -10.037, 67.128, 75.128, -10.231, 67.089, 75.089, -10.425, 67.05, 75.05, -10.619, 67.011, 75.011, -10.812, 66.972, 74.972, -11.006, 66.933, 74.933, -11.2, 66.894, 74.894, -11.394, 66.856, 74.856, -11.588, 66.817, 74.817, -11.781, 66.778, 74.778, -11.975, 66.739, 74.739, -12.169, 66.7, 74.7, -12.363, 66.661, 74.661, -12.556, 66.622, 74.622, -12.75, 66.583, 74.583, -12.944, 66.544, 74.544, -13.138, 66.506, 74.506, -13.331, 66.467, 74.467, -13.525, 66.428, 74.428, -13.719, 66.389, 74.389, -13.912, 66.35, 74.35, -14.106, 66.311, 74.311, -14.3, 66.272, 74.272, -14.3, 66.233, 74.233, -14.3, 66.194, 74.194, -14.3, 66.156, 74.156, -14.3, 66.117, 74.117, -14.3, 66.078, 74.078, -14.3, 66.039, 74.039, -14.3, 66, 74, -14.3, 65.961, 73.961, -14.3, 65.922, 73.922, -14.3, 65.883, 73.883, -14.3, 65.844, 73.844, -14.3, 65.806, 73.806, -14.3, 65.767, 73.767, -14.3, 65.728, 73.728, -14.3, 65.689, 73.689, -14.3, 65.65, 73.65, -14.3, 65.611, 73.611, -14.3, 65.572, 73.572, -14.3, 65.533, 73.533, -14.3, 65.494, 73.494, -14.3, 65.456, 73.456, -14.3, 65.417, 73.417, -14.3, 65.378, 73.378, -14.3, 65.339, 73.339, -14.3, 65.3, 73.3, -14.3, 65.261, 73.261, -14.3, 65.222, 73.222, -14.3, 65.183, 73.183, -14.3, 65.144, 73.144, -14.3, 65.106, 73.106, -14.3, 65.067, 73.067, -14.3, 65.028, 73.028, -14.3, 64.989, 72.989, -14.3, 64.95, 72.95, -14.3, 64.911, 72.911, -14.3, 64.872, 72.872, -14.3, 64.833, 72.833, -14.3, 64.794, 72.794, -14.3, 64.756, 72.756, -14.3, 64.717, 72.717, -14.3, 64.678, 72.678, -14.3, 64.639, 72.639, -14.3, 64.6, 72.6, -14.3, 64.561, 72.561, -14.443, 64.522, 72.522, -14.586, 64.483, 72.483, -14.729, 64.444, 72.444, -14.871, 64.406, 72.406, -15.014, 64.367, 72.367, -15.157, 64.328, 72.328, -15.3, 64.289, 72.289, -15.443, 64.25, 72.25, -15.586, 64.211, 72.211, -15.729, 64.172, 72.172, -15.871, 64.133, 72.133, -16.014, 64.094, 72.094, -16.157, 64.056, 72.056, -16.3, 64.017, 72.017, -16.443, 63.978, 71.978, -16.586, 63.939, 71.939, -16.729, 63.9, 71.9, -16.871, 63.861, 71.861, -17.014, 63.822, 71.822, -17.157, 63.783, 71.783, -17.3, 63.744, 71.744, -17.443, 63.706, 71.706, -17.586, 63.667, 71.667, -17.729, 63.628, 71.628, -17.871, 63.589, 71.589, -18.014, 63.55, 71.55, -18.157, 63.511, 71.511, -18.3, 63.472, 71.472, -18.3, 63.433, 71.433, -18.3, 63.394, 71.394, -18.3, 63.356, 71.356, -18.3, 63.317, 71.317, -18.3, 63.278, 71.278, -18.3, 63.239, 71.239, -18.3, 63.2, 71.2, -18.3, 63.161, 71.161, -18.3, 63.122, 71.122, -18.3, 63.083, 71.083, -18.3, 63.044, 71.044, -18.3, 63.006, 71.006, -18.3, 62.967, 70.967, -18.3, 62.928, 70.928, -18.3, 62.889, 70.889, -18.3, 70.65, 70.85, -18.3, 70.611, 70.811, -18.3, 70.572, 70.772, -18.3, 70.533, 70.733, -18.3, 70.494, 70.694, -18.3, 70.456, 70.656, -18.3, 70.417, 70.617, -18.3, 70.378, 70.578, -18.3, 70.339, 70.539, -18.3, 70.3, 70.5, -18.3, 70.261, 70.461, -18.3, 70.222, 70.422, -18.3, 70.183, 70.383, -18.3, 70.144, 70.344, -18.3, 70.106, 70.306, -18.3, 70.067, 70.267, -18.3, 70.028, 70.228, -18.3, 69.989, 70.189, -18.3, 69.95, 70.15, -18.3, 69.911, 70.111, -18.3, 69.872, 70.072, -18.3, 69.833, 70.033, -18.3, 69.794, 69.994, -18.3, 69.756, 69.956, -18.3, 69.717, 69.917, -18.3, 69.678, 69.878, -18.3, 69.639, 69.839, -18.3, 61.8, 69.8, -18.3, 61.761, 69.761, -18.3, 61.722, 69.722, -18.3, 61.683, 69.683, -18.3, 61.644, 69.644, -18.3, 61.606, 69.606, -18.3, 61.567, 69.567, -18.3, 61.528, 69.528, -18.3, 61.489, 69.489, -18.3, 61.45, 69.45, -18.3, 61.411, 69.411, -18.3, 61.372, 69.372, -18.3, 61.333, 69.333, -18.3, 61.294, 69.294, -18.3, 61.256, 69.256, -18.3, 61.217, 69.217, -18.3, 61.178, 69.178, -18.3, 61.139, 69.139, -18.3, 61.1, 69.1, -18.3, 61.061, 69.061, -18.671, 61.022, 69.022, -19.043, 60.983, 68.983, -19.414, 60.944, 68.944, -19.786, 60.906, 68.906, -20.157, 60.867, 68.867, -20.529, 60.828, 68.828, -20.9, 60.789, 68.789, -20.9, 60.75, 68.75, -20.9, 60.711, 68.711, -20.9, 60.672, 68.672, -20.9, 60.633, 68.633, -20.9, 60.594, 68.594, -20.9, 60.556, 68.556, -20.9, 60.517, 68.517, -20.9, 60.478, 68.478, -20.9, 60.439, 68.439, -20.9, 60.4, 68.4, -20.9, 60.361, 68.361, -20.9, 60.322, 68.322, -20.9, 60.283, 68.283, -20.9, 60.244, 68.244, -20.9, 60.206, 68.206, -20.9, 60.167, 68.167, -20.9, 60.128, 68.128, -20.9, 60.089, 68.089, -20.9, 60.05, 68.05, -20.9, 60.011, 68.011, -20.9, 59.972, 67.972, -20.9, 59.933, 67.933, -20.9, 59.894, 67.894, -20.9, 59.856, 67.856, -20.9, 59.817, 67.817, -20.9, 59.778, 67.778, -20.9, 59.739, 67.739, -20.9, 59.7, 67.7, -20.9, 59.661, 67.661, -20.543, 59.622, 67.622, -20.186, 59.583, 67.583, -19.829, 59.544, 67.544, -19.471, 59.506, 67.506, -19.114, 59.467, 67.467, -18.757, 59.428, 67.428, -18.4, 59.389, 67.389, -18.4, 59.35, 67.35, -18.4, 59.311, 67.311, -18.4, 59.272, 67.272, -18.4, 59.233, 67.233, -18.4, 59.194, 67.194, -18.4, 59.156, 67.156, -18.4, 59.117, 67.117, -18.4, 59.078, 67.078, -18.4, 59.039, 67.039, -18.4, 59, 67, -18.4, 58.961, 66.961, -18.4, 58.922, 66.922, -18.4, 58.883, 66.883, -18.4, 58.844, 66.844, -18.4, 58.806, 66.806, -18.4, 58.767, 66.767, -18.4, 58.728, 66.728, -18.4, 58.689, 66.689, -18.4, 58.65, 66.65, -18.4, 58.611, 66.611, -18.4, 58.572, 66.572, -18.4, 58.533, 66.533, -18.4, 58.494, 66.494, -18.4, 58.456, 66.456, -18.4, 58.417, 66.417, -18.4, 58.378, 66.378, -18.4, 58.339, 66.339, -18.4, 58.3, 66.3, -18.4, 58.261, 66.261, -18.4, 58.222, 66.222, -18.4, 58.183, 66.183, -18.4, 58.144, 66.144, -18.4, 58.106, 66.106, -18.4, 58.067, 66.067, -18.4, 58.028, 66.028, -18.4, 57.989, 65.989, -18.4, 57.95, 65.95, -18.637, 57.911, 65.911, -18.875, 57.872, 65.872, -19.113, 57.833, 65.833, -19.35, 57.794, 65.794, -19.587, 57.756, 65.756, -19.825, 57.717, 65.717, -20.062, 57.678, 65.678, -20.3, 57.639, 65.639, -20.3, 57.6, 65.6, -20.3, 57.561, 65.561, -20.3, 57.522, 65.522, -20.3, 57.483, 65.483, -20.3, 57.444, 65.444, -20.3, 57.406, 65.406, -20.3, 57.367, 65.367, -20.3, 57.328, 65.328, -20.3, 57.289, 65.289, -20.3, 57.25, 65.25, -20.538, 57.211, 65.211, -20.775, 57.172, 65.172, -21.012, 57.133, 65.133, -21.25, 57.094, 65.094, -21.488, 57.056, 65.056, -21.725, 57.017, 65.017, -21.962, 56.978, 64.978, -22.2, 56.939, 64.939, -22.2, 56.9, 64.9, -22.2, 56.861, 64.861, -22.2, 56.822, 64.822, -22.2, 56.783, 64.783, -22.2, 56.744, 64.744, -22.2, 56.706, 64.706, -22.2, 56.667, 64.667, -22.2, 56.628, 64.628, -22.2, 56.589, 64.589, -22.2, 56.55, 64.55, -22.438, 56.511, 64.511, -22.675, 56.472, 64.472, -22.913, 56.433, 64.433, -23.15, 56.394, 64.394, -23.387, 56.356, 64.356, -23.625, 56.317, 64.317, -23.863, 56.278, 64.278, -24.1, 56.239, 64.239, -24.1, 56.2, 64.2, -24.1, 56.161, 64.161, -24.1, 56.122, 64.122, -24.1, 56.083, 64.083, -24.1, 56.044, 64.044, -24.1, 56.006, 64.006, -24.337, 55.967, 63.967, -24.575, 55.928, 63.928, -24.812, 55.889, 63.889, -25.05, 55.85, 63.85, -25.288, 55.811, 63.811, -25.525, 55.772, 63.772, -25.762, 55.733, 63.733, -26, 55.694, 63.694, -26, 55.656, 63.656, -26, 55.617, 63.617, -26, 55.578, 63.578, -26, 55.539, 63.539, -26, 55.5, 63.5, -26)
+
+[node name="Lava" type="MeshInstance3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -11.2, 0)
+script = ExtResource("k1")
+levels = PackedVector2Array(-11.2, -8.9, -21.5, -19, -29, -26.6, -42.4, -42)
+drops = Array[StringName]([&"level_04_sluice_1", &"level_04_sluice_2", &"level_04_piles"])
+
+[node name="Rubble" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.0174524, 0, -0.999848, 0, 1, 0, 0.999848, 0, 0.0174524, 1.758, 5, 83.935)
+size = Vector3(12, 5, 3)
+color = Color(0.3647, 0.3529, 0.4314, 1)
+
+[node name="StartCart" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.052336, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.052336, 5.429, 0.9, 86.289)
+size = Vector3(2, 0.9, 3)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="CrustVault" type="StaticBody3D" parent="Crater"]
+transform = Transform3D(-0.976296, 0, -0.21644, 0, 1, 0, 0.21644, 0, -0.976296, 19.05, 0, 85.928)
+script = ExtResource("k3")
+size = Vector3(7.4, 4.6, 1.4)
+persistent_id = &"level_04_crust_vault"
+
+[node name="VaultChest" parent="Crater" instance=ExtResource("k4")]
+transform = Transform3D(-0.976296, 0, -0.21644, 0, 1, 0, 0.21644, 0, -0.976296, 19.526, 0, 88.075)
+persistent_id = &"level_04_vault_chest"
+
+[node name="JetPost1" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, 32.832, 2.556, 81.263)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet1" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, 32.57, -0.844, 80.613)
+length = 7.8
+on_time = 1.1
+off_time = 1.9
+delay = 0.0
+
+[node name="JetPost2" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.838671, 0, 0.544639, 0, 1, 0, -0.544639, 0, 0.838671, 47.502, 1.009, 73.146)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet2" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(0.838671, 0, 0.544639, 0, 1, 0, -0.544639, 0, 0.838671, 47.12, -2.391, 72.559)
+length = 7.8
+on_time = 1.1
+off_time = 1.9
+delay = 0.0
+
+[node name="JetPost3" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.788011, 0, 0.615661, 0, 1, 0, -0.615661, 0, 0.788011, 53.576, 0.306, 68.574)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet3" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(0.788011, 0, 0.615661, 0, 1, 0, -0.615661, 0, 0.788011, 53.145, -3.094, 68.023)
+length = 7.8
+on_time = 1.1
+off_time = 1.9
+delay = 1.5
+
+[node name="CoalYard" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 63.209, -4.49, 33.609)
+size = Vector3(17, 1.6, 17)
+color = Color(0.3647, 0.3529, 0.4314, 1)
+form = "cylinder"
+walk = true
+
+[node name="CoalYardRoot" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 63.209, -6.1, 33.609)
+size = Vector3(9.35, 30, 9.35)
+color = Color(0.3294, 0.251, 0.298, 1)
+form = "cylinder"
+
+[node name="Heap1" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 58.168, -2.3, 33.583)
+size = Vector3(5, 2.2, 5)
+color = Color(0.2902, 0.2824, 0.3765, 1)
+form = "cylinder"
+
+[node name="Heap2" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60.466, -3.3, 28.841)
+size = Vector3(3.6, 1.2, 3.6)
+color = Color(0.2902, 0.2824, 0.3765, 1)
+form = "cylinder"
+
+[node name="Runt1" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.838671, 0, 0.544639, 0, 1, 0, -0.544639, 0, -0.838671, 66.073, -4.4, 42.908)
+
+[node name="Runt2" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, 64.663, -4.4, 37.333)
+
+[node name="Runt3" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.898794, 0, 0.438371, 0, 1, 0, -0.438371, 0, -0.898794, 65.173, -4.4, 31.787)
+
+[node name="Runt4" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, -0.913545, 70.739, -4.4, 31.495)
+
+[node name="Runt5" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, -0.882948, 72.922, -4.4, 38.773)
+
+[node name="Gogo1" parent="Crater" instance=ExtResource("k7")]
+transform = Transform3D(-0.891007, 0, 0.45399, 0, 1, 0, -0.45399, 0, -0.891007, 68.207, -4.4, 34.753)
+
+[node name="Crate1" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 68.362, -4.5, 49.668)
+
+[node name="Crate2" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, 69.675, -4.5, 48.065)
+
+[node name="Crate3" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, 78.343, -4.5, 30.073)
+
+[node name="FindTongs" parent="Crater" instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 56.339, -4.1, 29.453)
+find_id = &"find_broken_tongs"
+
+[node name="Crusher1" parent="Crater" instance=ExtResource("k10")]
+transform = Transform3D(0.992546, 0, -0.121869, 0, 1, 0, 0.121869, 0, 0.992546, 80.17, -4.5, 9.844)
+size = Vector2(8, 3)
+height = 4.2
+period = 3.4
+delay = 0.0
+
+[node name="Crusher2" parent="Crater" instance=ExtResource("k10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 80.5, -4.5, 0)
+size = Vector2(8, 3)
+height = 4.2
+period = 3.4
+delay = 1.1
+
+[node name="Crusher3" parent="Crater" instance=ExtResource("k10")]
+transform = Transform3D(0.992546, 0, 0.121869, 0, 1, 0, -0.121869, 0, 0.992546, 79.63, -4.5, -9.777)
+size = Vector2(8, 3)
+height = 4.2
+period = 3.4
+delay = 2.2
+
+[node name="Anvil1" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 79.512, -3.3, -21.305)
+size = Vector3(2, 1.2, 1.2)
+color = Color(0.3529, 0.3725, 0.4392, 1)
+
+[node name="Runt6" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, -0.951057, 74.943, -4.4, -24.351)
+
+[node name="Runt7" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, -0.927184, 74.772, -4.4, -30.21)
+
+[node name="Runt8" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.891007, 0, -0.45399, 0, 1, 0, 0.45399, 0, -0.891007, 69.899, -5.035, -35.616)
+
+[node name="Runt9" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, -0.848048, 68.061, -5.669, -42.529)
+
+[node name="Acorn1" parent="Crater" instance=ExtResource("k11")]
+transform = Transform3D(-0.788011, 0, -0.615661, 0, 1, 0, 0.615661, 0, -0.788011, 62.27, -6.431, -48.651)
+
+[node name="Shore1" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.515038, 0, 0.857167, 0, 1, 0, -0.857167, 0, 0.515038, 40.279, -8.854, -67.035)
+size = Vector3(8, 0.1, 0.5)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Shore2" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.133986, 0, 0.990983, 0, 1, 0, -0.990983, 0, 0.133986, 10.357, -8.866, -76.602)
+size = Vector3(8, 0.1, 0.5)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="TidePost1" type="Node3D" parent="Crater"]
+transform = Transform3D(-0.902585, 0, 0.430511, 0, 1, 0, -0.430511, 0, -0.902585, 34.954, -10.4, -73.282)
+script = ExtResource("k12")
+state = 0
+low = -0.8
+high = 1.5
+
+[node name="TidePost2" type="Node3D" parent="Crater"]
+transform = Transform3D(-0.97237, 0, 0.233445, 0, 1, 0, -0.233445, 0, -0.97237, 18.845, -10.4, -78.495)
+script = ExtResource("k12")
+state = 0
+low = -0.8
+high = 1.5
+
+[node name="LowLedge" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.286, -10.39, -65.757)
+size = Vector3(8.4, 2, 8.4)
+color = Color(0.498, 0.5176, 0.5882, 1)
+form = "cylinder"
+
+[node name="LedgeChest" parent="Crater" instance=ExtResource("k4")]
+transform = Transform3D(0.942641, 0, -0.333807, 0, 1, 0, 0.333807, 0, 0.942641, 22.952, -10.4, -64.814)
+persistent_id = &"level_04_ledge_chest"
+
+[node name="Note1" type="Label3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 48.316, -3.8, -61.841)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Прилив: полоса на дороге — докуда достанет"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Runt10" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.0174524, 0, -0.999848, 0, 1, 0, 0.999848, 0, -0.0174524, 1.327, -7.9, -76.027)
+
+[node name="Runt11" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.0348995, 0, -0.999391, 0, 1, 0, 0.999391, 0, 0.0348995, -2.737, -7.9, -78.374)
+
+[node name="Runt12" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, 0.0871557, -6.607, -7.9, -75.517)
+
+[node name="Blower1" parent="Crater" instance=ExtResource("k13")]
+transform = Transform3D(0.139173, 0, -0.990268, 0, 1, 0, 0.990268, 0, 0.139173, -10.812, -7.9, -76.933)
+
+[node name="Shore3" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(-0.253758, 0, 0.967268, 0, 1, 0, -0.967268, 0, -0.253758, -19.394, -8.866, -73.927)
+size = Vector3(8, 0.1, 0.5)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Shore4" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(-0.803857, 0, 0.594823, 0, 1, 0, -0.594823, 0, -0.803857, -60.225, -8.861, -44.564)
+size = Vector3(8, 0.1, 0.5)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="TidePost3" type="Node3D" parent="Crater"]
+transform = Transform3D(-0.936672, 0, -0.350207, 0, 1, 0, 0.350207, 0, -0.936672, -27.807, -10.4, -74.374)
+script = ExtResource("k12")
+state = 0
+low = -0.8
+high = 1.5
+
+[node name="TidePost4" type="Node3D" parent="Crater"]
+transform = Transform3D(-0.67559, 0, -0.737277, 0, 1, 0, 0.737277, 0, -0.67559, -57.768, -10.4, -52.934)
+script = ExtResource("k12")
+state = 0
+low = -0.8
+high = 1.5
+
+[node name="Refuge1" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -36.784, -8.3, -66.359)
+size = Vector3(4.6, 6, 4.6)
+color = Color(0.7529, 0.5412, 0.4706, 1)
+form = "cylinder"
+walk = true
+
+[node name="Refuge2" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -47.503, -8.3, -58.662)
+size = Vector3(4.6, 6, 4.6)
+color = Color(0.7529, 0.5412, 0.4706, 1)
+form = "cylinder"
+walk = true
+
+[node name="NamesYard" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -62.567, -8.09, 5.474)
+size = Vector3(18, 1.6, 18)
+color = Color(0.6471, 0.5412, 0.5647, 1)
+form = "cylinder"
+walk = true
+
+[node name="NamesYardRoot" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -62.567, -9.7, 5.474)
+size = Vector3(9.9, 30, 9.9)
+color = Color(0.3294, 0.251, 0.298, 1)
+form = "cylinder"
+
+[node name="NamesWall0" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(-0.0697565, 0, -0.997564, 0, 1, 0, 0.997564, 0, -0.0697565, -77.367, -2.5, -5.41)
+size = Vector3(9.4, 5.6, 1)
+color = Color(0.5529, 0.498, 0.5725, 1)
+
+[node name="NamesWall1" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.0436194, 0, -0.999048, 0, 1, 0, 0.999048, 0, 0.0436194, -77.229, -2.5, 3.372)
+size = Vector3(9.4, 5.6, 1)
+color = Color(0.5529, 0.498, 0.5725, 1)
+
+[node name="NamesWall2" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.156434, 0, -0.987688, 0, 1, 0, 0.987688, 0, 0.156434, -76.101, -2.5, 12.053)
+size = Vector3(9.4, 5.6, 1)
+color = Color(0.5529, 0.498, 0.5725, 1)
+
+[node name="NamesWall3" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.267238, 0, -0.96363, 0, 1, 0, 0.96363, 0, 0.267238, -74.004, -2.5, 20.523)
+size = Vector3(9.4, 5.6, 1)
+color = Color(0.5529, 0.498, 0.5725, 1)
+
+[node name="Note2" type="Label3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -75.849, -4.1, 7.972)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Имена Хранителей.\nПоследнее — Вабита, зачёркнуто её рукой"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Note3" type="Label3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -64.529, -5.3, -1.126)
+billboard = 1
+modulate = Color(0.6235, 0.8471, 1, 1)
+text = "Здесь: Вабита отворачивается.\n«Я должна была… Я не…»"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Note4" type="Label3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -60.932, -5.7, 11.844)
+billboard = 1
+modulate = Color(1, 0.8235, 0.4784, 1)
+text = "Здесь: Тико срывает Амулет и бросает"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="AltarNames" parent="Crater" instance=ExtResource("k14")]
+transform = Transform3D(0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, 0.207912, -74.698, -8.1, -15.878)
+checkpoint_id = &"level_04_names"
+
+[node name="Bench" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.0871557, 0, -0.996195, 0, 1, 0, 0.996195, 0, 0.0871557, -68.046, -7.5, 5.953)
+size = Vector3(3, 0.6, 1.2)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="FindGlove" parent="Crater" instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -71.444, -7.7, 24.6)
+find_id = &"find_burnt_glove"
+
+[node name="Runt13" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.87462, 0, 0.48481, 0, 1, 0, -0.48481, 0, 0.87462, -63.298, -8, 35.087)
+
+[node name="Runt14" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, -62.972, -8, 39.349)
+
+[node name="Runt15" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, -59.58, -8, 37.23)
+
+[node name="Runt16" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.809017, 0, 0.587785, 0, 1, 0, -0.587785, 0, 0.809017, -58.33, -8, 42.379)
+
+[node name="Sluice1" type="StaticBody3D" parent="Crater"]
+transform = Transform3D(0.694658, 0, -0.71934, 0, 1, 0, 0.71934, 0, 0.694658, -49.914, -8.1, 48.202)
+script = ExtResource("k15")
+id = &"level_04_sluice_1"
+state = 1
+
+[node name="Note5" type="Label3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -49.914, -1.1, 48.202)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Шлюз"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Swing1" parent="Crater" instance=ExtResource("k16")]
+transform = Transform3D(-0.515038, 0, -0.857167, 0, 1, 0, 0.857167, 0, -0.515038, -36.674, -9.744, 61.035)
+swing = 40.0
+period = 2.7
+delay = 0.0
+
+[node name="Swing2" parent="Crater" instance=ExtResource("k16")]
+transform = Transform3D(-0.390731, 0, -0.920505, 0, 1, 0, 0.920505, 0, -0.390731, -27.701, -11.294, 65.259)
+swing = 40.0
+period = 2.7
+delay = 0.7
+
+[node name="Swing3" parent="Crater" instance=ExtResource("k16")]
+transform = Transform3D(-0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, -0.258819, -18.268, -12.844, 68.178)
+swing = 40.0
+period = 2.7
+delay = 1.4
+
+[node name="SlagYard" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.384, -14.29, 57.689)
+size = Vector3(17, 1.6, 17)
+color = Color(0.6471, 0.5412, 0.5647, 1)
+form = "cylinder"
+walk = true
+
+[node name="SlagYardRoot" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.384, -15.9, 57.689)
+size = Vector3(9.35, 30, 9.35)
+color = Color(0.3294, 0.251, 0.298, 1)
+form = "cylinder"
+
+[node name="Runt17" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.121869, 0, 0.992546, 0, 1, 0, -0.992546, 0, -0.121869, 8.132, -14.2, 66.23)
+
+[node name="Runt18" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, 10.699, -14.2, 60.675)
+
+[node name="Runt19" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.224951, 0, 0.97437, 0, 1, 0, -0.97437, 0, -0.224951, 13.158, -14.2, 56.995)
+
+[node name="Runt20" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.292372, 0, 0.956305, 0, 1, 0, -0.956305, 0, -0.292372, 17.641, -14.2, 57.702)
+
+[node name="Runt21" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, -0.34202, 22.307, -14.2, 61.289)
+
+[node name="Runt22" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.241922, 0, 0.970296, 0, 1, 0, -0.970296, 0, -0.241922, 17.045, -14.2, 68.363)
+
+[node name="Bubulaec1" parent="Crater" instance=ExtResource("k17")]
+transform = Transform3D(-0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, -0.258819, 16.413, -14.2, 61.256)
+
+[node name="Shmyakalaec1" parent="Crater" instance=ExtResource("k18")]
+transform = Transform3D(-0.190809, 0, 0.981627, 0, 1, 0, -0.981627, 0, -0.190809, 12.321, -14.2, 63.386)
+
+[node name="Crate4" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 3.793, -14.3, 72.384)
+
+[node name="Crate5" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, 31.383, -14.3, 64.344)
+
+[node name="Crate6" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, 33.045, -14.3, 63.21)
+
+[node name="JetPost4" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.75471, 0, 0.656059, 0, 1, 0, -0.656059, 0, 0.75471, 47.83, -11.614, 55.023)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet4" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(0.75471, 0, 0.656059, 0, 1, 0, -0.656059, 0, 0.75471, 47.371, -15.014, 54.494)
+length = 7.8
+on_time = 1.1
+off_time = 1.9
+delay = 0.0
+
+[node name="JetPost5" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.681998, 0, 0.731354, 0, 1, 0, -0.731354, 0, 0.681998, 53.149, -12.471, 49.562)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet5" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(0.681998, 0, 0.731354, 0, 1, 0, -0.731354, 0, 0.681998, 52.637, -15.871, 49.085)
+length = 7.8
+on_time = 1.1
+off_time = 1.9
+delay = 1.0
+
+[node name="JetPost6" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.601815, 0, 0.798636, 0, 1, 0, -0.798636, 0, 0.601815, 57.852, -13.329, 43.595)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet6" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(0.601815, 0, 0.798636, 0, 1, 0, -0.798636, 0, 0.601815, 57.293, -16.729, 43.174)
+length = 7.8
+on_time = 1.1
+off_time = 1.9
+delay = 2.0
+
+[node name="Spikes1" parent="Crater" instance=ExtResource("k19")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 58.601, -17.729, 33.833)
+size = Vector2(8, 2.6)
+period = 2.8
+delay = 0.6
+
+[node name="Acorn2" parent="Crater" instance=ExtResource("k11")]
+transform = Transform3D(-0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, -0.927184, 63.378, -18.2, 25.606)
+
+[node name="Acorn3" parent="Crater" instance=ExtResource("k11")]
+transform = Transform3D(-0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, -0.945519, 62.63, -18.2, 21.565)
+
+[node name="Acorn4" parent="Crater" instance=ExtResource("k11")]
+transform = Transform3D(-0.961262, 0, 0.275637, 0, 1, 0, -0.275637, 0, -0.961262, 65.483, -18.2, 18.777)
+
+[node name="Raft1" type="AnimatableBody3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 66.613, -21.3, 6.297)
+script = ExtResource("k20")
+state = 1
+delay = 0.0
+
+[node name="Raft2" type="AnimatableBody3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 65.239, -21.3, -1.367)
+script = ExtResource("k20")
+state = 1
+delay = 1.9
+
+[node name="Raft3" type="AnimatableBody3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 65.782, -21.3, -9.011)
+script = ExtResource("k20")
+state = 1
+delay = 3.8
+
+[node name="Raft4" type="AnimatableBody3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 62.769, -21.3, -15.883)
+script = ExtResource("k20")
+state = 1
+delay = 5.699999999999999
+
+[node name="Needle" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 56.65, -18.1, -4.458)
+size = Vector3(4.4, 30, 4.4)
+color = Color(0.498, 0.5176, 0.5882, 1)
+form = "cylinder"
+
+[node name="FindMold" parent="Crater" instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 56.65, -17.6, -4.458)
+find_id = &"find_amulet_mold"
+
+[node name="RaftPost" type="Node3D" parent="Crater"]
+transform = Transform3D(0.224951, 0, 0.97437, 0, 1, 0, -0.97437, 0, 0.224951, 68.406, -18.3, 15.793)
+script = ExtResource("k12")
+state = 1
+low = -3.2
+high = 0.4
+
+[node name="Note6" type="Label3D" parent="Crater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 65.053, -14.3, 16.22)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Плоты плывут вверх вместе с приливом"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Runt23" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, -0.913545, 59.898, -18.2, -26.668)
+
+[node name="Runt24" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.891007, 0, -0.45399, 0, 1, 0, 0.45399, 0, -0.891007, 60.098, -18.2, -30.622)
+
+[node name="Runt25" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 54.848, -18.2, -31.667)
+
+[node name="Shore5" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.789084, 0, 0.614285, 0, 1, 0, -0.614285, 0, 0.789084, 51.311, -18.946, -39.945)
+size = Vector3(8, 0.1, 0.5)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Shore6" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(0.219846, 0, 0.975535, 0, 1, 0, -0.975535, 0, 0.219846, 13.959, -18.947, -61.94)
+size = Vector3(8, 0.1, 0.5)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="TidePost5" type="Node3D" parent="Crater"]
+transform = Transform3D(-0.700909, 0, 0.71325, 0, 1, 0, -0.71325, 0, -0.700909, 48.479, -20.9, -47.64)
+script = ExtResource("k12")
+state = 1
+low = -0.6
+high = 1.9
+
+[node name="TidePost6" type="Node3D" parent="Crater"]
+transform = Transform3D(-0.942641, 0, 0.333807, 0, 1, 0, -0.333807, 0, -0.942641, 22.351, -20.9, -63.118)
+script = ExtResource("k12")
+state = 1
+low = -0.6
+high = 1.9
+
+[node name="Refuge3" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.318, -18.4, -51.784)
+size = Vector3(4.6, 6, 4.6)
+color = Color(0.7529, 0.5412, 0.4706, 1)
+form = "cylinder"
+walk = true
+
+[node name="Refuge4" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.078, -18.4, -57.069)
+size = Vector3(4.6, 6, 4.6)
+color = Color(0.7529, 0.5412, 0.4706, 1)
+form = "cylinder"
+walk = true
+
+[node name="JetPost7" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(-0.748956, 0, 0.66262, 0, 1, 0, -0.66262, 0, -0.748956, 45.796, -17.5, -51.763)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet7" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(-0.748956, 0, 0.66262, 0, 1, 0, -0.66262, 0, -0.748956, 45.332, -20.9, -51.239)
+length = 7.8
+on_time = 0.9
+off_time = 1.9
+delay = 0.0
+
+[node name="JetPost8" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(-0.850811, 0, 0.525472, 0, 1, 0, -0.525472, 0, -0.850811, 36.117, -17.5, -58.479)
+size = Vector3(1.8, 3.4, 1.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet8" parent="Crater" instance=ExtResource("k5")]
+transform = Transform3D(-0.850811, 0, 0.525472, 0, 1, 0, -0.525472, 0, -0.850811, 35.749, -20.9, -57.883)
+length = 7.8
+on_time = 0.9
+off_time = 1.9
+delay = 1.0
+
+[node name="Swing4" parent="Crater" instance=ExtResource("k16")]
+transform = Transform3D(0.374607, 0, 0.927184, 0, 1, 0, -0.927184, 0, 0.374607, 23.921, -20.8, -59.206)
+swing = 40.0
+period = 2.7
+delay = 0.0
+
+[node name="ChainYard" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.426, -18.39, -52.335)
+size = Vector3(17, 1.6, 17)
+color = Color(0.6471, 0.5412, 0.5647, 1)
+form = "cylinder"
+walk = true
+
+[node name="ChainYardRoot" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.426, -20, -52.335)
+size = Vector3(9.35, 30, 9.35)
+color = Color(0.3294, 0.251, 0.298, 1)
+form = "cylinder"
+
+[node name="Runt26" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(-4.28626e-16, 0, -1, 0, 1, 0, 1, 0, -4.28626e-16, 0, -18.3, -60)
+
+[node name="Runt27" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.052336, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.052336, -2.872, -18.3, -54.808)
+
+[node name="Runt28" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.104528, 0, -0.994522, 0, 1, 0, 0.994522, 0, 0.104528, -5.411, -18.3, -51.483)
+
+[node name="Runt29" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, 0.173648, -9.309, -18.3, -52.797)
+
+[node name="Runt30" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.224951, 0, -0.97437, 0, 1, 0, 0.97437, 0, 0.224951, -13.158, -18.3, -56.995)
+
+[node name="Runt31" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.121869, 0, -0.992546, 0, 1, 0, 0.992546, 0, 0.121869, -7.766, -18.3, -63.253)
+
+[node name="Vyukolaec1" parent="Crater" instance=ExtResource("k21")]
+transform = Transform3D(0.139173, 0, -0.990268, 0, 1, 0, 0.990268, 0, 0.139173, -7.89, -18.3, -56.137)
+
+[node name="Armored1" parent="Crater" instance=ExtResource("k22")]
+transform = Transform3D(0.0697565, 0, -0.997564, 0, 1, 0, 0.997564, 0, 0.0697565, -4.035, -18.3, -57.704)
+
+[node name="Crate7" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 4.587, -18.4, -65.595)
+
+[node name="Crate8" parent="Crater" instance=ExtResource("k8")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, 2.751, -18.4, -65.636)
+
+[node name="AltarUpper" parent="Crater" instance=ExtResource("k14")]
+transform = Transform3D(0.956305, 0, 0.292372, 0, 1, 0, -0.292372, 0, 0.956305, -18.928, -18.4, -61.91)
+checkpoint_id = &"level_04_upper"
+
+[node name="Sluice2" type="StaticBody3D" parent="Crater"]
+transform = Transform3D(-0.920505, 0, -0.390731, 0, 1, 0, 0.390731, 0, -0.920505, -23.329, -18.4, -54.959)
+script = ExtResource("k15")
+id = &"level_04_sluice_2"
+state = 2
+
+[node name="Spinner1" parent="Crater" instance=ExtResource("k23")]
+transform = Transform3D(-0.62932, 0, 0.777146, 0, 1, 0, -0.777146, 0, -0.62932, -38.693, -20.3, -47.782)
+length = 4.1
+speed = 85.0
+
+[node name="Crusher4" parent="Crater" instance=ExtResource("k10")]
+transform = Transform3D(-0.838671, 0, 0.544639, 0, 1, 0, -0.544639, 0, -0.838671, -50.977, -22.2, -33.105)
+size = Vector2(8, 3)
+height = 4.2
+period = 3.4
+delay = 0.0
+
+[node name="Spikes2" parent="Crater" instance=ExtResource("k19")]
+transform = Transform3D(-0.953717, 0, 0.300706, 0, 1, 0, -0.300706, 0, -0.953717, -57.395, -24.1, -18.097)
+size = Vector2(8, 2.6)
+period = 2.8
+delay = 0.5
+
+[node name="Spikes3" parent="Crater" instance=ExtResource("k19")]
+transform = Transform3D(-0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, -0.965926, -58.036, -24.1, -15.551)
+size = Vector2(8, 2.6)
+period = 2.8
+delay = 1.9
+
+[node name="Runt32" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.731354, 0, -0.681998, 0, 1, 0, 0.681998, 0, 0.731354, -45.47, -20.912, -42.401)
+
+[node name="Runt33" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, -46.005, -21.625, -38.603)
+
+[node name="Runt34" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -56.166, -22.812, -26.191)
+
+[node name="Runt35" parent="Crater" instance=ExtResource("k6")]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, -54.57, -23.525, -22.048)
+
+[node name="Gogo2" parent="Crater" instance=ExtResource("k7")]
+transform = Transform3D(0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.997564, -59.51, -25.9, -4.161)
+
+[node name="RoadEnd" parent="Crater" instance=ExtResource("k2")]
+transform = Transform3D(-0.99824, 0, -0.0593064, 0, 1, 0, 0.0593064, 0, -0.99824, -59.263, -24.6, 3.521)
+size = Vector3(8, 28, 2.4)
+color = Color(0.3647, 0.3529, 0.4314, 1)
+
+[node name="Vabo1" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.393, 0.319, 78.152)
+
+[node name="Vabo2" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 51.079, -2.494, 65.379)
+
+[node name="Vabo3" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 70.586, -3.9, 44.107)
+
+[node name="Vabo4" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 79.951, -3.9, 16.994)
+
+[node name="Vabo5" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 78.557, -3.9, -11.04)
+
+[node name="Vabo6" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 68.815, -4.662, -36.59)
+
+[node name="Vabo7" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 52.387, -7.2, -58.182)
+
+[node name="Vabo8" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.612, -9.8, -73.293)
+
+[node name="Vabo9" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.736, -7.4, -78.346)
+
+[node name="Vabo10" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.541, -9.457, -72.452)
+
+[node name="Vabo11" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -45.626, -9.8, -58.398)
+
+[node name="Vabo12" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -62.51, -7.5, -39.06)
+
+[node name="Vabo13" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -72.907, -7.5, -15.497)
+
+[node name="Vabo14" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -73.961, -7.5, 10.395)
+
+[node name="Vabo15" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -64.513, -7.5, 34.302)
+
+[node name="Vabo16" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -47.286, -7.5, 52.517)
+
+[node name="Vabo17" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.003, -10.988, 64.359)
+
+[node name="Vabo18" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.438, -13.7, 69.824)
+
+[node name="Vabo19" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.807, -13.7, 67.115)
+
+[node name="Vabo20" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42.955, -13.986, 54.979)
+
+[node name="Vabo21" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 57.238, -16.843, 35.766)
+
+[node name="Vabo22" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 64.082, -17.7, 13.621)
+
+[node name="Vabo23" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 58.364, -17.7, -31.033)
+
+[node name="Vabo24" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44.25, -20.3, -49.145)
+
+[node name="Vabo25" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24.12, -20.3, -59.699)
+
+[node name="Vabo26" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.164, -17.8, -61.977)
+
+[node name="Vabo27" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.819, -17.8, -57.919)
+
+[node name="Vabo28" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -37.828, -19.7, -48.417)
+
+[node name="Vabo29" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -52.646, -21.6, -32.897)
+
+[node name="Vabo30" parent="Crater" instance=ExtResource("k24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -59.8, -23.975, -12.711)
+
+[node name="Causeway" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.5, -25.98, 0)
+size = Vector3(22, 3, 7)
+color = Color(0.7529, 0.5412, 0.4706, 1)
+walk = true
+
+[node name="Floor" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26, -26, 0)
+size = Vector3(24, 2.4, 24)
+color = Color(0.6471, 0.5412, 0.5647, 1)
+form = "cylinder"
+walk = true
+
+[node name="Root" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26, -28.4, 0)
+size = Vector3(15, 28, 15)
+color = Color(0.3294, 0.251, 0.298, 1)
+form = "cylinder"
+
+[node name="Altar" parent="Plaza" instance=ExtResource("k14")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -17.5, -26, 0)
+checkpoint_id = &"level_04_forge"
+
+[node name="SignForge" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.5, -25.95, 7.6)
+size = Vector3(3.4, 0.06, 5)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Note7" type="Label3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, -20.6, 15)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Кузница"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Note8" type="Label3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -17.4, -14.5)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "К Титану"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="ForgeWalk" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, -25.98, 14.4)
+size = Vector3(6.5, 1.6, 10)
+color = Color(0.7529, 0.5412, 0.4706, 1)
+walk = true
+
+[node name="ForgePier0" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24.2, -21, 18.6)
+size = Vector3(1.6, 6, 1.6)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="ForgePier2" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.8, -21, 18.6)
+size = Vector3(1.6, 6, 1.6)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="GateWalk" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -25.98, -15.5)
+size = Vector3(8.5, 1.6, 10)
+color = Color(0.498, 0.5176, 0.5882, 1)
+walk = true
+
+[node name="GatePier0" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, -19, -14.5)
+size = Vector3(2.2, 9, 2.6)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="GatePier2" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, -19, -14.5)
+size = Vector3(2.2, 9, 2.6)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="CrustGate" type="StaticBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -26, -14.5)
+script = ExtResource("k3")
+size = Vector3(8, 5.4, 1.8)
+persistent_id = &"level_04_crust_gate"
+state = 3
+
+[node name="Cart" type="AnimatableBody3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.6, -25.95, 9.6)
+script = ExtResource("k25")
+to = Vector3(20.833, 25.97, 67.871)
+
+[node name="CartDock" parent="Plaza" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.4, -25.98, 7)
+size = Vector3(3.4, 1.4, 3.4)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="Floor" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, -26, 31)
+size = Vector3(26, 2, 26)
+color = Color(0.7529, 0.5412, 0.4706, 1)
+walk = true
+
+[node name="Root" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, -28, 31)
+size = Vector3(18, 28, 18)
+color = Color(0.3294, 0.251, 0.298, 1)
+
+[node name="Furnace" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, -19.5, 41.5)
+size = Vector3(8, 6.5, 5)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Chimney" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23, 3, 46.5)
+size = Vector3(7, 60, 7)
+color = Color(0.5529, 0.3098, 0.2824, 1)
+form = "cylinder"
+
+[node name="ChimneyRing" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23, 3.8, 46.5)
+size = Vector3(8.4, 1.6, 8.4)
+color = Color(0.498, 0.5176, 0.5882, 1)
+form = "cylinder"
+
+[node name="ChimneyGlow" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23, 3.95, 46.5)
+size = Vector3(5, 0.3, 5)
+color = Color(1, 0.5412, 0.2353, 1)
+form = "cylinder"
+
+[node name="Mouth" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, -22.4, 39.1)
+size = Vector3(3.6, 3.6, 0.3)
+color = Color(0.2275, 0.1647, 0.2039, 1)
+
+[node name="Rack" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, -23.6, 43.2)
+size = Vector3(6, 2.4, 1)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="Barrel" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.4, -24.6, 42.8)
+size = Vector3(1.5, 1.4, 1.5)
+color = Color(0.3098, 0.4941, 0.6588, 1)
+form = "cylinder"
+
+[node name="Pit" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.2, -27.6, 36)
+size = Vector3(8.4, 1.4, 9)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="PitPost" type="Node3D" parent="Forge"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -1.2, -27.6, 32.4)
+script = ExtResource("k12")
+state = 2
+low = -1.4
+high = 1.0
+
+[node name="PressNook" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33.4, -26, 28)
+size = Vector3(8.8, 2, 7)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="Crusher5" parent="Forge" instance=ExtResource("k10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, -26, 28)
+size = Vector2(3.2, 7)
+height = 4.2
+period = 3.6
+
+[node name="JetNook" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.2, -26, 22.4)
+size = Vector3(8.4, 2, 8)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="JetNookWall" parent="Forge" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.2, -23, 26.8)
+size = Vector3(8.4, 5, 0.8)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Jet9" parent="Forge" instance=ExtResource("k5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.2, -26, 26)
+length = 7.4
+on_time = 1.0
+off_time = 1.8
+delay = 0.0
+
+[node name="Jet10" parent="Forge" instance=ExtResource("k5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.6, -26, 26)
+length = 7.4
+on_time = 1.0
+off_time = 1.8
+delay = 1.2
+
+[node name="Work" type="Node3D" parent="Forge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, -26, 38.8)
+script = ExtResource("k26")
+spots = PackedVector3Array(8, 0, -16.8, 0, 0, -15.8, -6, 0, -5.8, 13, 0, -10.8, 13, 0, -0.8, 4, 0, -11.8)
+
+[node name="Ingots" type="Node3D" parent="Forge/Work"]
+
+[node name="Ingot1" type="Node3D" parent="Forge/Work/Ingots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.6, -1.6, -1.8)
+script = ExtResource("k27")
+
+[node name="Ingot2" type="Node3D" parent="Forge/Work/Ingots"]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -16, 0, -10.8)
+script = ExtResource("k27")
+
+[node name="Ingot3" type="Node3D" parent="Forge/Work/Ingots"]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 24, 0, -16.4)
+script = ExtResource("k27")
+
+[node name="Bellows" type="StaticBody3D" parent="Forge/Work"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.4, 0, -0.4)
+script = ExtResource("k28")
+gauge_at = Vector3(2.7, 0, -0.2)
+
+[node name="Anvil" type="StaticBody3D" parent="Forge/Work"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -4.8)
+script = ExtResource("k29")
+
+[node name="Floor" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -26, -30)
+size = Vector3(24, 2.4, 20)
+color = Color(0.498, 0.5176, 0.5882, 1)
+walk = true
+
+[node name="Root" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -28.4, -30)
+size = Vector3(16, 28, 13)
+color = Color(0.3294, 0.251, 0.298, 1)
+
+[node name="WallN" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -19, -39.4)
+size = Vector3(24, 7, 1.2)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="WallW" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -35.4, -21, -30)
+size = Vector3(1.2, 5, 18)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="Armored2" parent="PileYard" instance=ExtResource("k22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, -25.9, -25)
+
+[node name="Armored3" parent="PileYard" instance=ExtResource("k22")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -27, -25.9, -33)
+
+[node name="Runt36" parent="PileYard" instance=ExtResource("k6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32, -25.9, -31)
+
+[node name="Runt37" parent="PileYard" instance=ExtResource("k6")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -23, -25.9, -33)
+
+[node name="Runt38" parent="PileYard" instance=ExtResource("k6")]
+transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, -24, -25.9, -26)
+
+[node name="Piles" type="Node3D" parent="PileYard" node_paths=PackedStringArray("bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -26, -33)
+script = ExtResource("k30")
+order = Array[int]([2, 3, 1])
+bridge = NodePath("../MeltBridge")
+persistent_id = &"level_04_piles"
+
+[node name="Pile1" type="StaticBody3D" parent="PileYard/Piles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0, 0)
+script = ExtResource("k31")
+mark = 1
+
+[node name="Pile2" type="StaticBody3D" parent="PileYard/Piles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("k31")
+mark = 2
+
+[node name="Pile3" type="StaticBody3D" parent="PileYard/Piles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, 0)
+script = ExtResource("k31")
+mark = 3
+
+[node name="Picture" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -19.8, -38.6)
+size = Vector3(10, 4.4, 0.5)
+color = Color(0.9098, 0.8471, 0.7216, 1)
+
+[node name="Mark0_0" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.3, -21, -38.25)
+size = Vector3(0.28, 1.8, 0.3)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Mark0_1" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.7, -21, -38.25)
+size = Vector3(0.28, 1.8, 0.3)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Mark1_0" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24.6, -21, -38.25)
+size = Vector3(0.28, 1.8, 0.3)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Mark1_1" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -21, -38.25)
+size = Vector3(0.28, 1.8, 0.3)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Mark1_2" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.4, -21, -38.25)
+size = Vector3(0.28, 1.8, 0.3)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Mark2_0" parent="PileYard" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21, -21, -38.25)
+size = Vector3(0.28, 1.8, 0.3)
+color = Color(1, 0.5412, 0.2353, 1)
+
+[node name="Note9" type="Label3D" parent="PileYard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, -23.4, -38)
+billboard = 1
+modulate = Color(1, 0.5412, 0.2353, 1)
+text = "→"
+font_size = 140
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="MeltBridge" type="StaticBody3D" parent="PileYard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.4, -26, -27)
+script = ExtResource("k32")
+to = Vector3(20.7671, -10, 7.41682)
+width = 5
+
+[node name="SaveArena" parent="PileYard" instance=ExtResource("k33")]
+transform = Transform3D(0.336336, 0, 0.941742, 0, 1, 0, -0.941742, 0, 0.336336, -15.4, -26, -27)
+checkpoint_id = &"level_04_before_arena"
+
+[node name="Arena" parent="Titan" instance=ExtResource("k34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, -36, -14)
+persistent_id = &"level_04_arena"
+
+[node name="ArenaRoot" parent="Titan" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, -38.2, -14)
+size = Vector3(24, 16, 24)
+color = Color(0.3294, 0.251, 0.298, 1)
+form = "cylinder"
+
+[node name="ExitFloor" parent="Titan" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 46.5, -36, -14)
+size = Vector3(10, 2, 10)
+color = Color(0.6471, 0.5412, 0.5647, 1)
+
+[node name="ExitPier0" parent="Titan" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 45.5, -28, -18.4)
+size = Vector3(2, 9, 2.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="ExitPier2" parent="Titan" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 45.5, -28, -9.6)
+size = Vector3(2, 9, 2.4)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="ExitTop" parent="Titan" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 45.5, -27, -14)
+size = Vector3(2.4, 1.6, 11)
+color = Color(0.6902, 0.3765, 0.3059, 1)
+
+[node name="ExitGate" parent="Titan" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 45.5, -29, -14)
+size = Vector3(1, 7, 6.6)
+color = Color(0.498, 0.5176, 0.5882, 1)
+
+[node name="Link" type="Node" parent="Titan" node_paths=PackedStringArray("arena", "gate")]
+script = ExtResource("k35")
+arena = NodePath("../Arena")
+gate = NodePath("../ExitGate")
+persistent_id = &"level_04_arena"
+
+[node name="Exit" parent="Titan" instance=ExtResource("k36")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 49, -36, -14)
+persistent_id = &"level_04_complete"
+next_level_path = "res://levels/Hub.tscn"
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0

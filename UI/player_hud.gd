@@ -54,6 +54,11 @@ var save_feedback_tween: Tween
 
 const FISTS := preload("res://assets/ui/diary/fists.png")
 const SWORD := preload("res://assets/ui/diary/sword.png")
+const HAMMER := preload("res://assets/ui/diary/hammer.png")
+const YARN := preload("res://assets/ui/diary/yarn.png")
+const AIR_FISTS := preload("res://assets/ui/diary/ground_slam.png")
+const AIR_SWORD := preload("res://assets/ui/diary/plunge.png")
+const AIR_YARN := preload("res://assets/ui/diary/yarn_storm.png")
 const EYE_TOP := 22.0
 const MESSAGE_TOP := 140.0
 
@@ -116,8 +121,7 @@ func _connect_progress_signals() -> void:
 
 
 func _sync_progress_feedback() -> void:
-	var sword := PlayerData.sword_equipped and PlayerData.is_ability_unlocked(&"sword")
-	combo_bar.texture_under = SWORD if sword else FISTS
+	combo_bar.texture_under = {&"fists": FISTS, &"sword": SWORD, &"hammer": HAMMER, &"yarn": YARN}[PlayerData.held_weapon()]
 	combo_bar.texture_progress = combo_bar.texture_under
 	_on_vabo_changed(PlayerData.current_vabo)
 	var indicators: Dictionary = {
@@ -264,11 +268,19 @@ func _update_slam_bar() -> void:
 		slam_bar.visible = false
 		return
 	slam_bar.visible = true
-	_update_cooldown_bar(
-		slam_bar,
-		player.ground_slam_ability.cooldown_timer,
-		player.ground_slam_ability.slam_cooldown
-	)
+	# Удар с воздуха у каждого оружия свой
+	var picture := AIR_FISTS
+	if PlayerData.held_weapon() == &"yarn":
+		picture = AIR_YARN
+		_update_cooldown_bar(slam_bar, player.yarn_storm.get_wait(), player.yarn_storm.cooldown)
+	elif player.plunge_ability.is_ready_weapon():
+		picture = AIR_SWORD
+		_update_cooldown_bar(slam_bar, player.plunge_ability.get_wait(), player.plunge_ability.plunge_cooldown)
+	else:
+		_update_cooldown_bar(slam_bar, player.ground_slam_ability.cooldown_timer, player.ground_slam_ability.slam_cooldown)
+	slam_bar.texture_under = picture
+	slam_bar.texture_progress = picture
+	slam_bar.get_node(^"Keys").get_child(1).visible = picture != AIR_SWORD # Мечу хватает одного прыжка
 
 
 func _update_double_jump_icon() -> void:
@@ -289,7 +301,7 @@ func _update_air_dash_bar() -> void:
 	air_dash_bar.visible = true
 	_update_cooldown_bar(
 		air_dash_bar,
-		maxf(ability.cooldown_timer, 0.0),
+		ability.get_wait(),
 		ability.air_dash_cooldown
 	)
 	if ability.cooldown_timer <= 0.0 and ability.dash_used_in_air:
@@ -297,6 +309,10 @@ func _update_air_dash_bar() -> void:
 
 
 func _update_combo_bar() -> void:
+	if PlayerData.held_weapon() == &"yarn":
+		var wait: Vector2 = player.get_node(^"Abilities/YarnAbility").get_wait()
+		_update_cooldown_bar(combo_bar, wait.x, wait.y)
+		return
 	if not PlayerData.is_ability_unlocked(&"3_hit_combo"):
 		return
 	if not player.combat_component:

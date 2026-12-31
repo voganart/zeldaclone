@@ -20,7 +20,7 @@ const ECHO_CROWD := preload("res://levels/components/Echo/echo_crowd.gd")
 var _spawned_at_autosave := false
 
 func _ready() -> void:
-	PlayerData.current_level_path = scene_file_path
+	_register_level()
 	if not teaches_punch:
 		PlayerData.set_ability_unlocked(&"punch", true)
 	# ... (Код поиска камеры, как был раньше) ...
@@ -71,14 +71,26 @@ func _ready() -> void:
 	MusicBrain.play_level_music()
 	SceneManager.prewarm_direct_start()
 	
+func _register_level() -> void:
+	PlayerData.current_level_path = scene_file_path
+	PlayerData.sublevel_path = ""
+	PlayerData.count_level(self)
+
+
 func _spawn_player() -> CharacterBody3D:
 	var new_player = player_scene.instantiate()
 	add_child(new_player)
 	new_player.global_transform = resolve_player_spawn_transform()
+	new_player.last_safe_global_position = new_player.global_position # Иначе падение вернёт в начало координат
 	return new_player
 
 
 func resolve_player_spawn_transform() -> Transform3D:
+	# Вернулись из подуровня: встать у входа в него
+	for door: Node in get_tree().get_nodes_in_group("sublevel_doors"):
+		if is_ancestor_of(door) and door.sublevel == PlayerData.left_sublevel:
+			PlayerData.left_sublevel = ""
+			return door.get_spawn_transform()
 	var checkpoint_id := PlayerData.active_checkpoint_id
 	if (
 		not checkpoint_id.is_empty()

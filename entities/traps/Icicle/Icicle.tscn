@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/traps/Icicle/icicle.gd" id="s"]
+
+[node name="Icicle" type="Node3D"]
+script = ExtResource("s")

@@ -1,10 +1,16 @@
 extends SkeletonModifier3D
 
-## Меч Тико. Висит за спиной, кнопка `swap_weapon` меняет кулаки на меч. Бьёт дугой сразу всех перед собой.
-## Взмахи — анимации slash_1..3 в узле Swings: ключи позы рук и клинка можно двигать в редакторе.
+## Меч Тико. Висит за спиной, кнопка `swap_weapon` листает оружие: кулаки, меч, молот, клубок. Бьёт дугой сразу всех перед собой.
+## Взмахи — анимации slash_1..4 в узле Swings: ключи позы рук и клинка можно двигать в редакторе.
 ## Направления — от лица Тико: x вправо, y вверх, z вперёд.
 
 const SMOOTH_OUTLINE := preload("res://common/utils/smooth_outline.gd")
+const FINDS := preload("res://common/data/finds.gd")
+const PIN_TURN := -50.0 ## Скалка в файле лежит наискосок: ставим вдоль клинка
+const PIN_SCALE := 1.4
+const PIN_RISE := 0.5 ## Нижняя ручка — в ладони
+const PIN_GLOW := Color(1.0, 0.72, 0.3)
+const PIN_TRAIL := Color(1.8, 1.25, 0.5, 0.8)
 const ACTION := &"swap_weapon"
 const ABILITY := &"sword"
 const CALM_STATES: Array[StringName] = [&"Move", &"Air", &"Crouch"]
@@ -25,6 +31,9 @@ const STEPS: Array[Dictionary] = [
 	{ "anim": GameConstants.ANIM_PLAYER_ATTACK_2, "hit": 0.13, "recover": 0.3, "speed": 0.82, "lunge": 1.26, "angle": 75.0, "reach": 2.1 },
 	{ "anim": GameConstants.ANIM_PLAYER_ATTACK_3, "hit": 0.27, "recover": 0.44, "speed": 0.82, "lunge": 2.12, "angle": 55.0, "reach": 2.5 },
 ]
+## Укол из переката: далеко и узко
+const THRUST := { "anim": &"sword/thrust", "hit": 0.12, "recover": 0.3, "speed": 1.0, "lunge": 2.15, "angle": 28.0, "reach": 2.7 }
+const THRUST_STEP := 3 ## Номер в списке ударов: взмах slash_4
 const HIT_WINDOW := 0.08 ## Сколько клинок ещё задевает тех, кто влетел в дугу
 
 @export var player: Player
@@ -52,15 +61,21 @@ var _hold := 0.0
 var _press := 0.0
 var _swing := 0.0 # Насколько руки слушаются взмаха
 var _swinging := false
+var _saved := {} # Поля позы до hold_pose
 
 @onready var _model: Node3D = $Model
 @onready var _swings: AnimationPlayer = $Swings
 @onready var _trail: Node3D = $Model/Trail
+@onready var _sword_trail: Color = _trail.color
+
+var _pin: Node3D
 
 
 func _ready() -> void:
 	SMOOTH_OUTLINE.apply($Model/Mesh)
 	get_skeleton().skeleton_updated.connect(_place)
+	PlayerData.weapon_changed.connect(_refresh_skin)
+	_refresh_skin()
 	PlayerData.ability_unlocked.connect(func(id: StringName) -> void: if id == ABILITY: _equip(true))
 	PlayerData.ability_state_changed.connect(func(id: StringName, _on: bool) -> void: if id == ABILITY: _refresh())
 	_refresh()
@@ -76,10 +91,31 @@ func swing(step: int, speed: float) -> void:
 	_hold = hold_time
 	_swings.stop(true)
 	_swings.play("slash_%d" % (step + 1), -1.0, speed)
-	var heavy := step == STEPS.size() - 1
+	var heavy := step >= STEPS.size() - 1
 	AudioManager.play_sfx_3d((WHOOSH_HEAVY if heavy else WHOOSH).pick_random(), player.global_position + Vector3.UP, true, -4.0)
 	_trail.width = 0.62 if heavy else 0.5
 	_trail.start()
+
+
+## Держать чужую позу рук и клинка: ключи — имена полей из группы Swing
+func hold_pose(pose: Dictionary) -> void:
+	if _saved.is_empty():
+		for key: StringName in pose:
+			_saved[key] = get(key)
+	_swings.stop(true)
+	for key: StringName in pose:
+		set(key, pose[key])
+	_swinging = true
+	_hold = hold_time
+
+
+func release_pose() -> void:
+	if _saved.is_empty():
+		return
+	for key: StringName in _saved:
+		set(key, _saved[key])
+	_saved.clear()
+	end_swing()
 
 
 func stop_trail() -> void:
@@ -96,21 +132,63 @@ func _refresh() -> void:
 	active = _model.visible
 
 
+# Облик меняет только вид: дуга, урон и дальность те же
+func _refresh_skin() -> void:
+	var on := PlayerData.is_sword_skin_on()
+	if on and not _pin:
+		_pin = _make_pin()
+		_model.add_child(_pin)
+	if _pin:
+		_pin.visible = on
+	$Model/Mesh.visible = not on
+	$Model/Outline.visible = not on
+	_trail.color = PIN_TRAIL if on else _sword_trail
+
+
+func _make_pin() -> Node3D:
+	var pin := Node3D.new()
+	var source: Node = load(FINDS.MODELS % FINDS.SWORD_SKIN).instantiate()
+	var glow := FINDS.make_glow_material(PIN_GLOW, 0.5)
+	for raw: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = raw.mesh
+		mesh.material_override = glow
+		mesh.layers = $Model/Mesh.layers
+		mesh.transform = Transform3D(Basis(Vector3.BACK, deg_to_rad(PIN_TURN)) * PIN_SCALE, Vector3.UP * PIN_RISE)
+		pin.add_child(mesh)
+		SMOOTH_OUTLINE.apply(mesh)
+	source.free()
+	var light := OmniLight3D.new()
+	light.light_color = PIN_GLOW
+	light.light_energy = 0.7
+	light.omni_range = 2.0
+	light.position = Vector3.UP * PIN_RISE
+	pin.add_child(light)
+	return pin
+
+
 func _equip(on: bool) -> void:
 	PlayerData.set_sword_equipped(on)
-	_hold = hold_time if on else 0.0
+	_on_swapped()
+
+
+func _on_swapped() -> void:
+	_hold = hold_time if is_equipped() else 0.0
 	AudioManager.play_sfx_3d(WHOOSH[0], player.global_position + Vector3.UP, true, -14.0)
 
 
 func _physics_process(delta: float) -> void:
-	if not _model.visible:
-		return
 	_press -= delta
 	if player.input_handler.input_enabled and not DebugTools.is_gameplay_input_blocked() and Input.is_action_just_pressed(ACTION):
 		_press = press_memory
-	if _press > 0.0 and not _swinging:
+	if _press > 0.0 and not _swinging and not player.hammer.is_swinging():
 		_press = 0.0
-		_equip(not PlayerData.sword_equipped)
+		var before := PlayerData.held_weapon()
+		PlayerData.next_weapon()
+		if PlayerData.held_weapon() != before:
+			_on_swapped()
+	if not _model.visible:
+		return
 	_hold = maxf(_hold - delta, 0.0)
 	if not _swinging and (player.state_machine.current_state.name not in CALM_STATES or player.lantern.is_out() or not player.input_handler.input_enabled):
 		_hold = 0.0 # Рука нужна для другого

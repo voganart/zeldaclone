@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 
+#include "res://levels/components/Windhive/windhive_cut.gdshaderinc" // Вырез перед героем: occlusion_cut.gd
+
 // Трава, камыш, листья: цвет из палитры, тень у корней в COLOR, ветер и отклик на игрока.
 uniform sampler2D palette : source_color, filter_nearest;
 uniform vec3 tint : source_color = vec3(1.0);
@@ -26,6 +28,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (!IN_SHADOW_PASS && cut_amount(VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX) > cut_dither(FRAGCOORD.xy)) {
+		discard;
+	}
 	vec3 c = texture(palette, UV).rgb * tint;
 	float s = COLOR.g;
 	ALBEDO = c * mix(root_tint, vec3(1.0), smoothstep(0.45, 1.0, s)) * mix(0.75, 1.0, s);

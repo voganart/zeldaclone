@@ -3,7 +3,8 @@ extends SceneTree
 ## Собирает собственные клипы Вабиты в entities/npc/vabita/vabita_anims.tres.
 ## Поза описана словами: наклоны корпуса, куда тянутся кисти, сжат ли кулак; повороты костей считает скрипт.
 ## Ключи стоят только в позах, между ними плавный разгон и торможение (Easing ключа, на пиках скорость нулевая),
-## поэтому клипы удобно править в редакторе. Повторный запуск затирает правки аниматора.
+## поэтому клипы удобно править в редакторе. Готовые клипы не трогает, добавляет только новые;
+## пересобрать все и затереть правки аниматора — ключ --force после «--».
 ##   godot --path . --script tools/gen_vabita_anims.gd
 
 const MODEL := "res://assets/models/characters/vabita/vabita.glb"
@@ -129,6 +130,12 @@ var clips := {
 		[0.72, {"drop": Vector3(0, 0.02, 0.0), "hips": Vector3(2, 0, -5), "chest": Vector3(2, 0, -4), "head": Vector3(-16, 0, -6), "foot_r": Vector3(0, 0.03, -0.12), "foot_l": Vector3(0, 0.26, 0.20)}.merged(WINGS_UP)],
 		[1.0, STEP_L],
 	]],
+	# Летит на раскрытой шали: корпус вперёд, руки держат края, ноги назад
+	&"glide": [1.8, true, [
+		[0.0, GLIDE],
+		[0.9, GLIDE.merged({"drop": Vector3(0, 0.055, 0.0), "hips": Vector3(27, 0, 5), "head": Vector3(-38, 6, -5), "foot_l": Vector3(0, 0.17, -0.36), "foot_r": Vector3(0, 0.23, -0.44)}, true)],
+		[1.8, GLIDE],
+	]],
 	# Месит тесто: раз, два — и третий от сердца (PRESSES в combo_meeting.gd). Голова вниз и вбок, к маленькому слева
 	&"knead": [3.0, true, [
 		[0.0, KNEAD_UP],
@@ -190,6 +197,9 @@ const RUN_R := {"drop": Vector3(-0.015, -0.035, 0.02), "hips": Vector3(18, 8, -5
 const WINGS_UP := {
 	"hand_l": Vector3(0.560, 1.060, 0.060), "fingers_l": Vector3(0.95, 0.25, 0.10), "palm_l": Vector3(0.20, -0.95, 0.10), "elbow_l": Vector3(0.2, -0.6, -0.8), "fist_l": 0.0, "shoulder_l": Vector3(0, -4, 14),
 	"hand_r": Vector3(0.560, 1.060, 0.060), "fingers_r": Vector3(0.95, 0.25, 0.10), "palm_r": Vector3(0.20, -0.95, 0.10), "elbow_r": Vector3(0.2, -0.6, -0.8), "fist_r": 0.0, "shoulder_r": Vector3(0, -4, 14)}
+const GLIDE := {"drop": Vector3(0, 0.03, 0.0), "hips": Vector3(30, 0, -4), "spine": Vector3(6, 0, 0), "chest": Vector3(2, 0, 0), "head": Vector3(-42, -5, 4), "foot_l": Vector3(0, 0.22, -0.43), "foot_r": Vector3(0, 0.16, -0.35),
+	"hand_l": Vector3(0.545, 1.130, 0.080), "fingers_l": Vector3(0.90, 0.35, 0.10), "palm_l": Vector3(0.30, -0.90, 0.20), "elbow_l": Vector3(0.2, -0.6, -0.8), "fist_l": 0.9, "shoulder_l": Vector3(0, -4, 16),
+	"hand_r": Vector3(0.545, 1.130, 0.080), "fingers_r": Vector3(0.90, 0.35, 0.10), "palm_r": Vector3(0.30, -0.90, 0.20), "elbow_r": Vector3(0.2, -0.6, -0.8), "fist_r": 0.9, "shoulder_r": Vector3(0, -4, 16)}
 const WINGS_DOWN := {
 	"hand_l": Vector3(0.500, 0.760, 0.120), "fingers_l": Vector3(0.80, -0.10, 0.45), "palm_l": Vector3(0.0, -1.0, 0.0), "elbow_l": Vector3(0.2, -0.2, -0.9), "fist_l": 0.0,
 	"hand_r": Vector3(0.500, 0.760, 0.120), "fingers_r": Vector3(0.80, -0.10, 0.45), "palm_r": Vector3(0.0, -1.0, 0.0), "elbow_r": Vector3(0.2, -0.2, -0.9), "fist_r": 0.0}
@@ -237,7 +247,11 @@ func _initialize() -> void:
 	_skeleton = model.get_node("root/Skeleton3D")
 	_make_fist()
 	var library := AnimationLibrary.new()
+	if ResourceLoader.exists(OUT) and not "--force" in OS.get_cmdline_user_args():
+		library = load(OUT)
 	for clip: StringName in clips:
+		if library.has_animation(clip):
+			continue
 		library.add_animation(clip, _build(clip, clips[clip]))
 	print("VABITA ANIMS ", error_string(ResourceSaver.save(library, OUT)))
 	model.free()

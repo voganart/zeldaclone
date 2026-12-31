@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><!-- Лист title_variants.png: 2040×2136. Картинки title_A…E.png и small_*.png снимает render.py -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;900&display=block">
+<style>body{margin:0;background:#20283a;color:#fff3df;font:600 25px/1.3 Nunito;width:2040px}
+.g{display:grid;grid-template-columns:1000px 1000px;gap:14px 14px;padding:13px}.c{background:#2b3550;border-radius:12px;overflow:hidden}
+.c>img{display:block;width:1000px;height:560px;object-fit:cover}.b{display:flex;gap:22px;align-items:center;padding:12px 18px;height:118px}.b img{width:200px;flex:none}
+b{font-weight:900;font-size:31px;color:#8ff1f3}</style><div class="g" id="g"></div><script>
+const t=[['A','Каменная кладка','Буквы сложены из того же камня и меди, что куб на фоне; в «А» светится Вабо.'],['B','Кристалл-стойка','Вабо стоит вместо стойки «К», из него же растёт черта. Сказочная антиква.'],['C','Парящий остров','Слово стоит на острове, «у» свисает с края. Живые буквы, ближе всего к нынешнему Caveat.'],['D','Осколки','Гранёное слово, которое Пустота разбирает с конца; подзаголовок двоится, как эхо.'],['E','Кольца Эха','Разбитые кольца и ядро из концепта B2 обнимают слово. Самый торжественный.'],['now','Сейчас','Для сравнения: Caveat. Это снимок автора, он крупнее остальных кадров.']];
+g.innerHTML=t.map(([k,n,d])=>`<div class="c"><img src="title_${k}.png"><div class="b"><img src="small_${k}.png"><div><b>${k=='now'?'':k+'. '}${n}</b><br>${d}</div></div></div>`).join('')</script>

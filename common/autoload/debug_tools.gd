@@ -6,18 +6,9 @@ const PANEL_SCENE_PATH := "res://ui/debug_panel/debug_panel.tscn"
 const AI_TEST_ARENA_PATH := "res://levels/test_level/ai_test_arena.tscn"
 const PLAYGROUND_PATH := "res://levels/test_level/playground.tscn"
 const SWORD_TRIAL_PATH := "res://levels/test_level/sword_trial.tscn"
-## Куда можно попасть сразу из панели: ключ текста, уровень, узел, сдвиг от него
-const TRAVEL_POINTS: Array[Array] = [
-	["level_name_playground", PLAYGROUND_PATH, "", Vector3.ZERO],
-	["level_name_level_01", "res://levels/Level_01.tscn", "", Vector3.ZERO],
-	["level_name_level_02_sunkengardens", "res://levels/Level_02_SunkenGardens.tscn", "", Vector3.ZERO],
-	["debug_go_lotus", "res://levels/Level_02_SunkenGardens.tscn", "LotusPuzzle", Vector3(-2.6, 0.6, 4.6)],
-	["level_name_level_03_windhive", "res://levels/Level_03_Windhive.tscn", "", Vector3.ZERO],
-	["debug_go_tree_middle", "res://levels/Level_03_Windhive.tscn", "MemoryNodes/Halfway", Vector3(-1.5, 0.3, 1.5)],
-	["debug_go_tree_top", "res://levels/Level_03_Windhive.tscn", "MemoryNodes/BeforeArena", Vector3(-1.5, 0.3, -1.5)],
-	["debug_go_queen", "res://levels/test_level/QueenArenaTest.tscn", "", Vector3.ZERO],
-	["level_name_hub", "res://levels/Hub.tscn", "", Vector3.ZERO],
-]
+const TEST_PLACES := preload("res://common/data/test_places.gd")
+const TEST_LABEL_THEME := preload("res://ui/debug_panel/debug_theme.tres")
+enum Hero { AS_PLANNED, EVERYTHING, MINE } ## Прокачка для проверки: как задумано к этому месту, вся, как в своей игре
 const ARENA_SPAWN_GROUP := "ai_arena_spawn_points"
 const ABILITY_NAMES: Array[StringName] = [
 	&"punch",
@@ -28,6 +19,7 @@ const ABILITY_NAMES: Array[StringName] = [
 	&"3_hit_combo",
 	&"lantern",
 	&"sword",
+	&"hammer",
 ]
 const ENEMY_KINDS: Array[StringName] = [
 	&"standard", &"gogo_runt",
@@ -68,6 +60,9 @@ var _level_return_snapshot: Dictionary = {}
 var _visit_path := "" # Уровень, куда заглянули с полигона: прогресс и сохранение там тоже не меняются
 var _visit_node := ""
 var _visit_offset := Vector3.ZERO
+var is_testing := false # Точка из панели: чужой прогресс держится, пока не вернулись в свою игру или в меню
+var boss_phase := 1 # С какой фазы начнёт следующий босс
+var _test_label: CanvasLayer
 
 
 func _ready() -> void:
@@ -82,8 +77,6 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(GameConstants.INPUT_DEBUG_PANEL_TOGGLE):
-		if not is_gameplay_input_blocked() and not _get_player() and not is_in_menu():
-			return
 		set_panel_open(not is_gameplay_input_blocked())
 		get_viewport().set_input_as_handled()
 		return
@@ -116,8 +109,6 @@ func _physics_process(_delta: float) -> void:
 func set_panel_open(value: bool) -> void:
 	if not _debug_enabled:
 		return
-	if value and not _get_player() and not is_in_menu():
-		return
 	if not _ensure_panel():
 		return
 	if value == is_gameplay_input_blocked():
@@ -130,10 +121,9 @@ func set_panel_open(value: bool) -> void:
 		Input.set_mouse_mode(_mouse_mode_before_open)
 
 
-## В главном меню панель показывает только переходы и читы
+## Без героя (главное меню, экран проигрыша) панель показывает только переходы и читы
 func is_in_menu() -> bool:
-	var scene := get_tree().current_scene
-	return scene != null and scene.scene_file_path == SceneManager.MAIN_MENU_PATH
+	return _get_player() == null
 
 
 func is_gameplay_input_blocked() -> bool:
@@ -543,21 +533,16 @@ func teleport_to_node(node: Node3D) -> bool:
 	return true
 
 
-# Снимок прогресса в памяти, чтобы арена не испортила Level 01 (сейв не пишем)
-func open_ai_test_arena() -> void:
-	_open_test_level(AI_TEST_ARENA_PATH)
-
-
 func open_playground() -> void:
+	is_testing = false
+	boss_phase = 1
 	_open_test_level(PLAYGROUND_PATH)
-
-
-func open_sword_trial() -> void:
-	_open_test_level(SWORD_TRIAL_PATH)
 
 
 ## Заглянуть с полигона на уровень и встать у нужного узла
 func visit_level(path: String, node_path: String = "", offset: Vector3 = Vector3.ZERO) -> void:
+	is_testing = false
+	boss_phase = 1
 	_visit_path = path
 	_visit_node = node_path
 	_visit_offset = offset
@@ -582,14 +567,138 @@ func _place_visitor(scene: Node) -> void:
 		player.reset_physics_interpolation()
 
 
+## Панель: место из test_places.gd, сила Эха и прокачка. Настоящий прогресс и сохранение не меняются
+func go_to_place(level: Dictionary, place: Dictionary, rank: int, hero: Hero) -> void:
+	if SceneManager.is_transitioning():
+		return
+	_keep_real_progress()
+	PlayerData.apply_snapshot(_level_return_snapshot)
+	_prepare_progress(level, place, rank)
+	if hero != Hero.MINE:
+		_prepare_hero(get_place_abilities(level, place, rank, hero), get_place_upgrades(level, place, rank, hero))
+	is_testing = true
+	boss_phase = place.get("phase", 1)
+	_visit_path = place.get("sublevel", place.get("path", level["path"]))
+	_visit_node = place.get("node", "")
+	_visit_offset = place.get("offset", Vector3.ZERO)
+	set_panel_open(false)
+	SceneManager.change_scene_with_loading(_visit_path)
+
+
+func get_place_abilities(level: Dictionary, place: Dictionary, rank: int, hero: Hero) -> Array:
+	if hero == Hero.EVERYTHING:
+		return PlayerData.DEFAULT_ABILITIES.keys()
+	var learned: Array = level["learn"] if rank > 0 else level["learn"].slice(0, place["learned"])
+	return level["before"] + learned
+
+
+## Ступени для Эха берутся из levels.gd, плюс одно сердце за каждую силу Эха
+func get_place_upgrades(level: Dictionary, _place: Dictionary, rank: int, hero: Hero) -> Dictionary:
+	var result := {}
+	if hero == Hero.EVERYTHING:
+		for id: StringName in PlayerData.UPGRADES:
+			result[id] = PlayerData.UPGRADES[id]["prices"].size()
+	elif rank > 0:
+		var levels: Array = PlayerData.LEVELS.LEVELS
+		var index: int = PlayerData.LEVELS.index_of(level["path"])
+		result = levels[index]["needs"][rank].duplicate() # Уровня ещё нет в цепочке (-1) — как у последнего
+		result[&"heart"] = rank
+	return result
+
+
+func _prepare_hero(abilities: Array, upgrades: Dictionary) -> void:
+	for key: String in PlayerData.DEFAULT_ABILITIES:
+		PlayerData.abilities[key] = StringName(key) in abilities
+	PlayerData.sword_equipped = PlayerData.is_ability_unlocked(&"sword")
+	PlayerData.upgrades.clear()
+	for id: StringName in upgrades:
+		PlayerData.upgrades[id] = upgrades[id]
+	PlayerData.max_health = PlayerData.DEFAULT_MAX_HEALTH + upgrades.get(&"heart", 0)
+
+
+# Уровень как новый: сундуки, находки и арены на месте, пройдено только то, что записано у места
+func _prepare_progress(level: Dictionary, place: Dictionary, rank: int) -> void:
+	PlayerData.completed_persistent_ids.clear()
+	PlayerData.collected_pickup_ids.clear()
+	PlayerData.level_clears.clear()
+	var levels: Array = PlayerData.LEVELS.LEVELS
+	var index: int = PlayerData.LEVELS.index_of(level["path"])
+	for i in place.get("clears", index if index >= 0 else levels.size()):
+		PlayerData.level_clears[levels[i]["path"]] = 1
+	if index >= 0 and rank > 0:
+		PlayerData.level_clears[level["path"]] = rank
+	PlayerData.echo_rank = rank
+	PlayerData.visit_vabo = 0
+	PlayerData.current_vabo = place.get("vabo", 0)
+	PlayerData.current_level_path = place.get("path", level["path"])
+	PlayerData.active_checkpoint_id = place.get("checkpoint", "")
+	if rank > 0:
+		PlayerData.complete_persistent_id(&"level01_wake_up")
+	for id: String in place.get("done", []):
+		PlayerData.complete_persistent_id(PlayerData.visit_id(StringName(id)))
+
+
+## Назад в свою игру: прогресс и место те же, что были до проверки
+func return_to_my_game() -> void:
+	if _level_return_snapshot.is_empty() or SceneManager.is_transitioning():
+		return
+	_restore_real_progress()
+	set_panel_open(false)
+	if PlayerData.current_level_path.is_empty():
+		SceneManager.change_scene_simple(SceneManager.MAIN_MENU_PATH)
+	else:
+		SceneManager.change_scene_with_loading(PlayerData.current_level_path)
+
+
+func has_real_progress_aside() -> bool:
+	return not _level_return_snapshot.is_empty()
+
+
+## На полигоне в лавке и портале открыто всё, а на точках из панели замки настоящие
+func is_everything_open() -> bool:
+	return SaveManager.writes_blocked and not is_testing
+
+
+# С одного тестового уровня на другой: снимок настоящего прогресса уже есть
+func _keep_real_progress() -> void:
+	if _level_return_snapshot.is_empty():
+		_level_return_snapshot = PlayerData.create_snapshot()
+	SaveManager.writes_blocked = true
+
+
+func _restore_real_progress() -> void:
+	is_testing = false
+	boss_phase = 1
+	_visit_path = ""
+	SaveManager.writes_blocked = false
+	if not _level_return_snapshot.is_empty():
+		PlayerData.apply_snapshot(_level_return_snapshot)
+		_level_return_snapshot = {}
+
+
+# Чтобы не играть всерьёз, забыв, что прогресс не сохраняется
+func _show_test_label(value: bool) -> void:
+	if not _test_label:
+		_test_label = CanvasLayer.new()
+		_test_label.layer = 95
+		var label := Label.new()
+		label.theme = TEST_LABEL_THEME
+		label.text = "debug_test_mode"
+		label.modulate.a = 0.6
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_test_label.add_child(label)
+		add_child(_test_label)
+	_test_label.visible = value
+
+
 func _open_test_level(path: String) -> void:
 	var current_scene := get_tree().current_scene
 	if current_scene and current_scene.scene_file_path == path:
 		return
-	# С одного тестового уровня на другой: снимок настоящего прогресса уже есть
-	if _level_return_snapshot.is_empty():
-		_level_return_snapshot = PlayerData.create_snapshot()
-	SaveManager.writes_blocked = true
+	_keep_real_progress()
 	set_panel_open(false)
 	SceneManager.change_scene_with_loading(path)
 
@@ -603,17 +712,18 @@ func _on_scene_changed() -> void:
 		or scene.scene_file_path.begins_with("res://levels/")
 	):
 		return
+	_show_test_label(is_testing and scene.scene_file_path != SceneManager.MAIN_MENU_PATH)
 	if scene.scene_file_path in [PLAYGROUND_PATH, AI_TEST_ARENA_PATH, SWORD_TRIAL_PATH]:
 		return
 	if scene.scene_file_path == _visit_path and not _level_return_snapshot.is_empty():
 		if not _visit_node.is_empty():
 			_place_visitor(scene)
 		return
-	_visit_path = ""
-	SaveManager.writes_blocked = false
-	if not _level_return_snapshot.is_empty():
-		PlayerData.apply_snapshot(_level_return_snapshot)
-		_level_return_snapshot = {}
+	if is_testing and scene.scene_file_path != SceneManager.MAIN_MENU_PATH: # Ушёл с точки через выход или врата: проверка идёт дальше
+		_visit_path = ""
+		boss_phase = 1
+		return
+	_restore_real_progress()
 
 
 ## Посмотреть любой уровень ночью. Время не идёт, враги остаются дневными
@@ -621,22 +731,6 @@ func toggle_day_night() -> void:
 	var day_night := get_tree().get_first_node_in_group("day_night")
 	if day_night:
 		day_night.time_of_day = 10.0 if day_night.is_night() else 23.0
-
-
-func return_to_level_01() -> void:
-	if not _level_return_snapshot.is_empty():
-		PlayerData.apply_snapshot(_level_return_snapshot)
-		_level_return_snapshot = {}
-	set_panel_open(false)
-	SceneManager.change_scene_with_loading(SceneManager.LEVEL_1_PATH)
-
-
-func open_hub() -> void:
-	if not _level_return_snapshot.is_empty():
-		PlayerData.apply_snapshot(_level_return_snapshot)
-		_level_return_snapshot = {}
-	set_panel_open(false)
-	SceneManager.enter_level(SceneManager.HUB_PATH)
 
 
 func get_stats_lines() -> PackedStringArray:

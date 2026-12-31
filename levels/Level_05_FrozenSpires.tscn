@@ -1,0 +1,1239 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_01.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/sea.gd" id="k0"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/Block.tscn" id="k1"]
+[ext_resource type="PackedScene" path="res://entities/interactive/WoodenCrate/WoodenCrate.tscn" id="k2"]
+[ext_resource type="PackedScene" path="res://entities/traps/Icicle/Icicle.tscn" id="k3"]
+[ext_resource type="PackedScene" path="res://entities/PickupItems/VaboPickup/VaboPickup.tscn" id="k4"]
+[ext_resource type="PackedScene" path="res://entities/traps/HazardPool/HazardPool.tscn" id="k5"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="k6"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_shmyakalaec.tscn" id="k7"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Find/Find.tscn" id="k8"]
+[ext_resource type="PackedScene" path="res://entities/traps/SpikePlate/SpikePlate.tscn" id="k9"]
+[ext_resource type="PackedScene" path="res://entities/interactive/MemoryNode/MemoryNode.tscn" id="k10"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Chest_1/Chest_1.tscn" id="k11"]
+[ext_resource type="PackedScene" path="res://entities/traps/WindFan/WindFan.tscn" id="k12"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_05/ice_plug.gd" id="k13"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_05/snowball.gd" id="k14"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_05/ball_plate.gd" id="k15"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_05/mountain.gd" id="k16"]
+[ext_resource type="PackedScene" path="res://entities/traps/RoadBall/RoadBall.tscn" id="k17"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_blower.tscn" id="k18"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_acorn.tscn" id="k19"]
+[ext_resource type="PackedScene" path="res://entities/traps/IcicleField/IcicleField.tscn" id="k20"]
+[ext_resource type="PackedScene" path="res://entities/traps/SpinBar/SpinBar.tscn" id="k21"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy.tscn" id="k22"]
+[ext_resource type="PackedScene" path="res://entities/interactive/AutosaveZone/AutosaveZone.tscn" id="k23"]
+[ext_resource type="PackedScene" path="res://entities/traps/SwingLog/SwingLog.tscn" id="k24"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_armored_gogolaec.tscn" id="k25"]
+[ext_resource type="PackedScene" path="res://entities/enemies/boss/frozen_keeper/keeper_arena.tscn" id="k26"]
+[ext_resource type="PackedScene" path="res://entities/interactive/LevelExit/LevelExit.tscn" id="k27"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k28"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.1412, 0.2118, 0.3725, 1)
+sky_horizon_color = Color(0.6627, 0.7765, 0.9098, 1)
+ground_bottom_color = Color(0.1412, 0.2118, 0.3725, 1)
+ground_horizon_color = Color(0.6627, 0.7765, 0.9098, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="look"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.6588, 0.7333, 0.8784, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.6627, 0.7686, 0.8941, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+
+[node name="Level_05_FrozenSpires" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("level")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0.1, 5)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("look")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368687, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 20, 0)
+light_color = Color(0.8745, 0.9176, 1, 1)
+light_energy = 0.9
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("k28")
+whole_level = true
+
+[node name="Island1_Sledges" type="Node3D" parent="."]
+
+[node name="Island2_Convoy" type="Node3D" parent="."]
+
+[node name="Island3_Gallery" type="Node3D" parent="."]
+
+[node name="Island4_Village" type="Node3D" parent="."]
+
+[node name="Side1_Watch" type="Node3D" parent="."]
+
+[node name="Island5_WindLedge" type="Node3D" parent="."]
+
+[node name="Mountain" type="Node3D" parent="."]
+
+[node name="Summit" type="Node3D" parent="."]
+
+[node name="Mist" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -34, -150)
+script = ExtResource("k0")
+size = Vector2(420, 520)
+color = Color(0.3451, 0.4706, 0.7059, 1)
+glow = 0.2
+
+[node name="Floor" parent="Island1_Sledges" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+size = Vector3(18, 2, 16)
+color = Color(0.8745, 0.9137, 0.9608, 1)
+walk = true
+
+[node name="Root" parent="Island1_Sledges" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -2, 0)
+size = Vector3(11.16, 5, 9.92)
+color = Color(0.4, 0.451, 0.6118, 1)
+
+[node name="Sledge" parent="Island1_Sledges" instance=ExtResource("k1")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -6, 0.7, 2)
+size = Vector3(2, 0.7, 4)
+color = Color(0.6627, 0.5412, 0.4706, 1)
+
+[node name="Crate1" parent="Island1_Sledges" instance=ExtResource("k2")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -6, 0.7, 2.8)
+
+[node name="Crate2" parent="Island1_Sledges" instance=ExtResource("k2")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, -6, 0.7, 1.2)
+
+[node name="Crate3" parent="Island1_Sledges" instance=ExtResource("k2")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, -7.6, 0, -1.2)
+
+[node name="IceArch" parent="Island1_Sledges" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.6, 7.4, -1)
+size = Vector3(4.6, 1, 4)
+color = Color(0.6235, 0.8157, 0.9176, 1)
+
+[node name="IceLeg" parent="Island1_Sledges" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.4, 6.6, -1)
+size = Vector3(1, 6.6, 3)
+color = Color(0.6235, 0.8157, 0.9176, 1)
+
+[node name="Icicle1" parent="Island1_Sledges" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -1)
+height = 6.0
+
+[node name="Vabo1" parent="Island1_Sledges" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.6, -2)
+
+[node name="Vabo2" parent="Island1_Sledges" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.6, -6.5)
+
+[node name="Floor" parent="Island2_Convoy" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.2, -21)
+size = Vector3(22, 2, 18)
+color = Color(0.8745, 0.9137, 0.9608, 1)
+walk = true
+
+[node name="Root" parent="Island2_Convoy" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.8, -21)
+size = Vector3(13.64, 5, 11.16)
+color = Color(0.4, 0.451, 0.6118, 1)
+
+[node name="Wagon" parent="Island2_Convoy" instance=ExtResource("k1")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -7.5, 2.8, -25)
+size = Vector3(3, 1.6, 5)
+color = Color(0.6627, 0.5412, 0.4706, 1)
+
+[node name="Drift" parent="Island2_Convoy" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8, 2.4, -14.5)
+size = Vector3(4, 1.2, 3)
+color = Color(0.9333, 0.9569, 0.9843, 1)
+form = "cylinder"
+
+[node name="Pool1" parent="Island2_Convoy" instance=ExtResource("k5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.4, 1.2, -23)
+size = Vector2(6, 6)
+kind = "ice_water"
+
+[node name="Runt1" parent="Island2_Convoy" instance=ExtResource("k6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 1.3, -18)
+
+[node name="Runt2" parent="Island2_Convoy" instance=ExtResource("k6")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 1, 1.3, -18)
+
+[node name="Runt3" parent="Island2_Convoy" instance=ExtResource("k6")]
+transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, -2, 1.3, -22)
+
+[node name="Runt4" parent="Island2_Convoy" instance=ExtResource("k6")]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 1, 1.3, -26)
+
+[node name="Runt5" parent="Island2_Convoy" instance=ExtResource("k6")]
+transform = Transform3D(0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, 0.173648, -4, 1.3, -27)
+
+[node name="Shmyakalaec1" parent="Island2_Convoy" instance=ExtResource("k7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.3, -24)
+
+[node name="Crate4" parent="Island2_Convoy" instance=ExtResource("k2")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -7.8, 1.2, -20.4)
+
+[node name="Crate5" parent="Island2_Convoy" instance=ExtResource("k2")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, -9, 1.2, -19.8)
+
+[node name="Crate6" parent="Island2_Convoy" instance=ExtResource("k2")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, -8.4, 2.25, -20)
+
+[node name="FindMitten" parent="Island2_Convoy" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.6, 1.6, -28.6)
+find_id = &"find_mitten"
+
+[node name="Floor" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 3.2, -46)
+size = Vector3(7, 2, 22)
+color = Color(0.6235, 0.8157, 0.9176, 1)
+walk = true
+
+[node name="Root" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 1.2, -46)
+size = Vector3(4.34, 5, 13.64)
+color = Color(0.4, 0.451, 0.6118, 1)
+
+[node name="Rib0" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 10.6, -39)
+size = Vector3(9, 1, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="RibLeg0" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.6, 9.6, -39)
+size = Vector3(1.2, 12, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Icicle2" parent="Island3_Gallery" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 3.2, -39)
+height = 6.0
+
+[node name="Rib1" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 10.6, -46)
+size = Vector3(9, 1, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="RibLeg1" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.6, 9.6, -46)
+size = Vector3(1.2, 12, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Icicle3" parent="Island3_Gallery" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 3.2, -46)
+height = 6.0
+
+[node name="Rib2" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 10.6, -53)
+size = Vector3(9, 1, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="RibLeg2" parent="Island3_Gallery" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.6, 9.6, -53)
+size = Vector3(1.2, 12, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Icicle4" parent="Island3_Gallery" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.4, 3.2, -53)
+height = 6.0
+
+[node name="Spikes1" parent="Island3_Gallery" instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 3.2, -49.5)
+size = Vector2(6, 2.4)
+period = 3.0
+
+[node name="Vabo3" parent="Island3_Gallery" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 3.8, -42.5)
+
+[node name="Vabo4" parent="Island3_Gallery" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 3.8, -55.5)
+
+[node name="Floor" parent="Island4_Village" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 5.4, -73)
+size = Vector3(26, 2, 20)
+color = Color(0.8745, 0.9137, 0.9608, 1)
+walk = true
+
+[node name="Root" parent="Island4_Village" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 3.4, -73)
+size = Vector3(16.12, 5, 12.4)
+color = Color(0.4, 0.451, 0.6118, 1)
+
+[node name="House" parent="Island4_Village" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 9.6, -76)
+size = Vector3(7, 4.2, 6)
+color = Color(0.6627, 0.5412, 0.4706, 1)
+
+[node name="Roof" parent="Island4_Village" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 11, -76)
+size = Vector3(8.4, 1.4, 7.4)
+color = Color(0.9333, 0.9569, 0.9843, 1)
+
+[node name="Door" parent="Island4_Village" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 8, -72.9)
+size = Vector3(1.5, 2.6, 0.3)
+color = Color(1, 0.8118, 0.4784, 1)
+
+[node name="Chimney" parent="Island4_Village" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 12.8, -77.5)
+size = Vector3(1, 2, 1)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Note1" type="Label3D" parent="Island4_Village"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 13.6, -73)
+billboard = 1
+modulate = Color(0.6235, 0.8471, 1, 1)
+text = "Здесь: воспоминание.\nЖивая Вабита шьёт алый плащ"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Drift1" parent="Island4_Village" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.6, 6.8, -79)
+size = Vector3(3.4, 1.4, 2.4)
+color = Color(0.9333, 0.9569, 0.9843, 1)
+form = "cylinder"
+
+[node name="Note2" type="Label3D" parent="Island4_Village"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.6, 8.8, -78)
+billboard = 1
+modulate = Color(1, 0.8235, 0.4784, 1)
+text = "Здесь: ребёнок в снегу.\nТико показывает кулачок, как показывала она"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Altar" parent="Island4_Village" instance=ExtResource("k10")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 3, 5.4, -66)
+checkpoint_id = &"level_05_village"
+
+[node name="Crate7" parent="Island4_Village" instance=ExtResource("k2")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -14.6, 5.4, -72)
+
+[node name="Crate8" parent="Island4_Village" instance=ExtResource("k2")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, -14.4, 5.4, -70.6)
+
+[node name="Crate9" parent="Island4_Village" instance=ExtResource("k2")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, -14.6, 6.45, -71.4)
+
+[node name="FindBook" parent="Island4_Village" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15, 5.8, -80.6)
+find_id = &"find_neighbour_book"
+
+[node name="Floor" parent="Side1_Watch" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.5, 6.6, -73)
+size = Vector3(8, 2, 8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+walk = true
+
+[node name="Root" parent="Side1_Watch" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.5, 4.6, -73)
+size = Vector3(4.96, 5, 4.96)
+color = Color(0.4, 0.451, 0.6118, 1)
+
+[node name="Chest" parent="Side1_Watch" instance=ExtResource("k11")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 25, 6.6, -74)
+persistent_id = &"level_05_watch_chest"
+
+[node name="Vabo5" parent="Side1_Watch" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.5, 7.6, -73)
+
+[node name="Vabo6" parent="Side1_Watch" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 8, -73)
+
+[node name="Floor" parent="Island5_WindLedge" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 7.6, -105)
+size = Vector3(15, 2, 34)
+color = Color(0.6235, 0.8157, 0.9176, 1)
+walk = true
+
+[node name="Root" parent="Island5_WindLedge" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 5.6, -105)
+size = Vector3(9.3, 5, 21.08)
+color = Color(0.4, 0.451, 0.6118, 1)
+
+[node name="Cliff" parent="Island5_WindLedge" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 16.6, -105)
+size = Vector3(3, 9, 34)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Wind1" parent="Island5_WindLedge" instance=ExtResource("k12")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4, 7.6, -101)
+size = Vector3(5, 4, 15)
+force = 20.0
+
+[node name="IcePlug1" type="StaticBody3D" parent="Island5_WindLedge" node_paths=PackedStringArray("fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 7.6, -97.4)
+script = ExtResource("k13")
+plug_offset = Vector3(0, 0, -3.6)
+fan = NodePath("../Wind1")
+
+[node name="Wind2" parent="Island5_WindLedge" instance=ExtResource("k12")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4, 7.6, -110)
+size = Vector3(5, 4, 15)
+force = 20.0
+
+[node name="IcePlug2" type="StaticBody3D" parent="Island5_WindLedge" node_paths=PackedStringArray("fan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 7.6, -106.4)
+script = ExtResource("k13")
+plug_offset = Vector3(0, 0, -3.6)
+fan = NodePath("../Wind2")
+
+[node name="Snowball" type="CharacterBody3D" parent="Island5_WindLedge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 7.7, -93)
+script = ExtResource("k14")
+
+[node name="Gate" parent="Island5_WindLedge" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 14.6, -119)
+size = Vector3(15, 7, 1.4)
+color = Color(0.4353, 0.498, 0.6824, 1)
+
+[node name="GatePostL" parent="Island5_WindLedge" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 17, -119)
+size = Vector3(3.4, 14, 2.4)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Plate" type="Node3D" parent="Island5_WindLedge" node_paths=PackedStringArray("ball", "gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 7.6, -115.4)
+script = ExtResource("k15")
+ball = NodePath("../Snowball")
+gate = NodePath("../Gate")
+
+[node name="Note3" type="Label3D" parent="Island5_WindLedge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 10.4, -116)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Ком — на плиту"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Body" type="StaticBody3D" parent="Mountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -192.5)
+script = ExtResource("k16")
+profile = PackedVector3Array(58.5, 65.5, 9.2, 58.467, 65.467, 9.2, 58.433, 65.433, 9.2, 58.4, 65.4, 9.2, 58.367, 65.367, 9.2, 58.333, 65.333, 9.2, 58.3, 65.3, 9.2, 58.267, 65.267, 9.2, 58.233, 65.233, 9.2, 58.2, 65.2, 9.2, 58.167, 65.167, 9.2, 58.133, 65.133, 9.2, 58.1, 65.1, 9.2, 58.067, 65.067, 9.2, 58.033, 65.033, 9.2, 58, 65, 9.2, 57.967, 64.967, 9.2, 57.933, 64.933, 9.31, 57.9, 64.9, 9.42, 57.867, 64.867, 9.531, 57.833, 64.833, 9.641, 57.8, 64.8, 9.751, 57.767, 64.767, 9.861, 57.733, 64.733, 9.971, 57.7, 64.7, 10.081, 57.667, 64.667, 10.192, 57.633, 64.633, 10.302, 57.6, 64.6, 10.412, 54.967, 64.567, 10.522, 54.933, 64.533, 10.632, 54.9, 64.5, 10.742, 54.867, 64.467, 10.853, 54.833, 64.433, 10.963, 54.8, 64.4, 11.073, 54.767, 64.367, 11.183, 57.333, 64.333, 11.293, 57.3, 64.3, 11.403, 57.267, 64.267, 11.514, 57.233, 64.233, 11.624, 57.2, 64.2, 11.734, 57.167, 64.167, 11.844, 57.133, 64.133, 11.954, 57.1, 64.1, 12.064, 54.467, 64.067, 12.175, 54.433, 64.033, 12.285, 54.4, 64, 12.395, 54.367, 63.967, 12.505, 54.333, 63.933, 12.615, 54.3, 63.9, 12.725, 54.267, 63.867, 12.836, 56.833, 63.833, 12.946, 56.8, 63.8, 13.056, 56.767, 63.767, 13.166, 56.733, 63.733, 13.276, 56.7, 63.7, 13.386, 56.667, 63.667, 13.497, 56.633, 63.633, 13.607, 56.6, 63.6, 13.717, 53.967, 63.567, 13.827, 53.933, 63.533, 13.937, 53.9, 63.5, 14.047, 53.867, 63.467, 14.158, 53.833, 63.433, 14.268, 53.8, 63.4, 14.378, 53.767, 63.367, 14.488, 56.333, 63.333, 14.598, 56.3, 63.3, 14.708, 56.267, 63.267, 14.819, 56.233, 63.233, 14.929, 56.2, 63.2, 15.039, 56.167, 63.167, 15.149, 56.133, 63.133, 15.259, 56.1, 63.1, 15.369, 56.067, 63.067, 15.48, 56.033, 63.033, 15.59, 56, 63, 15.7, 55.967, 62.967, 15.7, 55.933, 62.933, 15.7, 55.9, 62.9, 15.7, 55.867, 62.867, 15.7, 55.833, 62.833, 15.7, 55.8, 62.8, 15.7, 55.767, 62.767, 15.7, 55.733, 62.733, 15.7, 55.7, 62.7, 15.7, 55.667, 62.667, 15.7, 55.633, 62.633, 15.7, 55.6, 62.6, 15.7, 55.567, 62.567, 15.7, 55.533, 62.533, 15.7, 55.5, 62.5, 15.7, 55.467, 55.667, 15.7, 55.433, 55.633, 15.7, 55.4, 55.6, 15.7, 55.367, 55.567, 15.7, 55.333, 62.333, 15.7, 55.3, 62.3, 15.7, 55.267, 62.267, 15.7, 55.233, 62.233, 15.7, 55.2, 62.2, 15.7, 55.167, 55.367, 15.7, 55.133, 55.333, 15.7, 55.1, 55.3, 15.7, 55.067, 55.267, 15.7, 55.033, 62.033, 15.7, 55, 62, 15.7, 54.967, 61.967, 15.7, 54.933, 61.933, 15.7, 54.9, 61.9, 15.7, 54.867, 55.067, 15.7, 54.833, 55.033, 15.7, 54.8, 55, 15.7, 54.767, 54.967, 15.7, 54.733, 54.933, 15.7, 54.7, 61.7, 15.7, 54.667, 61.667, 15.7, 54.633, 61.633, 15.7, 54.6, 61.6, 15.7, 54.567, 61.567, 15.7, 54.533, 61.533, 15.814, 54.5, 61.5, 15.927, 54.467, 61.467, 16.041, 54.433, 61.433, 16.155, 54.4, 61.4, 16.268, 54.367, 61.367, 16.382, 54.333, 61.333, 16.495, 54.3, 61.3, 16.609, 54.267, 61.267, 16.723, 54.233, 61.233, 16.836, 54.2, 61.2, 16.95, 54.167, 61.167, 17.064, 54.133, 61.133, 17.177, 54.1, 61.1, 17.291, 54.067, 61.067, 17.405, 54.033, 61.033, 17.518, 54, 61, 17.632, 53.967, 60.967, 17.745, 53.933, 60.933, 17.859, 53.9, 60.9, 17.973, 53.867, 60.867, 18.086, 53.833, 60.833, 18.2, 53.8, 60.8, 18.2, 53.767, 60.767, 18.2, 53.733, 60.733, 18.2, 53.7, 60.7, 18.2, 53.667, 60.667, 18.2, 53.633, 60.633, 18.2, 53.6, 60.6, 18.2, 53.567, 60.567, 18.2, 53.533, 60.533, 18.2, 53.5, 60.5, 18.2, 53.467, 60.467, 18.2, 53.433, 60.433, 18.2, 53.4, 60.4, 18.2, 53.367, 60.367, 18.2, 53.333, 60.333, 18.2, 53.3, 60.3, 18.2, 53.267, 60.267, 18.2, 53.233, 60.233, 18.2, 53.2, 60.2, 18.2, 53.167, 60.167, 18.2, 53.133, 60.133, 18.312, 53.1, 60.1, 18.424, 53.067, 60.067, 18.536, 53.033, 60.033, 18.648, 53, 60, 18.76, 52.967, 59.967, 18.872, 52.933, 59.933, 18.984, 52.9, 59.9, 19.096, 52.867, 59.867, 19.208, 52.833, 59.833, 19.32, 52.8, 59.8, 19.432, 52.767, 59.767, 19.544, 52.733, 59.733, 19.656, 52.7, 59.7, 19.768, 52.667, 59.667, 19.88, 52.633, 59.633, 19.992, 52.6, 59.6, 20.104, 52.567, 59.567, 20.216, 52.533, 59.533, 20.328, 52.5, 59.5, 20.44, 52.467, 59.467, 20.552, 52.433, 59.433, 20.664, 52.4, 59.4, 20.776, 52.367, 59.367, 20.888, 52.333, 59.333, 21, 52.3, 59.3, 21, 52.267, 59.267, 21, 52.233, 59.233, 21, 52.2, 59.2, 21, 52.167, 59.167, 21, 52.133, 59.133, 21, 52.1, 59.1, 21, 52.067, 59.067, 21, 52.033, 59.033, 21, 52, 59, 21, 51.967, 58.967, 21, 51.933, 58.933, 21, 51.9, 58.9, 21, 51.867, 58.867, 21, 51.833, 58.833, 21, 51.8, 58.8, 21, 51.767, 58.767, 21, 51.733, 58.733, 21, 51.7, 58.7, 21, 51.667, 58.667, 21, 51.633, 58.633, 21, 51.6, 58.6, 21, 51.567, 58.567, 21, 51.533, 58.533, 21, 51.5, 58.5, 21, 51.467, 58.467, 21, 51.433, 58.433, 21, 51.4, 58.4, 21, 51.367, 58.367, 21, 51.333, 58.333, 21, 51.3, 58.3, 21, 51.267, 58.267, 21, 51.233, 58.233, 21, 51.2, 58.2, 21, 51.167, 58.167, 21, 51.133, 58.133, 21, 51.1, 58.1, 21, 51.067, 58.067, 21, 51.033, 58.033, 21, 51, 58, 21, 50.967, 57.967, 21, 50.933, 57.933, 21, 50.9, 57.9, 21, 50.867, 57.867, 21, 50.833, 57.833, 21, 50.8, 57.8, 21, 50.767, 57.767, 21, 50.733, 57.733, 21, 50.7, 57.7, 21, 50.667, 57.667, 21, 50.633, 57.633, 21, 50.6, 57.6, 21, 50.567, 57.567, 21, 50.533, 57.533, 21, 50.5, 57.5, 21, 50.467, 57.467, 21.118, 50.433, 57.433, 21.236, 50.4, 57.4, 21.355, 50.367, 57.367, 21.473, 50.333, 57.333, 21.591, 50.3, 57.3, 21.709, 50.267, 57.267, 21.827, 50.233, 57.233, 21.945, 50.2, 57.2, 22.064, 50.167, 57.167, 22.182, 50.133, 57.133, 22.3, 50.1, 57.1, 22.418, 50.067, 57.067, 22.536, 50.033, 57.033, 22.655, 50, 57, 22.773, 49.967, 56.967, 22.891, 49.933, 56.933, 23.009, 49.9, 56.9, 23.127, 49.867, 56.867, 23.245, 49.833, 56.833, 23.364, 49.8, 56.8, 23.482, 49.767, 56.767, 23.6, 49.733, 56.733, 23.6, 49.7, 56.7, 23.6, 49.667, 56.667, 23.6, 49.633, 56.633, 23.6, 49.6, 56.6, 23.6, 49.567, 56.567, 23.6, 49.533, 56.533, 23.6, 49.5, 56.5, 23.6, 49.467, 56.467, 23.6, 49.433, 56.433, 23.6, 49.4, 56.4, 23.6, 49.367, 56.367, 23.6, 49.333, 56.333, 23.6, 49.3, 56.3, 23.6, 49.267, 56.267, 23.6, 49.233, 56.233, 23.6, 49.2, 56.2, 23.6, 49.167, 56.167, 23.6, 49.133, 56.133, 23.6, 49.1, 56.1, 23.6, 49.067, 56.067, 23.6, 49.033, 56.033, 23.6, 49, 56, 23.6, 48.967, 55.967, 23.6, 48.933, 55.933, 23.6, 48.9, 55.9, 23.6, 48.867, 55.867, 23.6, 48.833, 55.833, 23.6, 48.8, 55.8, 23.6, 48.767, 55.767, 23.6, 48.733, 55.733, 23.6, 48.7, 55.7, 23.6, 48.667, 55.667, 23.6, 48.633, 55.633, 23.6, 48.6, 55.6, 23.6, 48.567, 55.567, 23.6, 48.533, 55.533, 23.6, 48.5, 55.5, 23.6, 48.467, 55.467, 23.6, 48.433, 55.433, 23.6, 48.4, 55.4, 23.6, 48.367, 55.367, 23.6, 48.333, 55.333, 23.6, 48.3, 55.3, 23.6, 48.267, 55.267, 23.6, 48.233, 55.233, 23.6, 48.2, 55.2, 23.6, 48.167, 55.167, 23.6, 48.133, 55.133, 23.6, 48.1, 55.1, 23.6, 48.067, 55.067, 23.6, 48.033, 55.033, 23.6, 48, 55, 23.6, 47.967, 54.967, 23.6, 47.933, 54.933, 23.6, 47.9, 54.9, 23.6, 47.867, 54.867, 23.6, 47.833, 54.833, 23.6, 47.8, 54.8, 23.6, 47.767, 54.767, 23.6, 47.733, 54.733, 23.713, 47.7, 54.7, 23.826, 47.667, 54.667, 23.939, 47.633, 54.633, 24.052, 47.6, 54.6, 24.165, 47.567, 54.567, 24.278, 47.533, 54.533, 24.391, 47.5, 54.5, 24.504, 47.467, 54.467, 24.617, 47.433, 54.433, 24.73, 47.4, 54.4, 24.843, 47.367, 54.367, 24.957, 47.333, 54.333, 25.07, 47.3, 54.3, 25.183, 47.267, 54.267, 25.296, 47.233, 54.233, 25.409, 47.2, 54.2, 25.522, 47.167, 54.167, 25.635, 47.133, 54.133, 25.748, 47.1, 54.1, 25.861, 47.067, 54.067, 25.974, 47.033, 54.033, 26.087, 47, 54, 26.2, 46.967, 53.967, 26.2, 46.933, 53.933, 26.2, 46.9, 53.9, 26.2, 46.867, 53.867, 26.2, 46.833, 53.833, 26.2, 46.8, 53.8, 26.2, 46.767, 53.767, 26.2, 46.733, 53.733, 26.2, 46.7, 53.7, 26.2, 46.667, 53.667, 26.2, 46.633, 53.633, 26.2, 46.6, 53.6, 26.2, 46.567, 53.567, 26.2, 46.533, 53.533, 26.2, 46.5, 53.5, 26.2, 46.467, 53.467, 26.297, 46.433, 53.433, 26.394, 46.4, 53.4, 26.491, 46.367, 53.367, 26.589, 46.333, 53.333, 26.686, 46.3, 53.3, 26.783, 46.267, 53.267, 26.88, 46.233, 53.233, 26.977, 46.2, 53.2, 27.074, 46.167, 53.167, 27.171, 46.133, 53.133, 27.269, 46.1, 53.1, 27.366, 46.067, 53.067, 27.463, 46.033, 53.033, 27.56, 46, 53, 27.657, 45.967, 52.967, 27.754, 45.933, 52.933, 27.851, 45.9, 52.9, 27.949, 45.867, 52.867, 28.046, 45.833, 52.833, 28.143, 45.8, 52.8, 28.24, 45.767, 52.767, 28.337, 45.733, 52.733, 28.434, 45.7, 52.7, 28.531, 45.667, 52.667, 28.629, 45.633, 52.633, 28.726, 45.6, 52.6, 28.823, 45.567, 52.567, 28.92, 45.533, 52.533, 29.017, 45.5, 52.5, 29.114, 45.467, 52.467, 29.211, 45.433, 52.433, 29.309, 45.4, 52.4, 29.406, 45.367, 52.367, 29.503, 45.333, 52.333, 29.6, 45.3, 45.5, 29.687, 45.267, 45.467, 29.773, 45.233, 45.433, 29.86, 45.2, 45.4, 29.947, 45.167, 45.367, 30.033, 45.133, 45.333, 30.12, 45.1, 45.3, 30.207, 45.067, 45.267, 30.293, 45.033, 45.233, 30.38, 45, 45.2, 30.467, 44.967, 45.167, 30.553, 44.933, 45.133, 30.64, 44.9, 45.1, 30.727, 44.867, 45.067, 30.813, 44.833, 45.033, 30.9, 44.8, 45, 30.987, 44.767, 44.967, 31.073, 44.733, 44.933, 31.16, 44.7, 44.9, 31.247, 44.667, 44.867, 31.333, 44.633, 44.833, 31.42, 44.6, 44.8, 31.507, 44.567, 44.767, 31.593, 44.533, 44.733, 31.68, 44.5, 44.7, 31.767, 44.467, 44.667, 31.853, 44.433, 44.633, 31.94, 44.4, 44.6, 32.027, 44.367, 44.567, 32.113, 44.333, 51.333, 32.2, 44.3, 51.3, 32.3, 44.267, 51.267, 32.4, 44.233, 51.233, 32.5, 44.2, 51.2, 32.6, 44.167, 51.167, 32.7, 44.133, 51.133, 32.8, 44.1, 51.1, 32.9, 44.067, 51.067, 33, 44.033, 51.033, 33.1, 44, 51, 33.2, 43.967, 50.967, 33.3, 43.933, 50.933, 33.4, 43.9, 50.9, 33.5, 43.867, 50.867, 33.6, 43.833, 50.833, 33.7, 43.8, 50.8, 33.8, 43.767, 50.767, 33.9, 43.733, 50.733, 34, 43.7, 50.7, 34.1, 43.667, 50.667, 34.2, 43.633, 50.633, 34.2, 43.6, 50.6, 34.2, 43.567, 50.567, 34.2, 43.533, 50.533, 34.2, 43.5, 50.5, 34.2, 43.467, 50.467, 34.2, 43.433, 50.433, 34.2, 43.4, 50.4, 34.2, 43.367, 50.367, 34.2, 43.333, 50.333, 34.2, 43.3, 50.3, 34.2, 43.267, 50.267, 34.2, 43.233, 50.233, 34.2, 43.2, 50.2, 34.2, 43.167, 50.167, 34.2, 43.133, 50.133, 34.2, 43.1, 50.1, 34.2, 43.067, 50.067, 34.2, 43.033, 50.033, 34.2, 43, 50, 34.2, 42.967, 49.967, 34.2, 42.933, 49.933, 34.2, 42.9, 49.9, 34.2, 42.867, 49.867, 34.2, 42.833, 49.833, 34.2, 42.8, 49.8, 34.2, 42.767, 49.767, 34.2, 42.733, 49.733, 34.2, 42.7, 49.7, 34.2, 42.667, 49.667, 34.2, 42.633, 49.633, 34.2, 42.6, 49.6, 34.2, 42.567, 49.567, 34.2, 42.533, 49.533, 34.2, 42.5, 49.5, 34.2, 42.467, 49.467, 34.2, 42.433, 49.433, 34.2, 42.4, 49.4, 34.2, 42.367, 49.367, 34.2, 42.333, 49.333, 34.2, 42.3, 49.3, 34.2, 42.267, 49.267, 34.2, 42.233, 49.233, 34.2, 42.2, 49.2, 34.2, 42.167, 49.167, 34.2, 42.133, 49.133, 34.2, 42.1, 49.1, 34.2, 42.067, 49.067, 34.295, 42.033, 49.033, 34.389, 42, 49, 34.484, 41.967, 48.967, 34.579, 41.933, 48.933, 34.674, 41.9, 48.9, 34.768, 41.867, 48.867, 34.863, 41.833, 48.833, 34.958, 41.8, 48.8, 35.053, 41.767, 48.767, 35.147, 41.733, 48.733, 35.242, 41.7, 48.7, 35.337, 41.667, 48.667, 35.432, 41.633, 48.633, 35.526, 41.6, 48.6, 35.621, 41.567, 48.567, 35.716, 41.533, 48.533, 35.811, 41.5, 48.5, 35.905, 41.467, 48.467, 36, 41.433, 48.433, 36.095, 41.4, 48.4, 36.189, 41.367, 48.367, 36.284, 41.333, 48.333, 36.379, 41.3, 48.3, 36.474, 41.267, 48.267, 36.568, 41.233, 48.233, 36.663, 41.2, 48.2, 36.758, 41.167, 48.167, 36.853, 41.133, 48.133, 36.947, 41.1, 48.1, 37.042, 41.067, 48.067, 37.137, 41.033, 48.033, 37.232, 41, 48, 37.326, 40.967, 47.967, 37.421, 40.933, 47.933, 37.516, 40.9, 47.9, 37.611, 40.867, 47.867, 37.705, 40.833, 47.833, 37.8, 40.8, 47.8, 37.8, 40.767, 47.767, 37.8, 40.733, 47.733, 37.8, 40.7, 47.7, 37.8, 40.667, 47.667, 37.8, 40.633, 47.633, 37.8, 40.6, 47.6, 37.8, 40.567, 47.567, 37.8, 40.533, 47.533, 37.8, 40.5, 47.5, 37.8, 40.467, 47.467, 37.8, 40.433, 47.433, 37.8, 40.4, 47.4, 37.8, 40.367, 47.367, 37.8, 40.333, 47.333, 37.8, 40.3, 47.3, 37.8, 40.267, 47.267, 37.8, 40.233, 47.233, 37.8, 40.2, 47.2, 37.8, 40.167, 47.167, 37.8, 40.133, 47.133, 37.8, 40.1, 47.1, 37.8, 40.067, 47.067, 37.8, 40.033, 47.033, 37.8, 40, 47, 37.8, 39.967, 46.967, 37.8, 39.933, 46.933, 37.8, 39.9, 46.9, 37.8, 39.867, 46.867, 37.8, 39.833, 46.833, 37.8, 39.8, 46.8, 37.8, 39.767, 46.767, 37.8, 39.733, 46.733, 37.8, 39.7, 46.7, 37.8, 39.667, 46.667, 37.8, 39.633, 46.633, 37.8, 39.6, 46.6, 37.8, 39.567, 46.567, 37.8, 39.533, 46.533, 37.8, 39.5, 46.5, 37.8, 39.467, 46.467, 37.8, 39.433, 46.433, 37.8, 39.4, 46.4, 37.8, 39.367, 46.367, 37.8, 39.333, 46.333, 37.8, 39.3, 46.3, 37.8, 39.267, 46.267, 37.8, 39.233, 46.233, 37.887, 39.2, 46.2, 37.975, 39.167, 46.167, 38.062, 39.133, 46.133, 38.149, 39.1, 46.1, 38.237, 39.067, 46.067, 38.324, 39.033, 46.033, 38.411, 39, 46, 38.498, 38.967, 45.967, 38.586, 38.933, 45.933, 38.673, 36.3, 45.9, 38.76, 36.267, 45.867, 38.848, 36.233, 45.833, 38.935, 36.2, 45.8, 39.022, 36.167, 45.767, 39.11, 36.133, 45.733, 39.197, 36.1, 45.7, 39.284, 36.067, 45.667, 39.371, 38.633, 45.633, 39.459, 38.6, 45.6, 39.546, 38.567, 45.567, 39.633, 38.533, 45.533, 39.721, 38.5, 45.5, 39.808, 38.467, 45.467, 39.895, 38.433, 45.433, 39.983, 35.8, 45.4, 40.07, 35.767, 45.367, 40.157, 35.733, 45.333, 40.244, 35.7, 45.3, 40.332, 35.667, 45.267, 40.419, 35.633, 45.233, 40.506, 35.6, 45.2, 40.594, 35.567, 45.167, 40.681, 38.133, 45.133, 40.768, 38.1, 45.1, 40.856, 38.067, 45.067, 40.943, 38.033, 45.033, 41.03, 38, 45, 41.117, 37.967, 44.967, 41.205, 37.933, 44.933, 41.292, 37.9, 44.9, 41.379, 35.267, 44.867, 41.467, 35.233, 44.833, 41.554, 35.2, 44.8, 41.641, 35.167, 44.767, 41.729, 35.133, 44.733, 41.816, 35.1, 44.7, 41.903, 35.067, 44.667, 41.99, 35.033, 44.633, 42.078, 37.6, 44.6, 42.165, 37.567, 44.567, 42.252, 37.533, 44.533, 42.34, 37.5, 44.5, 42.427, 37.467, 44.467, 42.514, 37.433, 44.433, 42.602, 37.4, 44.4, 42.689, 37.367, 44.367, 42.776, 37.333, 44.333, 42.863, 37.3, 44.3, 42.951, 37.267, 44.267, 43.038, 37.233, 44.233, 43.125, 37.2, 44.2, 43.213, 37.167, 44.167, 43.3, 37.133, 44.133, 43.3, 37.1, 44.1, 43.3, 37.067, 37.267, 43.3, 37.033, 37.233, 43.3, 37, 37.2, 43.3, 36.967, 37.167, 43.3, 36.933, 37.133, 43.3, 36.9, 43.9, 43.3, 36.867, 43.867, 43.3, 36.833, 43.833, 43.3, 36.8, 43.8, 43.3, 36.767, 43.767, 43.3, 36.733, 36.933, 43.3, 36.7, 36.9, 43.3, 36.667, 36.867, 43.3, 36.633, 36.833, 43.3, 36.6, 36.8, 43.3, 36.567, 36.767, 43.3, 36.533, 43.533, 43.3, 36.5, 43.5, 43.3, 36.467, 43.467, 43.3, 36.433, 43.433, 43.3, 36.4, 43.4, 43.3, 36.367, 43.367, 43.3, 36.333, 43.333, 43.3, 36.3, 43.3, 43.386, 36.267, 43.267, 43.471, 36.233, 43.233, 43.557, 36.2, 43.2, 43.643, 36.167, 43.167, 43.729, 36.133, 43.133, 43.814, 36.1, 43.1, 43.9, 36.067, 43.067, 43.986, 36.033, 43.033, 44.071, 36, 43, 44.157, 35.967, 42.967, 44.243, 35.933, 42.933, 44.329, 35.9, 42.9, 44.414, 35.867, 42.867, 44.5, 35.833, 42.833, 44.586, 35.8, 42.8, 44.671, 35.767, 42.767, 44.757, 35.733, 42.733, 44.843, 35.7, 42.7, 44.929, 35.667, 42.667, 45.014, 35.633, 42.633, 45.1, 35.6, 42.6, 45.186, 35.567, 42.567, 45.271, 35.533, 42.533, 45.357, 35.5, 42.5, 45.443, 35.467, 42.467, 45.529, 35.433, 42.433, 45.614, 35.4, 42.4, 45.7, 35.367, 42.367, 45.786, 35.333, 42.333, 45.871, 35.3, 42.3, 45.957, 35.267, 42.267, 46.043, 35.233, 42.233, 46.129, 35.2, 42.2, 46.214, 35.167, 42.167, 46.3, 35.133, 42.133, 46.3, 35.1, 42.1, 46.3, 35.067, 42.067, 46.3, 35.033, 42.033, 46.3, 35, 42, 46.3, 34.967, 41.967, 46.3, 34.933, 41.933, 46.3, 34.9, 41.9, 46.3, 34.867, 41.867, 46.3, 34.833, 41.833, 46.3, 34.8, 41.8, 46.3, 34.767, 41.767, 46.3, 34.733, 41.733, 46.3, 34.7, 41.7, 46.3, 34.667, 41.667, 46.3, 34.633, 41.633, 46.3, 34.6, 41.6, 46.3, 34.567, 41.567, 46.3, 34.533, 41.533, 46.3, 34.5, 41.5, 46.3, 34.467, 41.467, 46.396, 34.433, 41.433, 46.492, 34.4, 41.4, 46.588, 34.367, 41.367, 46.684, 34.333, 41.333, 46.78, 34.3, 41.3, 46.876, 34.267, 41.267, 46.972, 34.233, 41.233, 47.068, 34.2, 41.2, 47.164, 34.167, 41.167, 47.26, 34.133, 41.133, 47.356, 34.1, 41.1, 47.452, 34.067, 41.067, 47.548, 34.033, 41.033, 47.644, 34, 41, 47.74, 33.967, 40.967, 47.836, 33.933, 40.933, 47.932, 33.9, 40.9, 48.028, 33.867, 40.867, 48.124, 33.833, 40.833, 48.22, 33.8, 40.8, 48.316, 33.767, 40.767, 48.412, 33.733, 40.733, 48.508, 33.7, 40.7, 48.604, 33.667, 40.667, 48.7, 33.633, 40.633, 48.7, 33.6, 40.6, 48.7, 33.567, 40.567, 48.7, 33.533, 40.533, 48.7, 33.5, 40.5, 48.7, 33.467, 40.467, 48.7, 33.433, 40.433, 48.7, 33.4, 40.4, 48.7, 33.367, 40.367, 48.7, 33.333, 40.333, 48.7, 33.3, 40.3, 48.7, 33.267, 40.267, 48.7, 33.233, 40.233, 48.7, 33.2, 40.2, 48.7, 33.167, 40.167, 48.7, 33.133, 40.133, 48.7, 33.1, 40.1, 48.7, 33.067, 40.067, 48.7, 33.033, 40.033, 48.7, 33, 40, 48.7, 32.967, 39.967, 48.7, 32.933, 39.933, 48.7, 32.9, 39.9, 48.7, 32.867, 39.867, 48.7, 32.833, 39.833, 48.7, 32.8, 39.8, 48.7, 32.767, 39.767, 48.7, 32.733, 39.733, 48.7, 32.7, 39.7, 48.7, 32.667, 39.667, 48.7, 32.633, 39.633, 48.7, 32.6, 39.6, 48.7, 32.567, 39.567, 48.7, 32.533, 39.533, 48.7, 32.5, 39.5, 48.7, 32.467, 39.467, 48.7, 32.433, 39.433, 48.7, 32.4, 39.4, 48.7, 32.367, 39.367, 48.7, 32.333, 39.333, 48.7, 32.3, 39.3, 48.7, 32.267, 39.267, 48.7, 32.233, 39.233, 48.7, 32.2, 39.2, 48.7, 32.167, 39.167, 48.7, 32.133, 39.133, 48.8, 32.1, 39.1, 48.9, 32.067, 39.067, 49, 32.033, 39.033, 49.1, 32, 39, 49.2, 31.967, 38.967, 49.3, 31.933, 38.933, 49.4, 31.9, 38.9, 49.5, 31.867, 38.867, 49.6, 31.833, 38.833, 49.7, 31.8, 38.8, 49.8, 31.767, 38.767, 49.9, 31.733, 38.733, 50, 31.7, 38.7, 50.1, 31.667, 38.667, 50.2, 31.633, 38.633, 50.3, 31.6, 38.6, 50.4, 31.567, 38.567, 50.5, 31.533, 38.533, 50.6, 31.5, 38.5, 50.7, 31.467, 38.467, 50.8, 31.433, 38.433, 50.9, 31.4, 38.4, 51, 31.367, 38.367, 51.1, 31.333, 38.333, 51.2, 31.3, 38.3, 51.3, 31.267, 38.267, 51.4, 31.233, 38.233, 51.5, 31.2, 38.2, 51.6, 31.167, 38.167, 51.7, 31.133, 38.133, 51.8, 31.1, 38.1, 51.9, 31.067, 38.067, 52, 31.033, 38.033, 52.1, 31, 38, 52.2, 30.967, 37.967, 52.3, 30.933, 37.933, 52.4, 30.9, 37.9, 52.5, 30.867, 37.867, 52.6, 30.833, 37.833, 52.7, 30.8, 31, 52.76, 30.767, 30.967, 52.82, 30.733, 30.933, 52.88, 30.7, 30.9, 52.94, 30.667, 30.867, 53, 30.633, 30.833, 53.06, 30.6, 30.8, 53.12, 30.567, 30.767, 53.18, 30.533, 30.733, 53.24, 30.5, 30.7, 53.3, 30.467, 30.667, 53.36, 30.433, 30.633, 53.42, 30.4, 30.6, 53.48, 30.367, 30.567, 53.54, 30.333, 30.533, 53.6, 30.3, 30.5, 53.66, 30.267, 30.467, 53.72, 30.233, 30.433, 53.78, 30.2, 30.4, 53.84, 30.167, 30.367, 53.9, 30.133, 30.333, 53.96, 30.1, 30.3, 54.02, 30.067, 30.267, 54.08, 30.033, 30.233, 54.14, 30, 30.2, 54.2, 29.967, 30.167, 54.26, 29.933, 30.133, 54.32, 29.9, 30.1, 54.38, 29.867, 30.067, 54.44, 29.833, 36.833, 54.5, 29.8, 36.8, 54.5, 29.767, 36.767, 54.5, 29.733, 36.733, 54.5, 29.7, 36.7, 54.5, 29.667, 36.667, 54.5, 29.633, 36.633, 54.5, 29.6, 36.6, 54.5, 29.567, 36.567, 54.5, 29.533, 36.533, 54.5, 29.5, 36.5, 54.5, 29.467, 36.467, 54.5, 29.433, 36.433, 54.5, 29.4, 36.4, 54.5, 29.367, 36.367, 54.5, 29.333, 36.333, 54.5, 29.3, 36.3, 54.5, 29.267, 36.267, 54.5, 29.233, 36.233, 54.5, 29.2, 36.2, 54.5, 29.167, 36.167, 54.5, 29.133, 36.133, 54.5, 29.1, 36.1, 54.5, 29.067, 36.067, 54.5, 29.033, 36.033, 54.5, 29, 36, 54.5, 28.967, 35.967, 54.5, 28.933, 35.933, 54.5, 28.9, 35.9, 54.5, 28.867, 35.867, 54.5, 28.833, 35.833, 54.5, 28.8, 35.8, 54.5, 28.767, 35.767, 54.5, 28.733, 35.733, 54.5, 28.7, 35.7, 54.5, 28.667, 35.667, 54.5, 28.633, 35.633, 54.5, 28.6, 35.6, 54.5, 28.567, 35.567, 54.5, 28.533, 35.533, 54.5, 28.5, 35.5, 54.5, 28.467, 35.467, 54.5, 28.433, 35.433, 54.5, 28.4, 35.4, 54.5, 28.367, 35.367, 54.5, 28.333, 35.333, 54.5, 28.3, 35.3, 54.5, 28.267, 35.267, 54.5, 28.233, 35.233, 54.5, 28.2, 35.2, 54.5, 28.167, 35.167, 54.5, 28.133, 35.133, 54.5, 28.1, 35.1, 54.5, 28.067, 35.067, 54.5, 28.033, 35.033, 54.5, 28, 35, 54.5, 27.967, 34.967, 54.5, 27.933, 34.933, 54.5, 27.9, 34.9, 54.5, 27.867, 34.867, 54.5, 27.833, 34.833, 54.5, 27.8, 34.8, 54.5, 27.767, 34.767, 54.5, 27.733, 34.733, 54.5, 27.7, 34.7, 54.5, 27.667, 34.667, 54.5, 27.633, 34.633, 54.5, 27.6, 34.6, 54.5, 27.567, 34.567, 54.5, 27.533, 34.533, 54.5, 27.5, 34.5, 54.5, 27.467, 34.467, 54.5, 27.433, 34.433, 54.5, 27.4, 34.4, 54.5, 27.367, 34.367, 54.5, 27.333, 34.333, 54.5, 27.3, 34.3, 54.592, 27.267, 34.267, 54.684, 27.233, 34.233, 54.776, 27.2, 34.2, 54.868, 27.167, 34.167, 54.96, 27.133, 34.133, 55.052, 27.1, 34.1, 55.144, 27.067, 34.067, 55.236, 27.033, 34.033, 55.328, 27, 34, 55.42, 26.967, 33.967, 55.512, 26.933, 33.933, 55.604, 26.9, 33.9, 55.696, 26.867, 33.867, 55.788, 26.833, 33.833, 55.88, 26.8, 33.8, 55.972, 26.767, 33.767, 56.064, 26.733, 33.733, 56.156, 26.7, 33.7, 56.248, 26.667, 33.667, 56.34, 26.633, 33.633, 56.432, 26.6, 33.6, 56.524, 26.567, 33.567, 56.616, 26.533, 33.533, 56.708, 26.5, 33.5, 56.8, 26.467, 33.467, 56.892, 26.433, 33.433, 56.984, 26.4, 33.4, 57.076, 26.367, 33.367, 57.168, 26.333, 33.333, 57.26, 26.3, 33.3, 57.352, 26.267, 33.267, 57.444, 26.233, 33.233, 57.536, 26.2, 33.2, 57.628, 26.167, 33.167, 57.72, 26.133, 33.133, 57.812, 26.1, 33.1, 57.904, 26.067, 33.067, 57.996, 26.033, 33.033, 58.088, 26, 33, 58.18, 25.967, 32.967, 58.272, 25.933, 32.933, 58.364, 25.9, 32.9, 58.456, 25.867, 32.867, 58.548, 25.833, 32.833, 58.64, 25.8, 32.8, 58.732, 25.767, 32.767, 58.824, 25.733, 32.733, 58.916, 25.7, 32.7, 59.008, 25.667, 32.667, 59.1, 25.633, 32.633, 59.1, 25.6, 32.6, 59.1, 25.567, 32.567, 59.1, 25.533, 32.533, 59.1, 25.5, 32.5, 59.1, 25.467, 32.467, 59.1, 25.433, 32.433, 59.1, 25.4, 32.4, 59.1, 25.367, 32.367, 59.1, 25.333, 32.333, 59.1, 25.3, 32.3, 59.1, 25.267, 32.267, 59.1, 25.233, 32.233, 59.1, 25.2, 32.2, 59.1, 25.167, 32.167, 59.1, 25.133, 32.133, 59.189, 25.1, 32.1, 59.278, 25.067, 32.067, 59.367, 25.033, 32.033, 59.456, 25, 32, 59.544, 24.967, 31.967, 59.633, 24.933, 31.933, 59.722, 24.9, 31.9, 59.811, 24.867, 31.867, 59.9, 24.833, 31.833, 59.989, 24.8, 31.8, 60.078, 24.767, 31.767, 60.167, 24.733, 31.733, 60.256, 24.7, 31.7, 60.344, 24.667, 31.667, 60.433, 24.633, 31.633, 60.522, 24.6, 31.6, 60.611, 24.567, 31.567, 60.7, 24.533, 31.533, 60.789, 24.5, 31.5, 60.878, 24.467, 31.467, 60.967, 24.433, 31.433, 61.056, 24.4, 31.4, 61.144, 24.367, 31.367, 61.233, 24.333, 31.333, 61.322, 24.3, 31.3, 61.411, 24.267, 31.267, 61.5, 24.233, 31.233, 61.589, 24.2, 31.2, 61.678, 24.167, 31.167, 61.767, 24.133, 31.133, 61.856, 24.1, 31.1, 61.944, 24.067, 31.067, 62.033, 24.033, 31.033, 62.122, 24, 31, 62.211, 23.967, 30.967, 62.3, 23.933, 30.933, 62.389, 23.9, 30.9, 62.478, 23.867, 30.867, 62.567, 23.833, 30.833, 62.656, 23.8, 30.8, 62.744, 23.767, 30.767, 62.833, 23.733, 30.733, 62.922, 23.7, 30.7, 63.011, 23.667, 30.667, 63.1, 23.633, 30.633, 63.1, 23.6, 30.6, 63.1, 23.567, 30.567, 63.1, 23.533, 30.533, 63.1, 23.5, 30.5, 63.1, 23.467, 30.467, 63.1, 23.433, 30.433, 63.1, 23.4, 30.4, 63.1, 23.367, 30.367, 63.1, 23.333, 30.333, 63.1, 23.3, 30.3, 63.1, 23.267, 30.267, 63.1, 23.233, 30.233, 63.1, 23.2, 30.2, 63.1, 23.167, 30.167, 63.1, 23.133, 30.133, 63.1, 23.1, 30.1, 63.1, 23.067, 30.067, 63.1, 23.033, 30.033, 63.1, 23, 30, 63.188, 22.967, 29.967, 63.275, 22.933, 29.933, 63.362, 22.9, 29.9, 63.45, 22.867, 29.867, 63.537, 22.833, 29.833, 63.625, 22.8, 29.8, 63.713, 22.767, 29.767, 63.8, 22.733, 29.733, 63.888, 22.7, 29.7, 63.975, 22.667, 29.667, 64.062, 22.633, 29.633, 64.15, 22.6, 29.6, 64.237, 22.567, 29.567, 64.325, 22.533, 29.533, 64.412, 22.5, 29.5, 64.5)
+summit = 65.3
+
+[node name="Boulder1" parent="Mountain" instance=ExtResource("k17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+route = PackedVector3Array(54.7, 15.7, -178.114, 54.227, 15.59, -176.09, 53.683, 15.369, -174.083, 53.068, 15.149, -172.093, 52.384, 14.929, -170.123, 51.63, 14.708, -168.177, 50.808, 14.488, -166.256, 49.918, 14.268, -164.363, 48.962, 14.047, -162.5, 47.939, 13.827, -160.67, 46.853, 13.607, -158.874, 45.703, 13.386, -157.115, 44.491, 13.166, -155.396, 43.218, 12.946, -153.718, 41.886, 12.725, -152.085, 40.496, 12.505, -150.496, 39.05, 12.285, -148.956, 37.549, 12.064, -147.465, 35.996, 11.844, -146.027, 34.391, 11.624, -144.641, 32.737, 11.403, -143.312, 31.036, 11.183, -142.039, 29.29, 10.963, -140.826, 27.5, 10.742, -139.672, 25.669, 10.522, -138.581, 23.799, 10.302, -137.554, 21.892, 10.081, -136.591, 19.951, 9.861, -135.695, 17.977, 9.641, -134.866, 15.974, 9.42, -134.105, 13.943, 9.2, -133.414, 11.886, 9.2, -132.794)
+period = 6.5
+
+[node name="Note4" type="Label3D" parent="Mountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.886, 13.2, -132.794)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Ком во всю дорогу: прячься в нишах"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Runt6" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, -0.984808, 54.447, 15.8, -182.371)
+
+[node name="Runt7" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, -0.990268, 56.68, 15.8, -184.113)
+
+[node name="Runt8" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, -0.994522, 55.876, 15.8, -186.312)
+
+[node name="Runt9" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, -0.819152, 45.193, 16.595, -226.245)
+
+[node name="Runt10" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.788011, 0, -0.615661, 0, 1, 0, 0.615661, 0, -0.788011, 41.706, 16.936, -227.429)
+
+[node name="Runt11" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.75471, 0, -0.656059, 0, 1, 0, 0.656059, 0, -0.75471, 41.251, 17.277, -230.967)
+
+[node name="Shelf1" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30.25, 18.21, -250.091)
+size = Vector3(17, 1.6, 17)
+color = Color(0.8745, 0.9137, 0.9608, 1)
+form = "cylinder"
+walk = true
+
+[node name="Runt12" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.559193, 0, -0.829038, 0, 1, 0, 0.829038, 0, -0.559193, 30.626, 18.3, -242.353)
+
+[node name="Runt13" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, -0.529919, 30.95, 18.3, -246.832)
+
+[node name="Runt14" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.48481, 0, -0.87462, 0, 1, 0, 0.87462, 0, -0.48481, 29.466, 18.3, -251.07)
+
+[node name="Runt15" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.45399, 0, -0.891007, 0, 1, 0, 0.891007, 0, -0.45399, 25.102, 18.3, -247.653)
+
+[node name="Runt16" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.422618, 0, -0.906308, 0, 1, 0, 0.906308, 0, -0.422618, 24.4, 18.3, -251.259)
+
+[node name="Runt17" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, 26, 18.3, -242.729)
+
+[node name="Shmyakalaec2" parent="Mountain" instance=ExtResource("k7")]
+transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, 28.5, 18.3, -247.06)
+
+[node name="Blower1" parent="Mountain" instance=ExtResource("k18")]
+transform = Transform3D(-0.438371, 0, -0.898794, 0, 1, 0, 0.898794, 0, -0.438371, 26.751, 18.3, -253.498)
+
+[node name="Crate10" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 30.12, 18.2, -236.452)
+
+[node name="Crate11" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, 28.929, 18.2, -237.263)
+
+[node name="Crate12" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, 18.321, 18.2, -242.729)
+
+[node name="Note5" type="Label3D" parent="Mountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.796, 25, -247.851)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "С другой стороны горы — ветер: перебегай от камня к камню"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Wind3" parent="Mountain" instance=ExtResource("k12")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -15.661, 21, -243.279)
+size = Vector3(7.5, 4, 8.0)
+force = 17.0
+on_time = 1.6
+off_time = 2.3
+
+[node name="Wind4" parent="Mountain" instance=ExtResource("k12")]
+transform = Transform3D(0.87462, 0, 0.48481, 0, 1, 0, -0.48481, 0, 0.87462, -28.129, 21, -237.834)
+size = Vector3(7.5, 4, 8.0)
+force = 17.0
+on_time = 1.8
+off_time = 2.3
+
+[node name="Wind5" parent="Mountain" instance=ExtResource("k12")]
+transform = Transform3D(0.71934, 0, 0.694658, 0, 1, 0, -0.694658, 0, 0.71934, -38.659, 21, -229.426)
+size = Vector3(7.5, 4, 8.0)
+force = 17.0
+on_time = 1.6
+off_time = 2.3
+
+[node name="Cover1" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, -0.994522, -8.874, 23.2, -248.392)
+size = Vector3(2.4, 2.4, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Cover2" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.930418, 0, -0.366501, 0, 1, 0, 0.366501, 0, -0.930418, -23.408, 23.2, -244.309)
+size = Vector3(2.4, 2.4, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Cover3" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.803857, 0, -0.594823, 0, 1, 0, 0.594823, 0, -0.803857, -35.824, 23.2, -236.86)
+size = Vector3(2.4, 2.4, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Cover4" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.622515, 0, -0.782608, 0, 1, 0, 0.782608, 0, -0.622515, -45.796, 23.2, -226.541)
+size = Vector3(2.4, 2.4, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Acorn1" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, -52.149, 21.809, -214.382)
+
+[node name="Acorn2" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, -55.421, 22.755, -207.531)
+
+[node name="Icicle5" parent="Mountain" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -55.875, 23.6, -198.524)
+height = 7.0
+
+[node name="Icicles1" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -56, 23.62, -192.5)
+size = Vector2(7, 9.6)
+height = 7.0
+
+[node name="Icicles2" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(-0.982935, 0, -0.183951, 0, 1, 0, 0.183951, 0, -0.982935, -54.748, 23.62, -182.816)
+size = Vector2(7, 9.6)
+height = 7.0
+
+[node name="Icicles3" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(-0.932324, 0, -0.361625, 0, 1, 0, 0.361625, 0, -0.932324, -51.754, 23.62, -173.589)
+size = Vector2(7, 9.6)
+height = 7.0
+
+[node name="Icicles4" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(-0.849893, 0, -0.526956, 0, 1, 0, 0.526956, 0, -0.849893, -47.143, 23.62, -165.13)
+size = Vector2(7, 9.6)
+height = 7.0
+
+[node name="Icicles5" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(-0.738455, 0, -0.674302, 0, 1, 0, 0.674302, 0, -0.738455, -41.094, 23.62, -157.715)
+size = Vector2(7, 9.6)
+height = 7.0
+
+[node name="CaveRoof0" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, -0.990268, -56.739, 34.2, -200.052)
+size = Vector3(11.5, 1.6, 9.2)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CavePost0" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, -0.990268, -60.601, 32.6, -200.595)
+size = Vector3(1.6, 12, 1.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CaveRoof1" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.999848, 0, -0.0174524, 0, 1, 0, 0.0174524, 0, -0.999848, -56.958, 34.2, -191.558)
+size = Vector3(11.5, 1.6, 9.2)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CavePost1" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.999848, 0, -0.0174524, 0, 1, 0, 0.0174524, 0, -0.999848, -60.858, 32.6, -191.49)
+size = Vector3(1.6, 12, 1.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CaveRoof2" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, -0.984808, -55.851, 34.2, -183.181)
+size = Vector3(11.5, 1.6, 9.2)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CavePost2" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, -0.984808, -59.692, 32.6, -182.504)
+size = Vector3(1.6, 12, 1.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CaveRoof3" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.945519, 0, -0.325568, 0, 1, 0, 0.325568, 0, -0.945519, -53.459, 34.2, -175.126)
+size = Vector3(11.5, 1.6, 9.2)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CavePost3" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.945519, 0, -0.325568, 0, 1, 0, 0.325568, 0, -0.945519, -57.147, 32.6, -173.856)
+size = Vector3(1.6, 12, 1.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CaveRoof4" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, -0.882948, -49.855, 34.2, -167.587)
+size = Vector3(11.5, 1.6, 9.2)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CavePost4" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, -0.882948, -53.299, 32.6, -165.756)
+size = Vector3(1.6, 12, 1.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CaveRoof5" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.798636, 0, -0.601815, 0, 1, 0, 0.601815, 0, -0.798636, -45.141, 34.2, -160.744)
+size = Vector3(11.5, 1.6, 9.2)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CavePost5" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.798636, 0, -0.601815, 0, 1, 0, 0.601815, 0, -0.798636, -48.256, 32.6, -158.397)
+size = Vector3(1.6, 12, 1.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CaveRoof6" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.694658, 0, -0.71934, 0, 1, 0, 0.71934, 0, -0.694658, -39.446, 34.2, -154.759)
+size = Vector3(11.5, 1.6, 9.2)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="CavePost6" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.694658, 0, -0.71934, 0, 1, 0, 0.71934, 0, -0.694658, -42.156, 32.6, -151.953)
+size = Vector3(1.6, 12, 1.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Runt18" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -28.5, 24.604, -148.333)
+
+[node name="Runt19" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.45399, 0, 0.891007, 0, 1, 0, -0.891007, 0, 0.45399, -26.789, 24.943, -145.811)
+
+[node name="Runt20" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.406737, 0, 0.913545, 0, 1, 0, -0.913545, 0, 0.406737, -23.052, 25.283, -147.462)
+
+[node name="AltarA" parent="Mountain" instance=ExtResource("k10")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -9.717, 26.2, -144.703)
+checkpoint_id = &"level_05_shelf"
+
+[node name="Needle1" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.838, 26.8, -128.978)
+size = Vector3(6, 16, 6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+form = "cylinder"
+
+[node name="ChestA" parent="Mountain" instance=ExtResource("k11")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, -18.838, 26.8, -128.978)
+persistent_id = &"level_05_needle_chest"
+
+[node name="Runt21" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, -0.207912, 7.52, 27.466, -143.006)
+
+[node name="Runt22" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, -0.258819, 9.553, 27.757, -145.653)
+
+[node name="Runt23" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.309017, 0, 0.951057, 0, 1, 0, -0.951057, 0, -0.309017, 12.574, 28.049, -144.567)
+
+[node name="Runt24" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.358368, 0, 0.93358, 0, 1, 0, -0.93358, 0, -0.358368, 14.309, 28.34, -147.408)
+
+[node name="StoneA0" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.109, 30.103, -155.301)
+size = Vector3(2.8, 14, 2.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+form = "cylinder"
+
+[node name="StoneA1" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.076, 30.727, -160.917)
+size = Vector3(2.8, 14, 2.8)
+color = Color(0.6235, 0.8157, 0.9176, 1)
+form = "cylinder"
+
+[node name="StoneA2" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.439, 31.333, -164.184)
+size = Vector3(2.8, 14, 2.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+form = "cylinder"
+
+[node name="StoneA3" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.953, 31.853, -169.245)
+size = Vector3(2.8, 14, 2.8)
+color = Color(0.6235, 0.8157, 0.9176, 1)
+form = "cylinder"
+
+[node name="Spikes2" parent="Mountain" instance=ExtResource("k9")]
+transform = Transform3D(0.999848, 0, -0.0174524, 0, 1, 0, 0.0174524, 0, 0.999848, 44.026, 34.2, -191.679)
+size = Vector2(7, 2.6)
+period = 2.6
+
+[node name="Spinner1" parent="Mountain" instance=ExtResource("k21")]
+transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, 43.544, 34.2, -197.392)
+length = 3.6
+speed = 95.0
+
+[node name="Spikes3" parent="Mountain" instance=ExtResource("k9")]
+transform = Transform3D(0.97437, 0, 0.224951, 0, 1, 0, -0.224951, 0, 0.97437, 42.373, 34.2, -202.975)
+size = Vector2(7, 2.6)
+period = 2.6
+delay = 1.3
+
+[node name="Shelf2" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44.544, 34.21, -221.067)
+size = Vector3(17, 1.6, 17)
+color = Color(0.8745, 0.9137, 0.9608, 1)
+form = "cylinder"
+walk = true
+
+[node name="Runt25" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, -0.906308, 41.56, 34.3, -213.279)
+
+[node name="Runt26" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.891007, 0, -0.45399, 0, 1, 0, 0.45399, 0, -0.891007, 44.312, 34.3, -216.607)
+
+[node name="Runt27" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 46.363, 34.3, -221)
+
+[node name="Runt28" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.838671, 0, -0.544639, 0, 1, 0, 0.544639, 0, -0.838671, 42.204, 34.3, -221.856)
+
+[node name="Runt29" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, -0.809017, 38.098, 34.3, -222.359)
+
+[node name="Runt30" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.87462, 0, -0.48481, 0, 1, 0, 0.48481, 0, -0.87462, 37.262, 34.3, -214.817)
+
+[node name="Runt31" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.829038, 0, -0.559193, 0, 1, 0, 0.559193, 0, -0.829038, 35.025, 34.3, -218.148)
+
+[node name="Gogo1" parent="Mountain" instance=ExtResource("k22")]
+transform = Transform3D(-0.857167, 0, -0.515038, 0, 1, 0, 0.515038, 0, -0.857167, 40.687, 34.3, -218.75)
+
+[node name="Acorn3" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(-0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, -0.882948, 45.621, 34.3, -218.352)
+
+[node name="Acorn4" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(-0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, -0.819152, 41.917, 34.3, -223.951)
+
+[node name="Crate13" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 37.858, 34.2, -209.008)
+
+[node name="Crate14" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, 31.305, 34.2, -219.302)
+
+[node name="Crate15" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, 30.297, 34.2, -220.44)
+
+[node name="SaveTurn2" parent="Mountain" instance=ExtResource("k23")]
+transform = Transform3D(-0.694658, 0, -0.71934, 0, 1, 0, 0.71934, 0, -0.694658, 28.584, 34.579, -225.206)
+checkpoint_id = &"level_05_turn2"
+
+[node name="Swing1" parent="Mountain" instance=ExtResource("k24")]
+transform = Transform3D(0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, 0.052336, -0.692, 37.8, -236.54)
+swing = 36.0
+period = 2.6
+delay = 0.0
+
+[node name="Swing2" parent="Mountain" instance=ExtResource("k24")]
+transform = Transform3D(-0.156434, 0, 0.987688, 0, 1, 0, -0.987688, 0, -0.156434, -9.836, 37.8, -235.662)
+swing = 36.0
+period = 2.6
+delay = 0.65
+
+[node name="Swing3" parent="Mountain" instance=ExtResource("k24")]
+transform = Transform3D(-0.358368, 0, 0.93358, 0, 1, 0, -0.93358, 0, -0.358368, -18.517, 37.8, -232.924)
+swing = 36.0
+period = 2.6
+delay = 1.3
+
+[node name="Boulder2" parent="Mountain" instance=ExtResource("k17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+route = PackedVector3Array(-42.887, 43.3, -184.747, -43.199, 43.213, -186.133, -43.463, 43.038, -187.532, -43.678, 42.863, -188.941, -43.844, 42.689, -190.359, -43.96, 42.514, -191.785, -44.027, 42.34, -193.216, -44.044, 42.165, -194.651, -44.01, 41.99, -196.088, -43.926, 41.816, -197.525, -43.792, 41.641, -198.961, -43.607, 41.467, -200.393, -43.371, 41.292, -201.82, -43.086, 41.117, -203.241, -42.75, 40.943, -204.653, -42.365, 40.768, -206.054, -41.93, 40.594, -207.444, -41.446, 40.419, -208.82, -40.914, 40.244, -210.18, -40.333, 40.07, -211.522, -39.705, 39.895, -212.846, -39.03, 39.721, -214.149, -38.308, 39.546, -215.429, -37.541, 39.371, -216.686, -36.729, 39.197, -217.917, -35.873, 39.022, -219.12, -34.975, 38.848, -220.295, -34.034, 38.673, -221.439, -33.052, 38.498, -222.552, -32.03, 38.324, -223.631, -30.97, 38.149, -224.676, -29.872, 37.975, -225.684, -28.738, 37.8, -226.655, -27.568, 37.8, -227.587)
+period = 5.0
+speed = 10.5
+
+[node name="Runt32" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.788011, 0, 0.615661, 0, 1, 0, -0.615661, 0, 0.788011, -34.31, 43.657, -168.038)
+
+[node name="Runt33" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, 0.743145, -33.543, 44, -164.999)
+
+[node name="Runt34" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.694658, 0, 0.71934, 0, 1, 0, -0.71934, 0, 0.694658, -29.374, 44.343, -165.189)
+
+[node name="Runt35" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, -28.283, 44.686, -162.369)
+
+[node name="AltarB" parent="Mountain" instance=ExtResource("k10")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -10.568, 46.3, -156.895)
+checkpoint_id = &"level_05_turn3"
+
+[node name="Needle2" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.561, 46.9, -139.591)
+size = Vector3(6, 14, 6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+form = "cylinder"
+
+[node name="FindTeapot" parent="Mountain" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.561, 47.5, -139.591)
+find_id = &"find_frozen_teapot"
+
+[node name="Note6" type="Label3D" parent="Mountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.561, 49.7, -139.591)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Кто-то сидел тут с чайником"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Runt36" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.139173, 0, 0.990268, 0, 1, 0, -0.990268, 0, -0.139173, 2.391, 47.168, -154.144)
+
+[node name="Runt37" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, -0.207912, 4.61, 47.552, -156.7)
+
+[node name="Runt38" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.275637, 0, 0.961262, 0, 1, 0, -0.961262, 0, -0.275637, 7.603, 47.936, -155.523)
+
+[node name="Icicles6" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.529919, 16.572, 48.72, -161.179)
+size = Vector2(7, 9.6)
+height = 7.0
+period = 1.6
+
+[node name="Icicles7" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(0.73373, 0, -0.679441, 0, 1, 0, 0.679441, 0, 0.73373, 23.727, 48.72, -167.75)
+size = Vector2(7, 9.6)
+height = 7.0
+period = 1.6
+
+[node name="Icicles8" parent="Mountain" instance=ExtResource("k20")]
+transform = Transform3D(0.886204, 0, -0.463296, 0, 1, 0, 0.463296, 0, 0.886204, 28.832, 48.72, -175.858)
+size = Vector2(7, 9.6)
+height = 7.0
+period = 1.6
+
+[node name="Blower2" parent="Mountain" instance=ExtResource("k18")]
+transform = Transform3D(-0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, -0.927184, 30.131, 48.8, -179.114)
+
+[node name="Acorn5" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(-0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, -0.999391, 32.045, 50.6, -191.276)
+
+[node name="Acorn6" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(-0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, -0.997564, 33.278, 51.2, -195.037)
+
+[node name="Acorn7" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(-0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, -0.984808, 29.663, 51.8, -198.259)
+
+[node name="StoneB0" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.248, 53.09, -208.08)
+size = Vector3(2.8, 14, 2.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+form = "cylinder"
+
+[node name="StoneB1" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.895, 53.6, -211.332)
+size = Vector3(2.8, 14, 2.8)
+color = Color(0.6235, 0.8157, 0.9176, 1)
+form = "cylinder"
+
+[node name="StoneB2" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.917, 54.11, -216.145)
+size = Vector3(2.8, 14, 2.8)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+form = "cylinder"
+
+[node name="Icicle6" parent="Mountain" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.895, 53.6, -211.332)
+height = 6.0
+respawn = 2.0
+
+[node name="Shelf3" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.249, 54.51, -230.279)
+size = Vector3(17, 1.6, 17)
+color = Color(0.8745, 0.9137, 0.9608, 1)
+form = "cylinder"
+walk = true
+
+[node name="Runt39" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.559193, 0, -0.829038, 0, 1, 0, 0.829038, 0, -0.559193, 17.206, 54.6, -222.456)
+
+[node name="Runt40" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.515038, 0, -0.857167, 0, 1, 0, 0.857167, 0, -0.515038, 17.619, 54.6, -226.815)
+
+[node name="Runt41" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.469472, 0, -0.882948, 0, 1, 0, 0.882948, 0, -0.469472, 17.625, 54.6, -231.291)
+
+[node name="Runt42" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.406737, 0, -0.913545, 0, 1, 0, 0.913545, 0, -0.406737, 13.595, 54.6, -229.773)
+
+[node name="Runt43" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.358368, 0, -0.93358, 0, 1, 0, 0.93358, 0, -0.358368, 10.152, 54.6, -226.762)
+
+[node name="Runt44" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(-0.45399, 0, -0.891007, 0, 1, 0, 0.891007, 0, -0.45399, 11.936, 54.6, -221.814)
+
+[node name="Armored1" parent="Mountain" instance=ExtResource("k25")]
+transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, 16, 54.6, -225.409)
+
+[node name="Armored2" parent="Mountain" instance=ExtResource("k25")]
+transform = Transform3D(-0.390731, 0, -0.920505, 0, 1, 0, 0.920505, 0, -0.390731, 11.757, 54.6, -227.264)
+
+[node name="Shmyakalaec3" parent="Mountain" instance=ExtResource("k7")]
+transform = Transform3D(-0.45399, 0, -0.891007, 0, 1, 0, 0.891007, 0, -0.45399, 15.568, 54.6, -228.942)
+
+[node name="Crate16" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 15.676, 54.5, -217.284)
+
+[node name="Crate17" parent="Mountain" instance=ExtResource("k2")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, 5.878, 54.5, -221.54)
+
+[node name="Wind6" parent="Mountain" instance=ExtResource("k12")]
+transform = Transform3D(0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.997564, -0.982, 54.5, -221.363)
+size = Vector3(7.5, 4, 8.0)
+force = 17.0
+on_time = 1.7
+off_time = 2.1
+
+[node name="Cover5" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, -0.990268, -7.472, 56.7, -224.321)
+size = Vector3(2.4, 2.4, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Wind7" parent="Mountain" instance=ExtResource("k12")]
+transform = Transform3D(0.93358, 0, 0.358368, 0, 1, 0, -0.358368, 0, 0.93358, -13.07, 54.5, -218.734)
+size = Vector3(7.5, 4, 8.0)
+force = 17.0
+on_time = 1.7
+off_time = 2.1
+
+[node name="Cover6" parent="Mountain" instance=ExtResource("k1")]
+transform = Transform3D(-0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, -0.848048, -19.604, 56.7, -219.072)
+size = Vector3(2.4, 2.4, 1.6)
+color = Color(0.5294, 0.5686, 0.7098, 1)
+
+[node name="Runt45" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, -27.003, 55.98, -212.641)
+
+[node name="Runt46" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, -26.892, 56.44, -209.229)
+
+[node name="Runt47" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -29.847, 56.9, -208)
+
+[node name="Runt48" parent="Mountain" instance=ExtResource("k6")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -29.132, 57.36, -204.685)
+
+[node name="Gogo2" parent="Mountain" instance=ExtResource("k22")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -31.495, 58.28, -200.135)
+
+[node name="Swing4" parent="Mountain" instance=ExtResource("k24")]
+transform = Transform3D(-0.999848, 0, 0.0174524, 0, 1, 0, -0.0174524, 0, -0.999848, -32.029, 59.1, -193.007)
+swing = 36.0
+period = 2.4
+
+[node name="Spikes4" parent="Mountain" instance=ExtResource("k9")]
+transform = Transform3D(-0.992546, 0, -0.121869, 0, 1, 0, 0.121869, 0, -0.992546, -31.552, 59.1, -188.994)
+size = Vector2(7, 2.6)
+period = 2.4
+
+[node name="Acorn8" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, -29.434, 60.533, -180.174)
+
+[node name="Acorn9" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, -25.841, 61.156, -178.228)
+
+[node name="Acorn10" parent="Mountain" instance=ExtResource("k19")]
+transform = Transform3D(0.777146, 0, 0.62932, 0, 1, 0, -0.62932, 0, 0.777146, -24.527, 61.778, -175.068)
+
+[node name="AltarC" parent="Mountain" instance=ExtResource("k10")]
+transform = Transform3D(0.898794, 0, -0.438371, 0, 1, 0, 0.438371, 0, 0.898794, -13.901, 63.1, -170.15)
+checkpoint_id = &"level_05_before_arena"
+
+[node name="Vabo7" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.34, 10.681, -137.832)
+
+[node name="Vabo8" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 41.469, 13.105, -149.557)
+
+[node name="Vabo9" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 51.135, 15.529, -170.628)
+
+[node name="Vabo10" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 57.341, 16.3, -192.5)
+
+[node name="Vabo11" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39.342, 18.118, -233.389)
+
+[node name="Vabo12" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.565, 18.8, -243.181)
+
+[node name="Vabo13" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.997, 20.816, -249.848)
+
+[node name="Vabo14" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.477, 21.6, -243.265)
+
+[node name="Vabo15" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -40.407, 21.6, -234.044)
+
+[node name="Vabo16" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -50.249, 22.073, -215.545)
+
+[node name="Vabo17" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -57.291, 24.2, -196.296)
+
+[node name="Vabo18" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -51.615, 24.2, -176.704)
+
+[node name="Vabo19" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -43.557, 24.2, -158.469)
+
+[node name="Vabo20" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.316, 25.33, -148.649)
+
+[node name="Vabo21" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.379, 26.8, -141.32)
+
+[node name="Vabo22" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.289, 28.354, -146.156)
+
+[node name="Vabo23" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 45.027, 34.5, -185.75)
+
+[node name="Vabo24" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40.962, 34.8, -203.461)
+
+[node name="Vabo25" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 35.038, 34.8, -220.136)
+
+[node name="Vabo26" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.241, 36.316, -229.693)
+
+[node name="Vabo27" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.907, 38.4, -237.343)
+
+[node name="Vabo28" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.817, 38.4, -233.98)
+
+[node name="Vabo29" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.634, 38.4, -229.021)
+
+[node name="Vabo30" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -36.954, 40.059, -215.402)
+
+[node name="Vabo31" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44.639, 41.979, -201.351)
+
+[node name="Vabo32" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -41.906, 43.9, -185.64)
+
+[node name="Vabo33" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -37.843, 43.9, -170.728)
+
+[node name="Vabo34" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25.369, 45.529, -161.712)
+
+[node name="Vabo35" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.581, 46.9, -154.075)
+
+[node name="Vabo36" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.095, 47.668, -156.249)
+
+[node name="Vabo37" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.059, 49.3, -159.489)
+
+[node name="Vabo38" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24.705, 49.3, -170.855)
+
+[node name="Vabo39" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.214, 49.7, -182.403)
+
+[node name="Vabo40" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30.525, 51.9, -196.024)
+
+[node name="Vabo41" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.737, 55.1, -217.213)
+
+[node name="Vabo42" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.402, 55.1, -224.515)
+
+[node name="Vabo43" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.149, 55.1, -223.238)
+
+[node name="Vabo44" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17.106, 55.1, -221.421)
+
+[node name="Vabo45" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24.823, 56.296, -212.149)
+
+[node name="Vabo46" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -31.841, 58.32, -202.997)
+
+[node name="Vabo47" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30.901, 59.7, -191.526)
+
+[node name="Vabo48" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.68, 60.944, -180.621)
+
+[node name="Vabo49" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.389, 62.9, -173.458)
+
+[node name="Vabo50" parent="Mountain" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.384, 63.7, -166.8)
+
+[node name="Arena" parent="Summit" instance=ExtResource("k26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 65.3, -192.5)
+persistent_id = &"level_05_arena"
+exit_path = NodePath("../Exit")
+
+[node name="Exit" parent="Summit" instance=ExtResource("k27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 65.3, -217.3)
+persistent_id = &"level_05_complete"
+next_level_path = "res://levels/Hub.tscn"
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0

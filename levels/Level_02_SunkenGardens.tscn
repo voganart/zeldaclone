@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/level_02_sunken_gardens.gd" id="1_qtl4c"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="occ_cut"]
+[ext_resource type="Script" path="res://common/utils/roof_cut.gd" id="roof_cut"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_rswhg"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Island_Start.tscn" id="3_rp1a7"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Stone_Arch.tscn" id="4_f862c"]
@@ -31,10 +33,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Island_Gate.tscn" id="29_ti80e"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Bridge_Pier.tscn" id="30_ybgk5"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Island_Arena.tscn" id="31_d6h8r"]
-[ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Conservatory.tscn" id="32_bq8ac"]
-[ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Boss_Dais.tscn" id="33_i3sfr"]
-[ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Withered_Heart.tscn" id="34_a68s3"]
 [ext_resource type="PackedScene" path="res://entities/interactive/LevelExit/LevelExit.tscn" id="35_ukfh1"]
+[ext_resource type="PackedScene" path="res://levels/components/FlowerHall/FlowerHall.tscn" id="99_flower"]
 [ext_resource type="PackedScene" path="res://levels/components/BattleArena/BattleArena.tscn" id="36_nmwwa"]
 [ext_resource type="PackedScene" path="res://entities/enemies/enemy.tscn" id="37_2qrj7"]
 [ext_resource type="PackedScene" path="res://entities/enemies/spawners/EnemyPortal.tscn" id="38_0kagh"]
@@ -85,6 +85,10 @@
 [ext_resource type="Script" path="res://entities/interactive/Chest_1/chest_loot_entry.gd" id="83_p5jan"]
 [ext_resource type="PackedScene" path="res://entities/PickupItems/VaboPickup/VaboPickup.tscn" id="84_1tfd0"]
 [ext_resource type="PackedScene" path="res://levels/components/EnemyZone/EnemyZone.tscn" id="90_zone"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_bubulaec.tscn" id="g_bubulaec"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_armored_gogolaec.tscn" id="g_armored_gogolaec"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_shmyakalaec.tscn" id="g_shmyakalaec"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_vyukolaec.tscn" id="g_vyukolaec"]
 [ext_resource type="PackedScene" path="res://levels/components/PiranhaWater/PiranhaWater.tscn" id="91_piranha"]
 [ext_resource type="ConcavePolygonShape3D" path="res://assets/models/environment/rocks-meshes/rocks_Cube_003_shape.res" id="shape_rock_003"]
 [ext_resource type="ConcavePolygonShape3D" path="res://assets/models/environment/rocks-meshes/rocks_Cube_005_shape.res" id="shape_rock_005"]
@@ -97,6 +101,12 @@
 [ext_resource type="PackedScene" path="res://levels/components/LotusPuzzle/LotusCrystal.tscn" id="lotus_crystal"]
 [ext_resource type="PackedScene" path="res://levels/components/LotusPuzzle/LotusBud.tscn" id="lotus_bud"]
 [ext_resource type="Material" path="res://levels/components/LotusPuzzle/beam.tres" id="lotus_beam"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Find/Find.tscn" id="extra_find"]
+[ext_resource type="PackedScene" path="res://entities/interactive/WoodenCrate/WoodenCrate.tscn" id="extra_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/sunken_gardens/Column_Full.tscn" id="extra_column"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/ruins/Rubble.tscn" id="extra_rubble"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/ruins/Pillar_Broken.tscn" id="extra_stub"]
+[ext_resource type="PackedScene" path="res://entities/npc/guinea_pig/digger_pig.tscn" id="pig_digger"]
 
 [sub_resource type="SphereMesh" id="lotus_spot"]
 radius = 0.16
@@ -1228,9 +1238,6 @@ transform = Transform3D(-4.8082526e-08, 0, 1.1, 0, 1.1, 0, -1.1, 0, -4.8082526e-
 [node name="Tree1_teal2" parent="Zone_Planters/Navigation/Props" unique_id=837014015 instance=ExtResource("5_nkj57")]
 transform = Transform3D(0.9355673, 0, 0.16496576, 0, 0.95, 0, -0.16496576, 0, 0.9355673, -26.732851, 1.1702454, -18.547337)
 
-[node name="Greenhouse_Bay_Broken" parent="Zone_Planters/Navigation/Props" unique_id=817150600 instance=ExtResource("22_ob5ek")]
-transform = Transform3D(0.19845892, 0, 0.69210845, 0, 0.72, 0, -0.69210845, 0, 0.19845892, -20.932852, 1.1364396, -34.14734)
-
 [node name="Bush1_teal" parent="Zone_Planters/Navigation/Props" unique_id=255798975 instance=ExtResource("10_b40x4")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -30.332851, 1.158664, -30.147337)
 
@@ -1609,29 +1616,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.405704, 0, -91.51432)
 
 [node name="Props" type="Node3D" parent="Zone_Arena/Navigation" unique_id=1625750673]
 
-[node name="Conservatory" parent="Zone_Arena/Navigation/Props" unique_id=515882538 instance=ExtResource("32_bq8ac")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.405704, 1.5597851, -102.01432)
-
-[node name="Boss_Dais" parent="Zone_Arena/Navigation/Props" unique_id=193147439 instance=ExtResource("33_i3sfr")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.405704, 1.553901, -101.01432)
-
-[node name="Withered_Heart" parent="Zone_Arena/Navigation/Props" unique_id=1012320462 instance=ExtResource("34_a68s3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.405704, 1.5413373, -107.51432)
-
-[node name="Greenhouse_Bay_Broken" parent="Zone_Arena/Navigation/Props" unique_id=765301279 instance=ExtResource("22_ob5ek")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 49.005703, 1.579303, -102.01432)
-
-[node name="Greenhouse_Bay" parent="Zone_Arena/Navigation/Props" unique_id=407748711 instance=ExtResource("25_25450")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 45.005703, 1.5259011, -102.01432)
-
 [node name="Greenhouse_Front" parent="Zone_Arena/Navigation/Props" unique_id=1651347347 instance=ExtResource("26_2x0ah")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 41.005703, 1.508714, -102.01432)
-
-[node name="Greenhouse_Bay2" parent="Zone_Arena/Navigation/Props" unique_id=1282793323 instance=ExtResource("25_25450")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 65.8057, 1.5194886, -102.01432)
-
-[node name="Greenhouse_Bay_Broken2" parent="Zone_Arena/Navigation/Props" unique_id=947016887 instance=ExtResource("22_ob5ek")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 69.8057, 1.5868981, -102.01432)
 
 [node name="Greenhouse_Front2" parent="Zone_Arena/Navigation/Props" unique_id=1699459328 instance=ExtResource("26_2x0ah")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 73.8057, 1.5118477, -102.01432)
@@ -1755,14 +1741,20 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 2
 cast_shadow = 0
 mesh = SubResource("QuadMesh_ntd46")
 
-[node name="BattleArena" parent="Zone_Arena" unique_id=870763815 node_paths=PackedStringArray("reward_node") instance=ExtResource("36_nmwwa")]
+[node name="FlowerHall" parent="Zone_Arena" node_paths=PackedStringArray("arena", "exit_gate", "plants") instance=ExtResource("99_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.405704, 1.6, -108.4)
+arena = NodePath("../BattleArena")
+exit_gate = NodePath("../ExitGate")
+level_done = &"level_02_complete"
+plants = NodePath("../Plants")
+
+[node name="BattleArena" parent="Zone_Arena" unique_id=870763815 instance=ExtResource("36_nmwwa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.405704, 1.6255888, -84.51432)
 enemy_scene_to_spawn = ExtResource("37_2qrj7")
 portal_scene = ExtResource("38_0kagh")
 waves = Array[int]([3, 4, 4])
 max_active_enemies = 3
 wave_enemy_scenes = Array[PackedScene]([ExtResource("39_uct6t"), ExtResource("39_uct6t"), ExtResource("37_2qrj7")])
-reward_node = NodePath("../ExitGate")
 persistent_id = &"level_02_arena"
 
 [node name="Dressing" parent="Zone_Arena/BattleArena" index="2"]
@@ -2910,7 +2902,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.332851, 1.2838222, -26.74
 [node name="Enemy_Planters2" parent="Enemies" unique_id=127182925 instance=ExtResource("39_uct6t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.13285, 1.3484567, -24.547337)
 
-[node name="Enemy_Greenhouse" parent="Enemies" unique_id=603658574 instance=ExtResource("39_uct6t")]
+[node name="Enemy_Greenhouse" parent="Enemies" unique_id=603658574 instance=ExtResource("g_bubulaec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.318886, 1.5451405, -58.35293)
 
 [node name="Enemy_Greenhouse2" parent="Enemies" unique_id=715483146 instance=ExtResource("39_uct6t")]
@@ -2919,22 +2911,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.218887, 1.5485402, -63.15
 [node name="Enemy_Columns" parent="Enemies" unique_id=1584639899 instance=ExtResource("39_uct6t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8035667, 1.2870691, -72.563324)
 
-[node name="Enemy_Columns2" parent="Enemies" unique_id=1756653858 instance=ExtResource("37_2qrj7")]
+[node name="Enemy_Columns2" parent="Enemies" unique_id=1756653858 instance=ExtResource("g_armored_gogolaec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9964334, 1.2976564, -76.76333)
 
-[node name="Enemy_Planters3" parent="Enemies" instance=ExtResource("39_uct6t")]
+[node name="Enemy_Planters3" parent="Enemies" instance=ExtResource("g_bubulaec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 1.4, -22)
 
-[node name="Enemy_Planters4" parent="Enemies" instance=ExtResource("39_uct6t")]
+[node name="Enemy_Planters4" parent="Enemies" instance=ExtResource("g_vyukolaec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.4, -32)
 
-[node name="Enemy_Greenhouse3" parent="Enemies" instance=ExtResource("39_uct6t")]
+[node name="Enemy_Greenhouse3" parent="Enemies" instance=ExtResource("g_shmyakalaec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 1.6, -67)
 
-[node name="Enemy_Columns3" parent="Enemies" instance=ExtResource("39_uct6t")]
+[node name="Enemy_Columns3" parent="Enemies" instance=ExtResource("g_vyukolaec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.4, -71)
 
-[node name="Enemy_Columns4" parent="Enemies" instance=ExtResource("39_uct6t")]
+[node name="Enemy_Columns4" parent="Enemies" instance=ExtResource("g_shmyakalaec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.4, -79)
 
 [node name="Collectables" type="Node3D" parent="." unique_id=1941814768]
@@ -3088,6 +3080,93 @@ physics_interpolation_mode = 2
 cast_shadow = 0
 mesh = SubResource("lotus_spot")
 surface_material_override/0 = ExtResource("lotus_beam")
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("occ_cut")
+behind = 0.0
+whole_level = true
+
+[node name="GreenhouseRoof" type="Node3D" parent="Zone_Greenhouse" node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.32, 1.35, -59.95)
+script = ExtResource("roof_cut")
+size = Vector3(7.4, 6, 16.4)
+roofs = [NodePath("../Navigation/Props/Greenhouse_End"), NodePath("../Navigation/Props/Greenhouse_Bay"), NodePath("../Navigation/Props/Greenhouse_Bay2"), NodePath("../Navigation/Props/Greenhouse_Bay_Broken"), NodePath("../Navigation/Props/Greenhouse_Bay3"), NodePath("../Navigation/Props/Greenhouse_Front")]
+
+[node name="Extras" type="Node3D" parent="."]
+
+[node name="find_bottle_letter" parent="Extras" instance=ExtResource("extra_find")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 2.13, 1.5)
+find_id = &"find_bottle_letter"
+
+[node name="find_watering_can" parent="Extras" instance=ExtResource("extra_find")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.6, 2.11, -30)
+find_id = &"find_watering_can"
+
+[node name="find_rubber_boot" parent="Extras" instance=ExtResource("extra_find")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.6, 2.72, -66)
+find_id = &"find_rubber_boot"
+
+[node name="CrateStart1" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, -0.8, 1.26, 6.1)
+
+[node name="CrateStart2" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 0.5, 1.28, 6.5)
+
+[node name="CratePlanters1" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, -17.8, 1.31, -32.6)
+
+[node name="CratePlanters2" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -16.3, 1.53, -31.9)
+
+[node name="CratePlanters3" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, -17.3, 1.38, -30.6)
+
+[node name="CrateGreenhouse1" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 1.48, -52.1)
+
+[node name="CrateGreenhouse2" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -28.8, 1.45, -53.7)
+
+[node name="CrateGreenhouse3" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -30, 1.47, -53.2)
+
+[node name="CrateColumns1" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -8, 1.25, -70)
+
+[node name="CrateColumns2" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, -7, 1.24, -68.8)
+
+[node name="CrateGate1" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.45, -87.2)
+
+[node name="CrateGate2" parent="Extras" instance=ExtResource("extra_crate")]
+transform = Transform3D(0.8829, 0, 0.4695, 0, 1, 0, -0.4695, 0, 0.8829, 21.3, 1.45, -87.5)
+
+[node name="FallenColumn" parent="Extras" instance=ExtResource("extra_column")]
+transform = Transform3D(0, -0.495, 0.495, 0.7, 0, 0, 0, 0.495, 0.495, 1.2889, 1.73, -3.6889)
+
+[node name="RubbleGreenhouse" parent="Extras" instance=ExtResource("extra_rubble")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -33.4, 1.43, -48)
+
+[node name="PillarGate" parent="Extras" instance=ExtResource("extra_stub")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 19.6, 1.42, -84.2)
+
+[node name="DiggerPig" parent="." instance=ExtResource("pig_digger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 1.4, -55)
+persistent_id = &"level_02_pig"
+coat = 3
+
+[node name="Trail1" type="Marker3D" parent="DiggerPig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="Trail2" type="Marker3D" parent="DiggerPig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, -11.5)
+
+[node name="Trail3" type="Marker3D" parent="DiggerPig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -15.3)
+
+[node name="Trail4" type="Marker3D" parent="DiggerPig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -16)
 
 [editable path="Zone_Arena/BattleArena"]
 [editable path="EnvironmentSystem"]

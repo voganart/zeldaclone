@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/test_level/hammer_test.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/Block.tscn" id="k0"]
+[ext_resource type="PackedScene" path="res://entities/interactive/WoodenCrate/WoodenCrate.tscn" id="k1"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="k2"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy.tscn" id="k3"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_armored_gogolaec.tscn" id="k4"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k5"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.3529, 0.498, 0.6902, 1)
+sky_horizon_color = Color(0.8471, 0.8863, 0.9098, 1)
+ground_bottom_color = Color(0.3529, 0.498, 0.6902, 1)
+ground_horizon_color = Color(0.8471, 0.8863, 0.9098, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="look"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7216, 0.7686, 0.8471, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.7843, 0.8392, 0.8784, 1)
+fog_density = 0.002
+fog_sky_affect = 0.0
+
+[node name="HammerTest" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("level")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0.1, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("look")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368687, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 20, 0)
+light_color = Color(1, 0.9412, 0.8471, 1)
+light_energy = 1.1
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("k5")
+whole_level = true
+
+[node name="Yard" type="Node3D" parent="."]
+
+[node name="Crates" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Marks" type="Node3D" parent="."]
+
+[node name="Floor" parent="Yard" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -15)
+size = Vector3(26, 1.5, 38)
+color = Color(0.5529, 0.5843, 0.6392, 1)
+walk = true
+
+[node name="WallLeft" parent="Yard" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.5, 2.5, -15)
+size = Vector3(1, 4, 38)
+color = Color(0.4353, 0.4667, 0.5294, 1)
+
+[node name="WallRight" parent="Yard" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13.5, 2.5, -15)
+size = Vector3(1, 4, 38)
+color = Color(0.4353, 0.4667, 0.5294, 1)
+
+[node name="WallEnd" parent="Yard" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2.5, -34.5)
+size = Vector3(28, 4, 1)
+color = Color(0.4353, 0.4667, 0.5294, 1)
+
+[node name="WallStart" parent="Yard" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1.2, 4.5)
+size = Vector3(28, 2.7, 1)
+color = Color(0.4353, 0.4667, 0.5294, 1)
+
+[node name="Crate1" parent="Crates" instance=ExtResource("k1")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -6, 0, -3)
+
+[node name="Crate2" parent="Crates" instance=ExtResource("k1")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -7.2, 0, -3.6)
+
+[node name="Crate3" parent="Crates" instance=ExtResource("k1")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -6.4, 0, -4.8)
+
+[node name="Crate4" parent="Crates" instance=ExtResource("k1")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -8, 0, -5)
+
+[node name="Runt1" parent="Enemies" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.05, -9)
+
+[node name="Runt2" parent="Enemies" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.9, 0.05, -9.6)
+
+[node name="Runt3" parent="Enemies" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.9, 0.05, -9.6)
+
+[node name="Runt4" parent="Enemies" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 0.05, -10.6)
+
+[node name="Runt5" parent="Enemies" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.5, 0.05, -10.6)
+
+[node name="Runt6" parent="Enemies" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.05, -11.6)
+
+[node name="ShieldMark" parent="Marks" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0.04, -20)
+size = Vector3(4, 0.2, 4)
+color = Color(0.3725, 0.651, 0.7843, 1)
+form = "cylinder"
+
+[node name="ShieldGogo" parent="Enemies" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0.1, -20)
+
+[node name="ArmorMark" parent="Marks" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0.04, -20)
+size = Vector3(4, 0.2, 4)
+color = Color(0.7843, 0.5412, 0.3529, 1)
+form = "cylinder"
+
+[node name="ArmorGogo" parent="Enemies" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0.1, -20)
+
+[node name="Ledge" parent="Yard" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2.6, -29)
+size = Vector3(6, 2.6, 5)
+color = Color(0.4902, 0.5333, 0.6275, 1)
+walk = true
+
+[node name="LedgeStep" parent="Yard" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.2, 1.3, -29)
+size = Vector3(2.4, 1.3, 4)
+color = Color(0.5529, 0.5843, 0.6392, 1)
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0

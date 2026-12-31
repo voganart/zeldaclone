@@ -3,8 +3,8 @@ extends State
 ## Лопнула на вдохе: носится по воздуху, как отпущенный шарик, сбивает других врагов и падает.
 
 @export var time: float = 1.7 ## Сколько носится, с
-@export var speed_start: float = 11.0 ## Скорость в начале, м/с
-@export var speed_end: float = 5.0
+@export var speed_start: float = 8.0 ## Скорость в начале, м/с
+@export var speed_end: float = 4.0
 @export var wobble: float = 5.0 ## Как круто петляет, рад/с
 @export var homing: float = 3.5 ## Как сильно её заносит к другим врагам, рад/с; 0 — летит куда попало
 @export var homing_distance: float = 9.0 ## Дальше этого врагов не ищет, м

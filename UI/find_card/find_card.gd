@@ -6,6 +6,7 @@ const FINDS := preload("res://common/data/finds.gd")
 const SHOW_TIME := 6.0
 const MIN_TIME := 2.5 ## Следующая находка торопит карточку
 const HIDDEN_SHIFT := 520.0
+const SKIN_READY := &"skin_rolling_pin" ## Собран набор: карточка про облик
 
 var _queue: Array[StringName] = []
 var _busy := false
@@ -25,6 +26,8 @@ func _on_persistent_id_completed(id: StringName) -> void:
 	if not FINDS.PORTRAITS.has(id):
 		return
 	_queue.append(id)
+	if id in FINDS.SWORD_SKIN_SET and PlayerData.is_sword_skin_open():
+		_queue.append(SKIN_READY)
 	if not _busy:
 		_show_all()
 
@@ -33,7 +36,7 @@ func _show_all() -> void:
 	_busy = true
 	while not _queue.is_empty():
 		var id: StringName = _queue.pop_front()
-		_portrait.texture = FINDS.PORTRAITS[id]
+		_portrait.texture = FINDS.PORTRAITS[FINDS.SWORD_SKIN if id == SKIN_READY else id]
 		_name.text = FINDS.name_key(id)
 		_about.text = FINDS.about_key(id)
 		var fit := clampf(size.y / 1080.0, 0.6, 2.5)

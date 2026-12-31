@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="base"]
+[ext_resource type="Script" path="res://levels/components/MemoryMeeting/glide_meeting.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/story_line/StoryLine.tscn" id="line"]
+[ext_resource type="PackedScene" path="res://common/interaction/InteractionArea.tscn" id="hint"]
+[ext_resource type="PackedScene" path="res://entities/npc/vabita/vabita.tscn" id="vabita"]
+[ext_resource type="Script" path="res://entities/player/components/Cape/cape.gd" id="cape"]
+[ext_resource type="Shader" path="res://entities/npc/vabita/vabita_shawl.gdshader" id="shawl"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(14, 5, 3)
+
+[sub_resource type="SphereShape3D" id="hint"]
+radius = 2.8
+
+[sub_resource type="ShaderMaterial" id="shawl_material"]
+render_priority = 2
+shader = ExtResource("shawl")
+
+[node name="GlideMeeting" node_paths=PackedStringArray("hint") instance=ExtResource("base")]
+script = ExtResource("script")
+seen_id = &"level03_meeting_glide"
+ability = &"glide"
+praise_key = "vabita_glide_praise"
+fov = 46.0
+return_time = 1.4
+hint = NodePath("Hint")
+
+[node name="Zone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 3.5)
+collision_layer = 0
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Zone"]
+shape = SubResource("zone")
+
+[node name="Tiko" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 5.4)
+
+[node name="Edge" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.6)
+
+[node name="Landing" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.5, 37.5)
+
+[node name="Vabita" parent="." instance=ExtResource("vabita")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 7.7)
+
+[node name="Face" type="Marker3D" parent="Vabita"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.1)
+
+[node name="Shawl" type="Node3D" parent="Vabita/Model/root/Skeleton3D"]
+script = ExtResource("cape")
+color = Color(0.1, 0.36, 0.95, 1)
+trim_color = Color(0.62, 0.88, 1, 1)
+lining_color = Color(0.2, 0.52, 1, 1)
+material = SubResource("shawl_material")
+
+[node name="Hint" parent="." instance=ExtResource("hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 7.2)
+action_label_key = "tutorial_glide_prompt"
+input_action = "jump"
+
+[node name="CollisionShape3D" parent="Hint" index="0"]
+shape = SubResource("hint")
+
+[node name="StoryLine" parent="." instance=ExtResource("line")]
+
+[editable path="Vabita"]
+[editable path="Vabita/Model"]
+[editable path="Hint"]

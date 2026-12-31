@@ -14,12 +14,28 @@
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_acorn_attack.gd" id="s_attack"]
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_acorn_roll.gd" id="s_roll"]
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_acorn_crash.gd" id="s_crash"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_01.wav" id="swing_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_02.wav" id="swing_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/swing_03.wav" id="swing_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_01.wav" id="punch_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_02.wav" id="punch_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/gogolaets/punch_03.wav" id="punch_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hurt_01.wav" id="v_acorn_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hurt_02.wav" id="v_acorn_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hurt_03.wav" id="v_acorn_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/death_01.wav" id="v_acorn_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/death_02.wav" id="v_acorn_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/windup_01.wav" id="v_acorn_windup_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/windup_02.wav" id="v_acorn_windup_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/windup_03.wav" id="v_acorn_windup_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/taunt_01.wav" id="v_acorn_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/taunt_02.wav" id="v_acorn_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/strike_01.wav" id="v_acorn_strike_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/strike_02.wav" id="v_acorn_strike_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/strike_03.wav" id="v_acorn_strike_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hit_01.wav" id="v_acorn_hit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hit_02.wav" id="v_acorn_hit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hit_03.wav" id="v_acorn_hit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hit_heavy_01.wav" id="v_acorn_hit_heavy_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hit_heavy_02.wav" id="v_acorn_hit_heavy_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acorn/hit_heavy_03.wav" id="v_acorn_hit_heavy_03"]
 
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.5
@@ -34,7 +50,8 @@ bestiary_id = &"acorn"
 collision_mask = 219
 collision_priority = 0.6
 scales_health = true
-break_free_hits = 3
+break_free_hits = 2
+counter_chance = 0.6
 elite_chance = 0.15
 agent_radius = 0.6
 attack_rotation_speed = 6.0
@@ -43,7 +60,7 @@ attack_rotation_speed = 6.0
 anim_tree = NodePath("../../Monstr/AnimationTree")
 
 [node name="HealthComponent" parent="Components" index="0"]
-max_health = 5.0
+max_health = 8.0
 
 [node name="MovementComponent" parent="Components" index="3"]
 walk_speed = 2.0
@@ -57,7 +74,7 @@ jump_time_to_descent = 0.25
 
 [node name="EnemyAttackComponent" parent="Components" index="4"]
 attack_range = 1.9
-attack_cooldown = 1.8
+attack_cooldown = 1.4
 bluff_chance = 0.4
 tactical_retreat_distance = 4.0
 
@@ -89,12 +106,14 @@ script = ExtResource("s_frustrated")
 
 [node name="CombatStance" type="Node" parent="StateMachine"]
 script = ExtResource("s_combat_stance")
+initial_attack_delay = 0.05
 
 [node name="Evade" type="Node" parent="StateMachine"]
 script = ExtResource("s_evade")
 
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("s_attack")
+windup_time = 0.5
 
 [node name="Roll" type="Node" parent="StateMachine"]
 script = ExtResource("s_roll")
@@ -123,7 +142,25 @@ tree_root = SubResource("Tree")
 anim_player = NodePath("../AnimationPlayer")
 
 [node name="SfxStrike" parent="SoundBank" index="5"]
-streams = Array[AudioStream]([ExtResource("swing_1"), ExtResource("swing_2"), ExtResource("swing_3")])
+streams = Array[AudioStream]([ExtResource("v_acorn_strike_01"), ExtResource("v_acorn_strike_02"), ExtResource("v_acorn_strike_03")])
 
 [node name="SfxAttackHit" parent="SoundBank" index="6"]
 streams = Array[AudioStream]([ExtResource("punch_1"), ExtResource("punch_2"), ExtResource("punch_3")])
+
+[node name="SfxHurtVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_acorn_hurt_01"), ExtResource("v_acorn_hurt_02"), ExtResource("v_acorn_hurt_03")])
+
+[node name="SfxDeathImpact" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_acorn_death_01"), ExtResource("v_acorn_death_02")])
+
+[node name="SfxAttackVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_acorn_windup_01"), ExtResource("v_acorn_windup_02"), ExtResource("v_acorn_windup_03")])
+
+[node name="SfxTaunt" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_acorn_taunt_01"), ExtResource("v_acorn_taunt_02")])
+
+[node name="SfxFleshHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_acorn_hit_01"), ExtResource("v_acorn_hit_02"), ExtResource("v_acorn_hit_03")])
+
+[node name="SfxHeavyHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_acorn_hit_heavy_01"), ExtResource("v_acorn_hit_heavy_02"), ExtResource("v_acorn_hit_heavy_03")])

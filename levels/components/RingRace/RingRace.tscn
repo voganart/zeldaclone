@@ -11,6 +11,7 @@ inner_radius = 1.4
 outer_radius = 1.6
 
 [sub_resource type="StandardMaterial3D" id="glow"]
+render_priority = 1
 shading_mode = 0
 albedo_color = Color(1, 0.78, 0.25, 1)
 

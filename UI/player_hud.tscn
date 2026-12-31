@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://ui/key_hint/key_hint.gd" id="key_hint"]
 [ext_resource type="PackedScene" path="res://ui/cast_bar/CastBar.tscn" id="cast_bar"]
 [ext_resource type="Shader" path="res://ui/crouch_vignette/crouch_vignette.gdshader" id="vignette_shader"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [sub_resource type="ShaderMaterial" id="vignette_mat"]
 shader = ExtResource("vignette_shader")
@@ -318,6 +319,7 @@ stretch_mode = 5
 [node name="VaboValue" type="Label" parent="HealthContainer/VaboStroke/VaboContainer" unique_id=1820359366]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 46
 text = "0"
 vertical_alignment = 1

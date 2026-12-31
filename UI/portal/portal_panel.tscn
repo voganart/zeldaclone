@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/portal/portal_panel.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/page.png" id="page"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [node name="PortalPanel" type="CanvasLayer"]
 process_mode = 3
@@ -57,6 +58,7 @@ offset_top = 104.0
 offset_right = 1380.0
 offset_bottom = 198.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 76
 text = "level_name_level_01"
 horizontal_alignment = 1

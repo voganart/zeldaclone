@@ -1,34 +1,30 @@
 [gd_scene format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_01.wav" id="g1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_02.wav" id="g2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_03.wav" id="g3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_04.wav" id="g4"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_01.wav" id="g5"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_02.wav" id="g6"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_03.wav" id="g7"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_04.wav" id="g8"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_01.wav" id="g9"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_02.wav" id="g10"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_03.wav" id="g11"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_01.wav" id="g12"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_02.wav" id="g13"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_03.wav" id="g14"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_01.wav" id="g15"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_02.wav" id="g16"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_03.wav" id="g17"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_01.wav" id="g18"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_02.wav" id="g19"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_03.wav" id="g20"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_01.wav" id="g21"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_02.wav" id="g22"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_03.wav" id="g23"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_01.wav" id="g24"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_02.wav" id="g25"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/snap_03.wav" id="g26"]
 [ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_garden_base.tscn" id="g27"]
 [ext_resource type="Script" path="res://entities/enemies/garden/enemy_bubulek.gd" id="g28"]
 [ext_resource type="PackedScene" path="res://entities/enemies/garden/bubulek.tscn" id="g29"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/hurt_01.wav" id="v_bubulek_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/hurt_02.wav" id="v_bubulek_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/hurt_03.wav" id="v_bubulek_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/death_01.wav" id="v_bubulek_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/death_02.wav" id="v_bubulek_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/windup_01.wav" id="v_bubulek_windup_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/windup_02.wav" id="v_bubulek_windup_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/windup_03.wav" id="v_bubulek_windup_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/taunt_01.wav" id="v_bubulek_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/taunt_02.wav" id="v_bubulek_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/strike_01.wav" id="v_bubulek_strike_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/bubulek/strike_02.wav" id="v_bubulek_strike_02"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.3
@@ -83,7 +79,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
 shape = SubResource("body")
 
 [node name="SfxHurtVoice" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4")])
+streams = Array[AudioStream]([ExtResource("v_bubulek_hurt_01"), ExtResource("v_bubulek_hurt_02"), ExtResource("v_bubulek_hurt_03")])
 min_pitch = 1.24
 max_pitch = 1.37
 
@@ -93,7 +89,7 @@ min_pitch = 1.24
 max_pitch = 1.37
 
 [node name="SfxDeathImpact" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g9"), ExtResource("g10"), ExtResource("g11")])
+streams = Array[AudioStream]([ExtResource("v_bubulek_death_01"), ExtResource("v_bubulek_death_02")])
 min_pitch = 1.24
 max_pitch = 1.37
 
@@ -103,7 +99,7 @@ min_pitch = 1.24
 max_pitch = 1.37
 
 [node name="SfxAttackVoice" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g15"), ExtResource("g16"), ExtResource("g17")])
+streams = Array[AudioStream]([ExtResource("v_bubulek_windup_01"), ExtResource("v_bubulek_windup_02"), ExtResource("v_bubulek_windup_03")])
 min_pitch = 1.24
 max_pitch = 1.37
 
@@ -113,11 +109,11 @@ min_pitch = 1.24
 max_pitch = 1.37
 
 [node name="SfxTaunt" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g21"), ExtResource("g22"), ExtResource("g23")])
+streams = Array[AudioStream]([ExtResource("v_bubulek_taunt_01"), ExtResource("v_bubulek_taunt_02")])
 min_pitch = 1.24
 max_pitch = 1.37
 
 [node name="SfxStrike" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g24"), ExtResource("g25"), ExtResource("g26")])
+streams = Array[AudioStream]([ExtResource("v_bubulek_strike_01"), ExtResource("v_bubulek_strike_02")])
 min_pitch = 1.19
 max_pitch = 1.32

@@ -21,7 +21,7 @@ extends Resource
 @export_range(60.0, 240.0, 5.0) var turn_speed := 115.0 ## Градусов в секунду
 @export_range(0.5, 1.6, 0.05) var attack_speed := 0.95
 @export_range(0.2, 4.0, 0.1) var pause := 1.6 ## Секунд между связками
-@export_range(0.5, 5.0, 0.1) var stuck_time := 2.8 ## Столько кулаки торчат в земле после промаха
+@export_range(0.5, 5.0, 0.1) var stuck_time := 2.8 ## Столько кулаки торчат в земле после того, как ушла последняя волна
 
 ## Подписи для панели настройки
 const LABELS := {

@@ -23,6 +23,8 @@ const P_LOCOMOTION = "parameters/locomotion_blend/blend_position"
 const P_LOCOMOTION_SPEED = "parameters/LocomotionSpeed/scale"
 const P_CROUCH_SPEED = "parameters/CrouchSpeed/scale"
 
+const ROLL_FADE := 0.23
+
 const PARAM_DANCE = "parameters/dance_oneshot/request"
 func _ready():
 	if anim_tree:
@@ -61,6 +63,7 @@ func trigger_attack(attack_idx: int) -> void:
 	var idx_str = "Attack1"
 	if attack_idx == 1: idx_str = "Attack2"
 	elif attack_idx == 2: idx_str = "Attack3"
+	elif attack_idx == 3: idx_str = "Thrust"
 	
 	anim_tree.set(P_ATTACK_IDX, idx_str)
 	anim_tree.set(P_ATTACK_SHOT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
@@ -79,6 +82,7 @@ func trigger_dash() -> void:
 	anim_tree.set(P_DASH_SHOT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 func trigger_roll() -> void:
+	_set_roll_fade(ROLL_FADE)
 	anim_tree.set(P_ROLL_SHOT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 func trigger_stopping() -> void:
@@ -115,7 +119,12 @@ func set_playback_speed(speed: float) -> void:
 		return
 	anim_tree.set(P_CROUCH_SPEED, maxf(speed, 0.0))
 
-func abort_roll() -> void:
+## fade — за сколько клубок раскрывается: в удар — быстрее обычного
+func abort_roll(fade: float = ROLL_FADE) -> void:
+	_set_roll_fade(fade)
 	# ONE_SHOT_REQUEST_FADE_OUT плавно выключает OneShot, 
 	# позволяя проявиться тому, что подключено к его входу (нашему CrouchState)
 	anim_tree.set(GameConstants.TREE_PARAM_ROLL_SHOT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+func _set_roll_fade(fade: float) -> void:
+	(anim_tree.tree_root.get_node(&"roll_oneshot") as AnimationNodeOneShot).fadeout_time = fade

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/Cutscene/Cutscene.tscn" id="base"]
+[ext_resource type="Script" path="res://levels/components/FlowerHall/flower_film.gd" id="script"]
+
+[node name="FlowerFilm" instance=ExtResource("base")]
+script = ExtResource("script")

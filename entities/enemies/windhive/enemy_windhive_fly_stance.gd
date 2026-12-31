@@ -8,6 +8,7 @@ extends State
 @export var first_delay: float = 0.8 ## Подлетел — столько не нападает
 @export var lose_distance: float = 10.0 ## Герой дальше — снова погоня
 @export var lose_sight_time: float = 1.2
+@export var over_floor: bool = false ## Кружит только над площадкой, за край не вылетает
 
 const LEAD := 0.5 # На сколько радиан вперёд по кругу смотрит цель
 
@@ -45,6 +46,13 @@ func physics_update(delta: float) -> void:
 		_side = -_side
 		_turned = 1.0
 	var goal := hero + from_hero.normalized().rotated(Vector3.UP, LEAD * _side) * orbit_radius
+	if over_floor and enemy.ground_below(goal, 4.0) == Vector3.INF:
+		if _turned <= 0.0:
+			_side = -_side
+			_turned = 1.0
+		goal = hero + from_hero.limit_length(orbit_radius)
+		if enemy.ground_below(goal, 4.0) == Vector3.INF:
+			goal = hero + from_hero * 0.7
 	goal.y = enemy.flight_y()
 	enemy.fly_to(goal, orbit_speed, delta)
 	enemy.handle_rotation(delta, hero, 5.0)

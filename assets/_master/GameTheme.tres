@@ -1,11 +1,11 @@
 [gd_resource type="Theme" format=3 uid="uid://dr2pg07g3aupy"]
 
-[ext_resource type="FontFile" uid="uid://c3nn7ii75o3fp" path="res://assets/fonts/Caveat.ttf" id="caveat"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 [ext_resource type="Texture2D" uid="uid://cqlk5mxaxjsjk" path="res://assets/ui/diary/grabber.png" id="grabber"]
 [ext_resource type="Texture2D" uid="uid://bjca3sfqkexf1" path="res://assets/ui/diary/grabber_focus.png" id="grabber_focus"]
 [ext_resource type="Texture2D" uid="uid://karx7avo2qyq" path="res://assets/ui/diary/line.png" id="line"]
 [ext_resource type="Texture2D" uid="uid://b3hdemje7yt5o" path="res://assets/ui/diary/line_red.png" id="line_red"]
-[ext_resource type="FontFile" uid="uid://qcn87qp5uk18" path="res://assets/fonts/Nunito-Bold.ttf" id="nunito"]
+[ext_resource type="FontFile" path="res://assets/fonts/Nunito-UI.ttf" id="nunito"]
 [ext_resource type="Texture2D" uid="uid://dkjvuaf7y00q6" path="res://assets/ui/diary/page.png" id="page"]
 [ext_resource type="Texture2D" uid="uid://snbwc6kmw7py" path="res://assets/ui/diary/stroke.png" id="stroke"]
 [ext_resource type="Texture2D" uid="uid://bwx03i0o8ebqp" path="res://assets/ui/diary/stroke_dark.png" id="stroke_dark"]
@@ -102,15 +102,8 @@ content_margin_top = 8.0
 content_margin_right = 44.0
 content_margin_bottom = 10.0
 
-[sub_resource type="FontVariation" id="font"]
-fallbacks = Array[Font]([ExtResource("nunito")])
-base_font = ExtResource("caveat")
-variation_opentype = {
-"wght": 700
-}
-
 [resource]
-default_font = SubResource("font")
+default_font = ExtResource("nunito")
 default_font_size = 32
 BrushPanel/base_type = &"PanelContainer"
 BrushPanel/styles/panel = SubResource("brush")
@@ -121,6 +114,7 @@ Button/colors/font_hover_color = Color(0.984, 0.945, 0.863, 1)
 Button/colors/font_hover_pressed_color = Color(0.984, 0.945, 0.863, 1)
 Button/colors/font_pressed_color = Color(0.984, 0.945, 0.863, 1)
 Button/font_sizes/font_size = 36
+Button/fonts/font = ExtResource("heading")
 Button/styles/disabled = SubResource("btn_disabled")
 Button/styles/focus = SubResource("btn_focus")
 Button/styles/hover = SubResource("btn_focus")

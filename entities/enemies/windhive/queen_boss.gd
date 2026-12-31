@@ -63,16 +63,18 @@ const LEAD_MAX_SPEED := 5.0 # Рывок в упреждение не счита
 const LEAD_EASE := 6.0
 const LAST_CONE_LAP := 1.5 # Полный круг к последней шишке дольше обычного перелёта
 
-const SND_CALL: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/gogolaets/taunt_01.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/taunt_02.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/taunt_03.wav")]
-const SND_WINDUP: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/gogolaets/windup_01.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/windup_02.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/windup_03.wav")]
+const SND_CALL: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/queen/taunt_01.wav"), preload("res://assets/audio/sfx/monsters/queen/taunt_02.wav"), preload("res://assets/audio/sfx/monsters/queen/taunt_03.wav")]
+const SND_WINDUP: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/queen/windup_01.wav"), preload("res://assets/audio/sfx/monsters/queen/windup_02.wav"), preload("res://assets/audio/sfx/monsters/queen/windup_03.wav")]
 const SND_SWING: Array[AudioStream] = [preload("res://assets/audio/sfx/combat/punch_whoosh_heavy_01.wav"), preload("res://assets/audio/sfx/combat/punch_whoosh_heavy_02.wav")]
-const SND_HURT: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/gogolaets/hurt_01.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/hurt_02.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/hurt_03.wav")]
-const SND_HIT: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/gogolaets/hit_01.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/hit_02.wav"), preload("res://assets/audio/sfx/monsters/gogolaets/hit_03.wav")]
+const SND_HURT: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/queen/hurt_01.wav"), preload("res://assets/audio/sfx/monsters/queen/hurt_02.wav"), preload("res://assets/audio/sfx/monsters/queen/hurt_03.wav")]
+const SND_BYE: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/queen/death_01.wav"), preload("res://assets/audio/sfx/monsters/queen/death_02.wav")]
+const SND_HIT: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/zhuzhulaec/hit_01.wav"), preload("res://assets/audio/sfx/monsters/zhuzhulaec/hit_02.wav"), preload("res://assets/audio/sfx/monsters/zhuzhulaec/hit_03.wav")]
 const SND_SLAM: Array[AudioStream] = [preload("res://assets/audio/sfx/combat/slam_impact_02.wav"), preload("res://assets/audio/sfx/combat/slam_impact_03.wav")]
 const SND_SHELL: Array[AudioStream] = [preload("res://assets/audio/sfx/crate/crate_break_01.wav"), preload("res://assets/audio/sfx/crate/crate_break_02.wav"), preload("res://assets/audio/sfx/crate/crate_break_03.wav")]
 const SND_AIR: Array[AudioStream] = [preload("res://assets/audio/sfx/movement/dash_01.wav"), preload("res://assets/audio/sfx/movement/dash_02.wav")]
 const SND_SPIT: Array[AudioStream] = [preload("res://assets/audio/sfx/movement/dash_03.wav")]
 
+var bestiary_id := &"queen_boss" ## Страница в дневнике
 var state := Mode.ASLEEP
 var phase := 1
 var tuning: Resource: ## Числа текущей фазы
@@ -122,7 +124,7 @@ var _camera_busy := false
 func _ready() -> void:
 	_marker.top_level = true
 	_marker.visible = false
-	phase = start_phase
+	phase = maxi(start_phase, DebugTools.boss_phase)
 	health_component.max_health = _health_after(0) * GameSettings.enemy_health_factor() * (1.0 + PlayerData.echo_rank * health_per_echo)
 	health_component.current_health = health_component.max_health * health_share_after(phase - 1)
 	for i in POLLEN_POOL:
@@ -915,7 +917,7 @@ func _update_finale(delta: float) -> void:
 	if _step == 1:
 		_sound(SND_SHELL, 3.0)
 	elif _step == 2:
-		_sound(SND_HURT)
+		_sound(SND_BYE, 2.0)
 
 
 func _hide_shells() -> void:

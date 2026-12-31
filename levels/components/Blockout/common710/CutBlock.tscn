@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/Blockout/common710/cut_block.gd" id="s"]
+
+[node name="CutBlock" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("s")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="."]

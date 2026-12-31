@@ -1,5 +1,5 @@
 extends SceneTree
-var OUT := get_script().resource_path.get_base_dir() + "/" ## Снимки ложатся рядом со скриптом
+var OUT: String = get_script().resource_path.get_base_dir() + "/" ## Снимки ложатся рядом со скриптом
 var p
 var keep := false
 func _initialize() -> void: _run.call_deferred()

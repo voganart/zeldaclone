@@ -12,11 +12,14 @@ enum Mode { OFF, CIRCLE, ABOVE } ## CIRCLE — вырез кругом вокр�
 @export_range(0.5, 4.0, 0.1) var clearance := 1.3 ## На столько метров выше ног героя ничего не прячется: борт и ящики целы
 @export var fade_time := 0.3 ## Плавное включение и выключение, с
 @export var max_camera_distance := 14.0 ## Камера ролика дальше этого от героя — выреза нет
+@export var behind := 1.0 ## Прячется и то, что над головой: на столько метров за героем
+@export var whole_level := false ## Сам собирает материалы всего уровня, а не только из списка ниже
 @export var materials: Array[ShaderMaterial] = [
 	preload("res://levels/components/Windhive/windhive_palette.tres"),
 	preload("res://levels/components/Windhive/windhive_outline.tres"),
 ]
 
+const CUT_MATERIAL := preload("res://common/utils/cut_material.gd")
 const HEIGHT_EASE := 8.0 # Высота среза догоняет прыжки мягко, край не прыгает
 
 var _strength := 0.0
@@ -30,6 +33,13 @@ func _ready() -> void:
 		_targets.append(material)
 		if material.next_pass is ShaderMaterial:
 			_targets.append(material.next_pass)
+	if whole_level:
+		if not get_parent().is_node_ready():
+			await get_parent().ready
+		for material in CUT_MATERIAL.prepare(get_parent()):
+			if material not in _targets:
+				_targets.append(material)
+	_send(&"cut_behind", behind)
 	_send(&"cut_radius", radius)
 	_send(&"cut_softness", softness)
 

@@ -43,6 +43,8 @@ var _locks: Dictionary[StringName, String] = {} # Причина запрета 
 
 func _ready() -> void:
 	persistent_state.persistent_id = persistent_id
+	add_to_group(PlayerData.GROUP_FINDS)
+	add_to_group(PlayerData.GROUP_PLACED_VABO)
 	if (persistent_state.is_completed() or PlayerData.is_visit_spent()) and not _has_unclaimed_skill() and not _has_unclaimed_find():
 		_apply_persistent_open_state()
 		return
@@ -50,6 +52,16 @@ func _ready() -> void:
 		interaction_area.interact_callable = Callable(self, "_on_interact")
 	if night_only:
 		_bind_night.call_deferred()
+
+## Вабо внутри, для счёта в книге. Сундук, который на этой ступени уже не открыть, пуст
+func get_placed_vabo() -> int:
+	if persistent_state.is_completed() and not PlayerData.is_visit_spent() and not PlayerData.is_pickup_collected(str(get_path())):
+		return 0
+	var count := 0
+	for loot_entry in loot_entries:
+		if loot_entry and loot_entry.ability_id.is_empty() and loot_entry.item_index == VABO_ITEM:
+			count += 1
+	return count
 
 func _bind_night() -> void:
 	var day_night := get_tree().get_first_node_in_group("day_night")
@@ -86,7 +98,7 @@ func _has_unclaimed_skill() -> bool:
 	return false
 
 func _has_unclaimed_find() -> bool:
-	return not find_id.is_empty() and not PlayerData.is_persistent_id_complete(find_id)
+	return not find_id.is_empty() and not PlayerData.is_persistent_id_complete(find_id) and PlayerData.is_find_out(find_id)
 
 func _on_interact() -> void:
 	if is_opened or not _locks.is_empty(): return
@@ -128,6 +140,7 @@ func spawn_loot() -> void:
 		find.global_position = spawn_point.global_position
 		find.rise()
 
+	PlayerData.mark_pickup_collected(str(get_path()))
 	if loot_entries.is_empty(): return
 	
 	for loot_entry in _actual_loot():

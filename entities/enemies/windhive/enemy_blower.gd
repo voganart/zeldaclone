@@ -2,18 +2,80 @@ extends "res://entities/enemies/windhive/enemy_windhive_flyer.gd"
 
 ## Надувала: глупая птица. Вдыхает — тянет героя к себе, выдыхает — сдувает с площадки, а саму
 ## отбрасывает назад, и она висит сдутая. Удар на вдохе лопает её, как шарик.
-## Числа атаки — на узлах StateMachine/Attack, Deflated и Popped.
+## Взяли в прицел и подходят — бросает дуть и удирает.
+## Числа атаки — на узлах StateMachine/Attack, Retreat, Deflated и Popped.
+
+@export_group("Fear")
+@export var fear_time: float = 0.2 ## Столько герой подходит с прицелом на ней, прежде чем она бросится бежать, с
+@export_range(0.0, 1.0) var knockback_factor: float = 0.4 ## Доля отбрасывания от ударов героя
+@export var scary_distance: float = 2.4 ## Герой с прицелом на ней ближе этого пугает, даже если стоит, м
 
 const SOUND := "res://assets/audio/sfx/enemies/blower_%s.wav"
 const WIND_WALLS := 8 | 16 | 64 | 256 ## За этим не дует: земля, ящики, стены, препятствия
+const CLOSE := 1.8
+const STAYS: Array[String] = ["combatstance", "attack", "retreat", "deflated"] ## В бою висит над площадкой: до неё должно быть можно дойти
+const EDGE := 0.5
 const BEAK := Vector3(0.0, 0.92, 0.7)
 
 @onready var wind: Node3D = $Wind
+@onready var _retreat: State = $StateMachine/Retreat
+
+var _fear := 0.0
+var _floor_spot := Vector3.INF ## Где под ней в последний раз была площадка
 
 
 func _ready() -> void:
 	set_wind(0.0)
 	await super()
+
+
+func _physics_process(delta: float) -> void:
+	if state_name() in STAYS:
+		_keep_over_floor()
+	super(delta)
+	if is_knocked_back or hurt_lock_timer > 0.0 or pending_death or not _may_flee():
+		_fear = 0.0
+		return
+	_fear = _fear + delta if _is_hero_coming() else 0.0
+	if _fear >= fear_time:
+		_fear = 0.0
+		state_machine.change_state("retreat")
+
+
+func _keep_over_floor() -> void:
+	if has_floor(global_position):
+		_floor_spot = global_position
+		var step := flat(velocity)
+		if step.length() > 0.1 and not has_floor(global_position + step.normalized() * EDGE):
+			velocity -= step
+	elif _floor_spot != Vector3.INF:
+		var back := flat(_floor_spot - global_position).normalized() * 3.0
+		velocity = Vector3(back.x, velocity.y, back.z)
+
+
+## Удар героя наметился бы на неё: тот же мягкий прицел, что и у него самого
+func is_aimed_at() -> bool:
+	return is_instance_valid(player) and global_position.distance_to(player.global_position) <= player.soft_lock_range \
+			and player._find_soft_lock_target() == self
+
+
+func _may_flee() -> bool:
+	var state := state_name()
+	return _retreat.is_rested() and (state in ["chase", "combatstance"] or state == "attack" and state_machine.current_state.is_inhaling())
+
+
+# Скорость, а не сдвиг: её собственная тяга в скорость героя не попадает
+func _is_hero_coming() -> bool:
+	if not is_aimed_at():
+		return false
+	var gap := flat(global_position - player.global_position)
+	if player.is_attacking or state_name() != "attack" and gap.length() < scary_distance: # На вдохе сама его притянула
+		return true
+	return flat(player.velocity).dot(gap.normalized()) > 1.0
+
+
+func has_floor(place: Vector3) -> bool:
+	return ground_below(place, 4.0) != Vector3.INF
 
 
 func beak_position() -> Vector3:
@@ -44,7 +106,10 @@ func wind_reaches(aim: Vector3, length: float, half_angle: float) -> bool:
 	var beak := beak_position()
 	var chest := player.global_position + Vector3.UP * 0.7
 	var gap := chest - beak
-	if gap.length() > length or gap.length() > 1.0 and rad_to_deg(aim.angle_to(gap)) > half_angle:
+	# Вплотную герой оказывается под клювом, и угол там уже ничего не значит
+	var beside := flat(player.global_position - global_position)
+	var close := beside.length() < CLOSE and beside.dot(aim) > 0.0
+	if gap.length() > length or not close and gap.length() > 1.0 and rad_to_deg(aim.angle_to(gap)) > half_angle:
 		return false
 	return ray(beak, chest, WIND_WALLS).is_empty()
 
@@ -74,7 +139,7 @@ func take_damage(amount: float, knockback_force: Vector3, is_heavy_attack: bool 
 	if state_name() == "attack" and state_machine.current_state.is_inhaling():
 		pop(knockback_force)
 		return
-	super(amount, knockback_force, is_heavy_attack)
+	super(amount, knockback_force * knockback_factor, is_heavy_attack)
 
 
 func pop(push: Vector3) -> void:

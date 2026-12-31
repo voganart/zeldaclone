@@ -1,32 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_01.wav" id="g1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_02.wav" id="g2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_03.wav" id="g3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hurt_04.wav" id="g4"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_01.wav" id="g5"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_02.wav" id="g6"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_03.wav" id="g7"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_04.wav" id="g8"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_01.wav" id="g9"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_02.wav" id="g10"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/death_03.wav" id="g11"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_01.wav" id="g12"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_02.wav" id="g13"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hit_heavy_03.wav" id="g14"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_01.wav" id="g15"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_02.wav" id="g16"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/windup_03.wav" id="g17"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_01.wav" id="g18"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_02.wav" id="g19"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/bite_03.wav" id="g20"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_01.wav" id="g21"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_02.wav" id="g22"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/taunt_03.wav" id="g23"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_01.wav" id="g24"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_02.wav" id="g25"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_03.wav" id="g26"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/jakamcha/hop_04.wav" id="g27"]
 [ext_resource type="Script" path="res://common/utils/random_audio_player_3d.gd" id="g28"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/water/stone_crumble.wav" id="g29"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/water/stone_rattle.wav" id="g30"]
@@ -42,6 +18,24 @@
 [ext_resource type="Script" path="res://entities/enemies/states/enemy_chase.gd" id="h_chase"]
 [ext_resource type="Script" path="res://entities/enemies/states/enemy_attack.gd" id="h_attack"]
 [ext_resource type="Script" path="res://entities/enemies/states/enemy_combat_stance.gd" id="h_stance"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/hurt_01.wav" id="v_vyukolaec_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/hurt_02.wav" id="v_vyukolaec_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/hurt_03.wav" id="v_vyukolaec_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/death_01.wav" id="v_vyukolaec_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/death_02.wav" id="v_vyukolaec_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/windup_01.wav" id="v_vyukolaec_windup_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/windup_02.wav" id="v_vyukolaec_windup_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/windup_03.wav" id="v_vyukolaec_windup_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/taunt_01.wav" id="v_vyukolaec_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/taunt_02.wav" id="v_vyukolaec_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/strike_01.wav" id="v_vyukolaec_strike_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/strike_02.wav" id="v_vyukolaec_strike_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/vyukolaec/strike_03.wav" id="v_vyukolaec_strike_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/flower/hit_01.wav" id="v_flower_hit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/flower/hit_02.wav" id="v_flower_hit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/flower/hit_03.wav" id="v_flower_hit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/flower/hit_heavy_01.wav" id="v_flower_hit_heavy_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/flower/hit_heavy_02.wav" id="v_flower_hit_heavy_02"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.6
@@ -124,27 +118,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 shape = SubResource("body")
 
 [node name="SfxHurtVoice" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4")])
+streams = Array[AudioStream]([ExtResource("v_vyukolaec_hurt_01"), ExtResource("v_vyukolaec_hurt_02"), ExtResource("v_vyukolaec_hurt_03")])
 min_pitch = 0.54
 max_pitch = 0.67
 
 [node name="SfxFleshHit" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8")])
+streams = Array[AudioStream]([ExtResource("v_flower_hit_01"), ExtResource("v_flower_hit_02"), ExtResource("v_flower_hit_03")])
 min_pitch = 0.54
 max_pitch = 0.67
 
 [node name="SfxDeathImpact" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g9"), ExtResource("g10"), ExtResource("g11")])
+streams = Array[AudioStream]([ExtResource("v_vyukolaec_death_01"), ExtResource("v_vyukolaec_death_02")])
 min_pitch = 0.54
 max_pitch = 0.67
 
 [node name="SfxHeavyHit" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g12"), ExtResource("g13"), ExtResource("g14")])
+streams = Array[AudioStream]([ExtResource("v_flower_hit_heavy_01"), ExtResource("v_flower_hit_heavy_02")])
 min_pitch = 0.54
 max_pitch = 0.67
 
 [node name="SfxAttackVoice" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g15"), ExtResource("g16"), ExtResource("g17")])
+streams = Array[AudioStream]([ExtResource("v_vyukolaec_windup_01"), ExtResource("v_vyukolaec_windup_02"), ExtResource("v_vyukolaec_windup_03")])
 min_pitch = 0.54
 max_pitch = 0.67
 
@@ -154,12 +148,12 @@ min_pitch = 0.54
 max_pitch = 0.67
 
 [node name="SfxTaunt" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g21"), ExtResource("g22"), ExtResource("g23")])
+streams = Array[AudioStream]([ExtResource("v_vyukolaec_taunt_01"), ExtResource("v_vyukolaec_taunt_02")])
 min_pitch = 0.54
 max_pitch = 0.67
 
 [node name="SfxStrike" parent="SoundBank"]
-streams = Array[AudioStream]([ExtResource("g24"), ExtResource("g25"), ExtResource("g26"), ExtResource("g27")])
+streams = Array[AudioStream]([ExtResource("v_vyukolaec_strike_01"), ExtResource("v_vyukolaec_strike_02"), ExtResource("v_vyukolaec_strike_03")])
 volume_db = 0.0
 min_pitch = 0.84
 max_pitch = 0.97

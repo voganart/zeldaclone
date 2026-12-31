@@ -47,9 +47,10 @@ func change_scene_with_loading(scene_path: String):
 	get_tree().change_scene_to_file(LOADING_SCREEN_PATH)
 	get_tree().paused = false
 	await get_tree().process_frame
-	ResourceLoader.load_threaded_request(_target_scene_path)
 	_loading = true
-	_fade_out()
+	await _fade_out() # Экран загрузки должен успеть показаться: пока грузится уровень, кадры не идут
+	await get_tree().process_frame
+	await _load_target_scene()
 
 
 func continue_or_start_game() -> void:
@@ -74,30 +75,23 @@ func start_new_game() -> void:
 	SaveManager.start_new_game()
 	change_scene_with_loading(LEVEL_1_PATH)
 
-func _process(_delta):
-	if not _loading: return
-	
-	var status = ResourceLoader.load_threaded_get_status(_target_scene_path)
-	
-	if status == ResourceLoader.THREAD_LOAD_LOADED:
-		_loading = false
-		var new_scene_resource = ResourceLoader.load_threaded_get(_target_scene_path)
-		
-		color_rect.color.a = 1.0 
-		
-		get_tree().change_scene_to_packed(new_scene_resource)
-		get_tree().paused = false
-		
-		await get_tree().process_frame
-		await InputHelper.prewarm_icons()
-		await VfxPool.prewarm_all_effects()
-		await get_tree().create_timer(0.8).timeout 
-		
-		_fade_out()
-		
-	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+# В основном потоке, а не в фоне: фоновая загрузка уровня изредка (1 раз из 12) вставала на половине навсегда
+func _load_target_scene() -> void:
+	var new_scene := ResourceLoader.load(_target_scene_path) as PackedScene
+	_loading = false
+	if not new_scene:
 		printerr("SceneManager: Ошибка загрузки сцены ", _target_scene_path)
-		_loading = false
+		open_main_menu()
+		return
+	color_rect.color.a = 1.0
+	get_tree().change_scene_to_packed(new_scene)
+	get_tree().paused = false
+
+	await get_tree().process_frame
+	await InputHelper.prewarm_icons()
+	await VfxPool.prewarm_all_effects()
+	await get_tree().create_timer(0.8).timeout
+	_fade_out()
 
 ## Уровень запущен напрямую из редактора, без экрана загрузки: греем эффекты под чёрным экраном,
 ## иначе первый слэм или удар подвисает на компиляции шейдеров.
@@ -141,7 +135,7 @@ func reload_current_scene():
 	_fade_out()
 
 func restart_last_level():
-	var restart_path := PlayerData.current_level_path
+	var restart_path := PlayerData.sublevel_path if not PlayerData.sublevel_path.is_empty() else PlayerData.current_level_path
 	if restart_path.is_empty():
 		restart_path = last_played_level
 	if restart_path.is_empty():

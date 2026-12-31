@@ -17,16 +17,25 @@ func enter() -> void:
 		player.set_jump_state("Start")
 	else:
 		player.set_jump_state("Mid")
+	if player.velocity.y <= 0 and not player.air_dash_ability.is_carrying:
 		player.movement_component.begin_air(player.get_movement_vector(), false)
 	
 	_coyote_timer = coyote_time if player.current_jump_count == 0 else 0.0
 
 func exit() -> void:
 	player.glide_ability.stop()
+	if player.air_dash_ability.is_carrying:
+		player.air_dash_ability.stop_dash()
 
 func physics_update(delta: float) -> void:
-	var is_gliding: bool = player.glide_ability.update(delta, player.input_handler.is_jump_held)
-	if not is_gliding:
+	var dash := player.air_dash_ability
+	var was_carrying := dash.is_carrying
+	if was_carrying:
+		dash.carry(delta, player.get_movement_vector())
+		if not dash.is_carrying:
+			player.movement_component.begin_air(player.get_movement_vector(), false)
+	var is_gliding: bool = not was_carrying and player.glide_ability.update(delta, player.input_handler.is_jump_held)
+	if not is_gliding and not was_carrying:
 		player.apply_gravity(delta)
 	if _coyote_timer > 0.0:
 		_coyote_timer -= delta
@@ -39,7 +48,7 @@ func physics_update(delta: float) -> void:
 	
 	# Управление в воздухе
 	var input_vec = player.get_movement_vector()
-	if not is_gliding: # Под плащом скорость ведёт сама способность
+	if not is_gliding and not was_carrying: # Под плащом и в рывке скорость ведёт сама способность
 		player.apply_movement_velocity(delta, input_vec, player.movement_component.air_speed)
 	player.rot_char(delta)
 	player.tilt_character(delta) 
@@ -68,6 +77,9 @@ func physics_update(delta: float) -> void:
 			
 		if can_jump:
 			player.glide_ability.stop()
+			if dash.is_carrying:
+				dash.stop_dash()
+				player.movement_component.begin_air(input_vec, false)
 			player.perform_jump()
 			player.set_jump_state("Start") # Рестарт анимации прыжка
 			
@@ -79,8 +91,12 @@ func physics_update(delta: float) -> void:
 			transitioned.emit(self, GameConstants.STATE_DASH)
 			return
 			
-	# Ground Slam
+	# С мечом — удар в цель, без него — удар о землю
 	if player.input_handler.is_attack_pressed:
+		if player.plunge_ability.can_plunge():
+			player.input_handler.check_attack()
+			transitioned.emit(self, GameConstants.STATE_PLUNGE)
+			return
 		if player.ground_slam_ability.can_slam():
 			player.input_handler.check_attack()
 			transitioned.emit(self, GameConstants.STATE_SLAM)

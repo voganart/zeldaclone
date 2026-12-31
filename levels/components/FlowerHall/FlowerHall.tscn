@@ -1,0 +1,326 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/FlowerHall/flower_hall.gd" id="s"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/flower/flower_boss.tscn" id="boss"]
+[ext_resource type="PackedScene" path="res://levels/components/FlowerHall/flower_valve.tscn" id="valve"]
+[ext_resource type="PackedScene" path="res://levels/components/FlowerHall/FlowerFilm.tscn" id="film"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/FlowerHall_Frame.res" id="frame"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/Conservatory_Sill.res" id="sill"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/FlowerHall_Glass.res" id="glass"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/sunken_gardens/meshes/Boss_Dais.res" id="dais"]
+[ext_resource type="Material" path="res://assets/materials/sunken_gardens/Mat_garden_stone.tres" id="stone"]
+
+[sub_resource type="CylinderMesh" id="BaseMesh"]
+top_radius = 15.7
+bottom_radius = 14.6
+height = 4.6
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="FloorShape"]
+height = 1.0
+radius = 15.7
+
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(7.7, 9, 0.7)
+
+[sub_resource type="BoxShape3D" id="SideShape"]
+size = Vector3(5.2, 9, 0.7)
+
+[sub_resource type="BoxShape3D" id="DoorShape"]
+size = Vector3(13.6, 9, 0.9)
+
+[sub_resource type="CylinderShape3D" id="EntranceShape"]
+height = 4.0
+radius = 9.6
+
+[sub_resource type="ParticleProcessMaterial" id="RainFlow"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.5
+emission_ring_radius = 9.0
+emission_ring_inner_radius = 0.0
+direction = Vector3(0, -1, 0)
+spread = 3.0
+initial_velocity_min = 7.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, -6, 0)
+
+[sub_resource type="StandardMaterial3D" id="RainMat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.72, 0.96, 1, 0.7)
+
+[sub_resource type="CapsuleMesh" id="RainDrop"]
+material = SubResource("RainMat")
+radius = 0.03
+height = 0.5
+radial_segments = 5
+rings = 1
+
+[sub_resource type="Gradient" id="PetalColors"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.95, 0.35, 0.61, 1, 1, 0.79, 0.24, 1, 0.56, 0.36, 0.85, 1, 1, 0.56, 0.75, 1)
+
+[sub_resource type="GradientTexture1D" id="PetalRamp"]
+gradient = SubResource("PetalColors")
+
+[sub_resource type="ParticleProcessMaterial" id="PetalFlow"]
+emission_shape = 1
+emission_sphere_radius = 1.4
+direction = Vector3(0, 1, 0)
+spread = 75.0
+initial_velocity_min = 3.0
+initial_velocity_max = 7.0
+angular_velocity_min = -200.0
+angular_velocity_max = 200.0
+gravity = Vector3(0, -2.2, 0)
+damping_min = 0.6
+damping_max = 1.2
+angle_min = -180.0
+angle_max = 180.0
+color_initial_ramp = SubResource("PetalRamp")
+
+[sub_resource type="StandardMaterial3D" id="PetalMat"]
+shading_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+
+[sub_resource type="PrismMesh" id="PetalMesh"]
+material = SubResource("PetalMat")
+size = Vector3(0.16, 0.24, 0.02)
+
+[sub_resource type="Gradient" id="DustFade"]
+offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="DustRamp"]
+gradient = SubResource("DustFade")
+
+[sub_resource type="Gradient" id="DustColors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.42, 0.36, 0.5, 1, 0.78, 0.66, 0.86, 1, 1, 0.9, 0.72, 1)
+
+[sub_resource type="GradientTexture1D" id="DustColorRamp"]
+gradient = SubResource("DustColors")
+
+[sub_resource type="ParticleProcessMaterial" id="DustFlow"]
+emission_shape = 3
+emission_box_extents = Vector3(6.4, 0.7, 0.7)
+direction = Vector3(0, 0.2, 1)
+spread = 70.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.8
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+gravity = Vector3(0.5, -1.1, 0)
+damping_min = 0.3
+damping_max = 0.9
+scale_min = 0.5
+scale_max = 1.6
+color_ramp = SubResource("DustRamp")
+color_initial_ramp = SubResource("DustColorRamp")
+turbulence_enabled = true
+turbulence_noise_strength = 1.6
+turbulence_noise_scale = 2.4
+
+[sub_resource type="Gradient" id="SpotGradient"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Spot"]
+gradient = SubResource("SpotGradient")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="DustMat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Spot")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Mote"]
+material = SubResource("DustMat")
+size = Vector2(0.11, 0.11)
+
+[sub_resource type="ParticleProcessMaterial" id="CloudFlow"]
+emission_shape = 3
+emission_box_extents = Vector3(6.2, 0.6, 0.6)
+direction = Vector3(0, 0.1, 1)
+spread = 80.0
+initial_velocity_min = 0.3
+initial_velocity_max = 1.4
+gravity = Vector3(0, -0.5, 0)
+damping_min = 0.4
+damping_max = 0.8
+scale_min = 0.7
+scale_max = 1.5
+color = Color(0.74, 0.66, 0.84, 0.3)
+color_ramp = SubResource("DustRamp")
+
+[sub_resource type="QuadMesh" id="Cloud"]
+material = SubResource("DustMat")
+size = Vector2(1.7, 1.7)
+
+[node name="FlowerHall" type="Node3D"]
+script = ExtResource("s")
+
+[node name="Building" type="StaticBody3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Frame" type="MeshInstance3D" parent="Building"]
+mesh = ExtResource("frame")
+
+[node name="Sill" type="MeshInstance3D" parent="Building"]
+transform = Transform3D(1.6, 0, 0, 0, 1, 0, -0, 0, 1.6, 0, 0, 0)
+mesh = ExtResource("sill")
+
+[node name="Glass" type="MeshInstance3D" parent="Building"]
+cast_shadow = 0
+mesh = ExtResource("glass")
+
+[node name="Wall1" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(0.5914, 0, 0.80638, 0, 1, 0, -0.80638, 0, 0.5914, 8.5, 4.5, 12)
+shape = SubResource("SideShape")
+
+[node name="Wall2" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 12.211, 4.5, 7.05)
+shape = SubResource("WallShape")
+
+[node name="Wall3" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 14.1, 4.5, 8.6338e-16)
+shape = SubResource("WallShape")
+
+[node name="Wall4" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(-0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.5, 12.211, 4.5, -7.05)
+shape = SubResource("WallShape")
+
+[node name="Wall5" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, 7.05, 4.5, -12.211)
+shape = SubResource("WallShape")
+
+[node name="Wall6" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 1.7268e-15, 4.5, -14.1)
+shape = SubResource("WallShape")
+
+[node name="Wall7" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, -7.05, 4.5, -12.211)
+shape = SubResource("WallShape")
+
+[node name="Wall8" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, -12.211, 4.5, -7.05)
+shape = SubResource("WallShape")
+
+[node name="Wall9" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(-1.837e-16, 0, -1, 0, 1, 0, 1, 0, -1.837e-16, -14.1, 4.5, -2.5901e-15)
+shape = SubResource("WallShape")
+
+[node name="Wall10" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, -12.211, 4.5, 7.05)
+shape = SubResource("WallShape")
+
+[node name="Wall11" type="CollisionShape3D" parent="Building"]
+transform = Transform3D(0.5914, 0, -0.80638, 0, 1, 0, 0.80638, 0, 0.5914, -8.5, 4.5, 12)
+shape = SubResource("SideShape")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Base" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -2.27, 0)
+material_override = ExtResource("stone")
+mesh = SubResource("BaseMesh")
+
+[node name="Mosaic" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(2.22, 0, 0, 0, 0.35, 0, -0, 0, 2.22, 0, -0.02, 0)
+mesh = ExtResource("dais")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.43, 0)
+shape = SubResource("FloorShape")
+
+[node name="FlowerBoss" parent="." instance=ExtResource("boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.07, 0)
+
+[node name="Valves" type="Node3D" parent="."]
+
+[node name="Valve1" parent="Valves" instance=ExtResource("valve")]
+transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, 10.566, 0.07, 6.1)
+
+[node name="Valve2" parent="Valves" instance=ExtResource("valve")]
+transform = Transform3D(1, 0, -2.4493e-16, 0, 1, 0, 2.4493e-16, 0, 1, 1.4941e-15, 0.07, -12.2)
+
+[node name="Valve3" parent="Valves" instance=ExtResource("valve")]
+transform = Transform3D(-0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.5, -10.566, 0.07, 6.1)
+
+[node name="Door" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 14.1)
+
+[node name="Body" type="StaticBody3D" parent="Door"]
+collision_layer = 64
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Door/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 4.5, 0)
+shape = SubResource("DoorShape")
+disabled = true
+
+[node name="DoorDust" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 8, 14.1)
+
+[node name="Motes" type="GPUParticles3D" parent="DoorDust"]
+cast_shadow = 0
+emitting = false
+amount = 1400
+lifetime = 2.4
+one_shot = true
+visibility_aabb = AABB(-10, -10, -5, 20, 20, 14)
+process_material = SubResource("DustFlow")
+draw_pass_1 = SubResource("Mote")
+
+[node name="Clouds" type="GPUParticles3D" parent="DoorDust"]
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 2.0
+one_shot = true
+visibility_aabb = AABB(-10, -10, -5, 20, 20, 14)
+process_material = SubResource("CloudFlow")
+draw_pass_1 = SubResource("Cloud")
+
+[node name="Entrance" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 2, 0)
+collision_layer = 0
+collision_mask = 1
+
+[node name="Shape" type="CollisionShape3D" parent="Entrance"]
+shape = SubResource("EntranceShape")
+
+[node name="Rain" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 14, 0)
+cast_shadow = 0
+emitting = false
+amount = 500
+lifetime = 1.5
+visibility_aabb = AABB(-10, -16, -10, 20, 18, 20)
+process_material = SubResource("RainFlow")
+draw_pass_1 = SubResource("RainDrop")
+
+[node name="Petals" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.4, 0)
+cast_shadow = 0
+emitting = false
+amount = 160
+lifetime = 3.5
+visibility_aabb = AABB(-12, -5, -12, 24, 16, 24)
+process_material = SubResource("PetalFlow")
+draw_pass_1 = SubResource("PetalMesh")
+
+[node name="FlowerFilm" parent="." instance=ExtResource("film")]

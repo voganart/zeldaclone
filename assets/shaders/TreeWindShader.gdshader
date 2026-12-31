@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode depth_draw_opaque, cull_disabled, alpha_to_coverage;
 
+#include "res://levels/components/Windhive/windhive_cut.gdshaderinc" // Вырез перед героем: occlusion_cut.gd
+
 // --- Текстуры ---
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap;
 uniform vec4 color_tint : source_color = vec4(1.0);
@@ -96,6 +98,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (!IN_SHADOW_PASS && cut_amount(VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX) > cut_dither(FRAGCOORD.xy)) {
+		discard;
+	}
 	if (dither_opacity < 0.99) {
 		int x = int(FRAGCOORD.x) % 4;
 		int y = int(FRAGCOORD.y) % 4;

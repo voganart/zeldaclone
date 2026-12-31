@@ -12,6 +12,7 @@ const ROMAN: Array[String] = ["", "I", "II", "III"]
 const DOT := preload("res://assets/ui/shop/dot.png")
 const DOT_EMPTY := preload("res://assets/ui/shop/dot_empty.png")
 const VABO := preload("res://assets/ui/diary/vabo.png")
+const DARE_RANK := 3 ## Сюда пускают и без ступеней: будет очень трудно
 const SOUND_OPEN := preload("res://assets/audio/bookOpen.ogg")
 const SOUND_CLOSE := preload("res://assets/audio/bookClose.ogg")
 const SOUND_SELECT := preload("res://assets/audio/bookFlip2.ogg")
@@ -73,6 +74,8 @@ func open(level_index: int) -> void:
 	_refresh()
 	_refresh_keys()
 	_selected = PlayerData.get_open_rank(_level["path"]) # Сразу самая сильная из открытых
+	while _selected > 0 and not _get_missing(_selected).is_empty():
+		_selected -= 1
 	_rows[_selected].grab_focus()
 	_refresh_about()
 	AudioManager.play_ui_sound(SOUND_OPEN)
@@ -104,7 +107,37 @@ func _choose() -> void:
 
 
 func _is_locked(rank: int) -> bool:
-	return rank > PlayerData.get_open_rank(_level["path"])
+	return rank > PlayerData.get_open_rank(_level["path"]) or rank < DARE_RANK and not _get_missing(rank).is_empty()
+
+
+func _get_missing(rank: int) -> Dictionary:
+	return PlayerData.get_missing_upgrades(_level["path"], rank)
+
+
+# Уже пройденная ступень ничего не просит
+func _show_needs(box: HBoxContainer, rank: int, done: bool) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+	if done:
+		return
+	var missing := _get_missing(rank)
+	var needs: Dictionary = _level["needs"][rank]
+	for id: StringName in needs:
+		var icon: Texture2D = MemoryShop.STAGES[id][needs[id]] if MemoryShop.STAGES.has(id) else MemoryShop.GOODS[id]["icon"]
+		box.add_child(_make_picture(icon, Vector2(58, 58)))
+		var number := _make_label(36)
+		number.text = ROMAN[needs[id] + 1]
+		number.add_theme_color_override("font_color", COLOR_RED if missing.has(id) else COLOR_INK)
+		box.add_child(number)
+
+
+func _list_missing(rank: int) -> String:
+	var names: Array[String] = []
+	var missing := _get_missing(rank)
+	for id: StringName in missing:
+		names.append("%s %s" % [tr("shop_%s" % id), ROMAN[missing[id] + 1]])
+	return ", ".join(names)
 
 
 func _get_title(rank: int) -> String:
@@ -134,6 +167,11 @@ func _add_row(rank: int) -> void:
 	var title := _make_label(50)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(title)
+	var needs := HBoxContainer.new()
+	needs.name = "Needs"
+	needs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	needs.add_theme_constant_override("separation", 4)
+	line.add_child(needs)
 	line.add_child(_make_picture(VABO, Vector2(32, 42)))
 	line.add_child(_make_label(46))
 
@@ -154,6 +192,8 @@ func _make_label(font_size: int) -> Label:
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
+	if font_size >= 38: # Крупное — заголовок
+		label.add_theme_font_override("font", preload("res://assets/_master/heading_font.tres"))
 	return label
 
 
@@ -174,16 +214,23 @@ func _refresh() -> void:
 		line.modulate.a = FADED if _is_locked(rank) else 1.0
 		line.get_child(0).texture = DOT if done else DOT_EMPTY
 		line.get_child(1).text = _get_title(rank)
-		line.get_child(2).visible = not done
-		var prize: Label = line.get_child(3)
+		_show_needs(line.get_child(2), rank, done)
+		line.get_child(3).visible = not done
+		var prize: Label = line.get_child(4)
 		prize.text = tr("portal_done") if done else "+%d" % _level["prizes"][rank]
 		prize.add_theme_font_size_override("font_size", 34 if done else 46)
 
 
 func _refresh_about() -> void:
 	var locked := _is_locked(_selected)
-	_about.text = tr("portal_locked") % _get_title(_selected - 1) if locked else tr("portal_about_%d" % _selected)
-	_about.add_theme_color_override("font_color", COLOR_RED if locked else COLOR_INK)
+	var missing := _list_missing(_selected)
+	if _selected > PlayerData.get_open_rank(_level["path"]):
+		_about.text = tr("portal_locked") % _get_title(_selected - 1)
+	elif not missing.is_empty():
+		_about.text = tr("portal_needs" if locked else "portal_dare") % missing
+	else:
+		_about.text = tr("portal_about_%d" % _selected)
+	_about.add_theme_color_override("font_color", COLOR_RED if locked or not missing.is_empty() else COLOR_INK)
 	_btn_enter.modulate.a = FADED if locked else 1.0
 
 

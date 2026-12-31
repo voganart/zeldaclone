@@ -5,6 +5,19 @@
 [ext_resource type="Script" path="res://entities/enemies/garden/enemy_shmyakalaec_attack.gd" id="g3"]
 [ext_resource type="Script" path="res://entities/enemies/garden/enemy_shmyakalaec_stance.gd" id="g4"]
 [ext_resource type="PackedScene" path="res://entities/enemies/garden/shmyakalaec.tscn" id="g5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/hurt_01.wav" id="v_shmyakalaec_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/hurt_02.wav" id="v_shmyakalaec_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/hurt_03.wav" id="v_shmyakalaec_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/death_01.wav" id="v_shmyakalaec_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/death_02.wav" id="v_shmyakalaec_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/windup_01.wav" id="v_shmyakalaec_windup_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/windup_02.wav" id="v_shmyakalaec_windup_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/windup_03.wav" id="v_shmyakalaec_windup_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/taunt_01.wav" id="v_shmyakalaec_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/taunt_02.wav" id="v_shmyakalaec_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/strike_01.wav" id="v_shmyakalaec_strike_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/strike_02.wav" id="v_shmyakalaec_strike_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/shmyakalaec/strike_03.wav" id="v_shmyakalaec_strike_03"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.65
@@ -54,17 +67,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("body")
 
 [node name="SfxHurtVoice" parent="SoundBank"]
-min_pitch = 0.72
-max_pitch = 0.85
+streams = Array[AudioStream]([ExtResource("v_shmyakalaec_hurt_01"), ExtResource("v_shmyakalaec_hurt_02"), ExtResource("v_shmyakalaec_hurt_03")])
+min_pitch = 0.92
+max_pitch = 1.06
 
 [node name="SfxDeathImpact" parent="SoundBank"]
-min_pitch = 0.72
-max_pitch = 0.85
+streams = Array[AudioStream]([ExtResource("v_shmyakalaec_death_01"), ExtResource("v_shmyakalaec_death_02")])
+min_pitch = 0.92
+max_pitch = 1.06
 
 [node name="SfxAttackVoice" parent="SoundBank"]
-min_pitch = 0.72
-max_pitch = 0.85
+streams = Array[AudioStream]([ExtResource("v_shmyakalaec_windup_01"), ExtResource("v_shmyakalaec_windup_02"), ExtResource("v_shmyakalaec_windup_03")])
+min_pitch = 0.92
+max_pitch = 1.06
 
 [node name="SfxTaunt" parent="SoundBank"]
-min_pitch = 0.72
-max_pitch = 0.85
+streams = Array[AudioStream]([ExtResource("v_shmyakalaec_taunt_01"), ExtResource("v_shmyakalaec_taunt_02")])
+min_pitch = 0.92
+max_pitch = 1.06
+
+[node name="SfxStrike" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_shmyakalaec_strike_01"), ExtResource("v_shmyakalaec_strike_02"), ExtResource("v_shmyakalaec_strike_03")])

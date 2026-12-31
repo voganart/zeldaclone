@@ -1,0 +1,117 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://csduk7736tphf"
+path="res://.godot/imported/hub_high.glb-40434816c03dc6e1eb6fe1268f36b268.scn"
+
+[deps]
+
+source_file="res://assets/models/environment/hub/hub_high.glb"
+dest_files=["res://.godot/imported/hub_high.glb-40434816c03dc6e1eb6fe1268f36b268.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"GardenFoliage": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/level01_plants/Mat_level01_foliage.tres",
+"use_external/path": "res://assets/materials/level01_plants/Mat_level01_foliage.tres"
+},
+"GardenGlow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/environment/hub/materials/Mat_hub_glow.tres",
+"use_external/path": "res://assets/models/environment/hub/materials/Mat_hub_glow.tres"
+},
+"GardenIsland": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/environment/hub/materials/Mat_hub_island.tres",
+"use_external/path": "res://assets/models/environment/hub/materials/Mat_hub_island.tres"
+},
+"GardenPalette": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/sunken_gardens/Mat_garden_palette.tres",
+"use_external/path": "res://assets/materials/sunken_gardens/Mat_garden_palette.tres"
+},
+"GardenStone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/models/environment/hub/materials/Mat_hub_stone.tres",
+"use_external/path": "res://assets/models/environment/hub/materials/Mat_hub_stone.tres"
+},
+"KeeperCrystal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/keeper_props/Mat_keeper_crystal.tres",
+"use_external/path": "res://assets/materials/keeper_props/Mat_keeper_crystal.tres"
+}
+},
+"meshes": {
+"hub_high_Hub_IslandHigh": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/hub/meshes/Hub_IslandHigh.res",
+"save_to_file/path": "uid://d0nexwvhwi6vi"
+},
+"hub_high_Hub_Step1": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/hub/meshes/Hub_Step1.res",
+"save_to_file/path": "uid://bdjedos8u5bor"
+},
+"hub_high_Hub_Step2": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/hub/meshes/Hub_Step2.res",
+"save_to_file/path": "uid://br3tjpx7anktp"
+},
+"hub_high_Hub_Step3": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/environment/hub/meshes/Hub_Step3.res",
+"save_to_file/path": "uid://uxt6upb3tt6v"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://e1q2o5wpoj38"]
 
 [ext_resource type="Script" uid="uid://d3xim38bh2dpt" path="res://levels/level_01.gd" id="r1"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="occ_cut"]
 [ext_resource type="PackedScene" path="res://entities/interactive/Find/Find.tscn" id="find"]
 [ext_resource type="PackedScene" uid="uid://c364awakh0qqj" path="res://entities/player/player.tscn" id="r2"]
 [ext_resource type="Script" uid="uid://chk1ycbs6adr8" path="res://levels/components/tutorial_manager.gd" id="r3"]
@@ -290,6 +291,8 @@
 [ext_resource type="PackedScene" path="res://levels/components/MemoryMeeting/ComboMeeting.tscn" id="r289"]
 [ext_resource type="PackedScene" path="res://levels/components/MemoryMeeting/DashMeeting.tscn" id="r290"]
 [ext_resource type="PackedScene" path="res://levels/components/MemoryMeeting/SlamMeeting.tscn" id="r291"]
+[ext_resource type="PackedScene" path="res://levels/components/EchoWell/EchoWell.tscn" id="echo_well"]
+[ext_resource type="PackedScene" path="res://levels/components/RingRoad/EchoRings.tscn" id="echo_rings"]
 [ext_resource type="MeshLibrary" path="res://assets/models/environment/ruins/ruins_walls.res" id="r292"]
 [ext_resource type="NavigationMesh" path="res://assets/models/environment/ruins/nav/Nav_Island2_Yard.res" id="r293"]
 [ext_resource type="NavigationMesh" path="res://assets/models/environment/ruins/nav/Nav_Island3_Labyrinth.res" id="r294"]
@@ -299,6 +302,7 @@
 [ext_resource type="NavigationMesh" path="res://assets/models/environment/ruins/nav/Nav_Island7_Cliff.res" id="r298"]
 [ext_resource type="NavigationMesh" path="res://assets/models/environment/ruins/nav/Nav_Island8_Arena.res" id="r299"]
 [ext_resource type="PackedScene" path="res://levels/components/VabitaHouse/VabitaHouse.tscn" id="vabita_house"]
+[ext_resource type="PackedScene" path="res://entities/npc/guinea_pig/digger_pig.tscn" id="pig_digger"]
 
 [sub_resource type="Gradient" id="Gradient_c0er0"]
 offsets = PackedFloat32Array(0, 0.22, 0.26, 0.5, 0.74, 0.78, 1)
@@ -781,6 +785,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.6, 5)
 transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, -0.4, -0.028253, 0)
 persistent_id = &"level_01_look_back"
 loot_entries = Array[Object]([SubResource("Loot_vabo"), SubResource("Loot_vabo"), SubResource("Loot_vabo")])
+
+[node name="FindClothespin" parent="Island1b_LookBack" instance=ExtResource("find")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.8, -0.9)
+find_id = &"find_clothespin"
 
 [node name="Trees" type="Node3D" parent="Island1b_LookBack" unique_id=400426020 groups=["nav_island1b_lookback"]]
 
@@ -4360,6 +4368,11 @@ shape = SubResource("arena_trigger")
 [node name="Dressing" parent="Island8_Arena/BattleArena" index="2"]
 pillar_count = 1
 
+[node name="EchoWell" parent="Island8_Arena" node_paths=PackedStringArray("arena", "ground") instance=ExtResource("echo_well")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.03, -5)
+arena = NodePath("../BattleArena")
+ground = NodePath("../Ground/Mesh")
+
 [node name="Rocks" type="Node3D" parent="Island8_Arena" unique_id=1627319505 groups=["nav_island8_arena"]]
 
 [node name="Rock_014" parent="Island8_Arena/Rocks" unique_id=1709352769 instance=ExtResource("r131")]
@@ -5055,6 +5068,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, -0.7, 57)
 
 [node name="Ground" parent="Island9_Gate" unique_id=204948273 groups=["nav_island9_gate"] instance=ExtResource("r274")]
 
+[node name="EchoRings" parent="Island9_Gate" instance=ExtResource("echo_rings")]
+transform = Transform3D(0.342020, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.342020, 6.2, 0, 2.2)
+
 [node name="Rocks" type="Node3D" parent="Island9_Gate" unique_id=802540350 groups=["nav_island9_gate"]]
 
 [node name="Rock_014" parent="Island9_Gate/Rocks" unique_id=776953461 instance=ExtResource("r131")]
@@ -5361,6 +5377,25 @@ transform = Transform3D(-1.837e-16, 0, -1, 0, 1, 0, 1, 0, -1.837e-16, 30, 2.0163
 start_on_enter = false
 praise_key = ""
 zone_size = Vector3(0, 0, 0)
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("occ_cut")
+behind = 0.0
+whole_level = true
+
+[node name="DiggerPig" parent="." instance=ExtResource("pig_digger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -1.2, -5)
+persistent_id = &"level_01_pig"
+coat = 0
+
+[node name="Trail1" type="Marker3D" parent="DiggerPig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0, -3)
+
+[node name="Trail2" type="Marker3D" parent="DiggerPig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0, -7.5)
+
+[node name="Trail3" type="Marker3D" parent="DiggerPig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -10)
 
 [editable path="Island8_Arena/BattleArena"]
 [editable path="CollapseRun/LevelExit"]

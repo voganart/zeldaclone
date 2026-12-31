@@ -1,0 +1,2880 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_01.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/Block.tscn" id="k0"]
+[ext_resource type="PackedScene" path="res://entities/interactive/AutosaveZone/AutosaveZone.tscn" id="k1"]
+[ext_resource type="PackedScene" path="res://entities/PickupItems/VaboPickup/VaboPickup.tscn" id="k2"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_08/silhouette.gd" id="k3"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/common710/CutBlock.tscn" id="k4"]
+[ext_resource type="Script" path="res://common/utils/roof_cut.gd" id="k5"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_08/town_window.gd" id="k6"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_08/town_windows.gd" id="k7"]
+[ext_resource type="Script" path="res://levels/components/Blockout/common710/mover.gd" id="k8"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Find/Find.tscn" id="k9"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_08/wisp.gd" id="k10"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Chest_1/Chest_1.tscn" id="k11"]
+[ext_resource type="PackedScene" path="res://entities/interactive/MemoryNode/MemoryNode.tscn" id="k12"]
+[ext_resource type="PackedScene" path="res://entities/interactive/LevelExit/LevelExit.tscn" id="k13"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k14"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.1647, 0.1882, 0.2824, 1)
+sky_horizon_color = Color(0.4902, 0.5333, 0.6275, 1)
+ground_bottom_color = Color(0.1647, 0.1882, 0.2824, 1)
+ground_horizon_color = Color(0.4902, 0.5333, 0.6275, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="look"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.6039, 0.6431, 0.7529, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.5412, 0.5804, 0.6745, 1)
+fog_density = 0.005
+fog_sky_affect = 0.0
+
+[node name="Level_08_GhostTown" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("level")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0.1, 3)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("look")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368687, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 20, 0)
+light_color = Color(0.8039, 0.8392, 0.9412, 1)
+light_energy = 0.75
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("k14")
+whole_level = true
+
+[node name="Floors" type="Node3D" parent="."]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Vabo" type="Node3D" parent="."]
+
+[node name="People" type="Node3D" parent="."]
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="Baker" type="Node3D" parent="Houses"]
+
+[node name="Smith" type="Node3D" parent="Houses"]
+
+[node name="School" type="Node3D" parent="Houses"]
+
+[node name="Cook" type="Node3D" parent="Houses"]
+
+[node name="Fisher" type="Node3D" parent="Houses"]
+
+[node name="Cooper" type="Node3D" parent="Houses"]
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Tailor" type="Node3D" parent="Houses"]
+
+[node name="Potter" type="Node3D" parent="Houses"]
+
+[node name="Carpenter" type="Node3D" parent="Houses"]
+
+[node name="Weaver" type="Node3D" parent="Houses"]
+
+[node name="Fences" type="Node3D" parent="."]
+
+[node name="Miller" type="Node3D" parent="Houses"]
+
+[node name="Lamp" type="Node3D" parent="Houses"]
+
+[node name="Widow" type="Node3D" parent="Houses"]
+
+[node name="Clock" type="Node3D" parent="Houses"]
+
+[node name="Singer" type="Node3D" parent="Houses"]
+
+[node name="Lampman" type="Node3D" parent="Houses"]
+
+[node name="Doctor" type="Node3D" parent="Houses"]
+
+[node name="Family" type="Node3D" parent="Houses"]
+
+[node name="Mason" type="Node3D" parent="Houses"]
+
+[node name="Home" type="Node3D" parent="Houses"]
+
+[node name="Pier" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+size = Vector3(12, 2, 12)
+color = Color(0.4902, 0.5412, 0.5255, 1)
+walk = true
+
+[node name="SavePier" parent="." instance=ExtResource("k1")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, -3)
+checkpoint_id = &"level_08_pier"
+
+[node name="LanternHint" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3, -4)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+outline_size = 14
+font_size = 44
+text = "Зажги фонарь (F) рядом с Вабо"
+autowrap_mode = 2
+width = 900.0
+
+[node name="Boat" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -4.2, 0.7, 3)
+size = Vector3(1.8, 0.7, 4)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo1" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.2, 1.3, 3)
+
+[node name="Person1" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.2, 0.7, 3)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="Bridge" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -12)
+size = Vector3(4, 2, 12)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+walk = true
+
+[node name="Vabo2" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.2, 0.6, -12)
+
+[node name="Person2" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.2, 0, -12)
+script = ExtResource("k3")
+height = 1.3
+lying = false
+
+[node name="Town" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -70)
+size = Vector3(104, 2, 104)
+color = Color(0.4902, 0.5412, 0.5255, 1)
+walk = true
+
+[node name="RoadSouth" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.06, -34)
+size = Vector3(90, 0.3, 9)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+
+[node name="RoadWest" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 0.056, -70)
+size = Vector3(9, 0.3, 81)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+
+[node name="RoadNorth" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.06, -106)
+size = Vector3(77, 0.3, 9)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+
+[node name="RoadEast" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0.056, -70)
+size = Vector3(9, 0.3, 81)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+
+[node name="RoadAvenue" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.064, -23.8)
+size = Vector3(6, 0.3, 11.5)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+
+[node name="RoadSquare" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.064, -70)
+size = Vector3(30, 0.3, 38)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+
+[node name="RoadToHill" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0.064, -70)
+size = Vector3(36, 0.3, 6)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+
+[node name="CityS1" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.5, 5.4, -18.5)
+size = Vector3(50, 5.9, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="CityS2" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27.5, 5.4, -18.5)
+size = Vector3(50, 5.9, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="CityW" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -51.5, 5.4, -70)
+size = Vector3(1, 5.9, 104)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="CityN" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 5.4, -121.5)
+size = Vector3(105, 5.9, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="CityE1" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 51.5, 9, -42.55)
+size = Vector3(1, 9.5, 49.1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="CityE2" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 51.5, 9, -97.45)
+size = Vector3(1, 9.5, 49.1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="SW1" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -45.35, 12, -50)
+size = Vector3(13.3, 12.5, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="SW2" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, 12, -50)
+size = Vector3(26.6, 12.5, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="SE1" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 12, -50)
+size = Vector3(26.6, 12.5, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="SE2" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 45.35, 12, -50)
+size = Vector3(13.3, 12.5, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="NW1" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -45.35, 12, -90)
+size = Vector3(13.3, 12.5, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="NW2" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 12, -90)
+size = Vector3(58.6, 12.5, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="NE2" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 45.35, 12, -90)
+size = Vector3(13.3, 12.5, 1)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="PlazaW" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, 12, -70)
+size = Vector3(1, 12.5, 41)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="PlazaE1" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 12, -58.3)
+size = Vector3(1, 12.5, 17.6)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="PlazaE2" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 12, -81.7)
+size = Vector3(1, 12.5, 17.6)
+color = Color(0.3725, 0.3922, 0.4471, 1)
+
+[node name="Floor" parent="Houses/Baker" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 0.06, -24.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Baker" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 4.2, -20.8)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideA" parent="Houses/Baker" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.3, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideB" parent="Houses/Baker" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.7, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontA" parent="Houses/Baker" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.8, 4.2, -28.4)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontB" parent="Houses/Baker" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.2, 4.2, -28.4)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Lintel" parent="Houses/Baker" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 4.2, -28.4)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Roof" parent="Houses/Baker" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 6.6, -24.6)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.5412, 0.3529, 0.3529, 1)
+gable = true
+
+[node name="BakerRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 0, -24.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Baker")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="BakerWindow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.8, 1.7, -28.62)
+script = ExtResource("k6")
+color = Color(0.8784, 0.3765, 0.3529, 1)
+
+[node name="Floor" parent="Houses/Smith" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0.06, -24.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Smith" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 4.2, -20.8)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideA" parent="Houses/Smith" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.7, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideB" parent="Houses/Smith" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.3, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontA" parent="Houses/Smith" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.2, 4.2, -28.4)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontB" parent="Houses/Smith" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.8, 4.2, -28.4)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Lintel" parent="Houses/Smith" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 4.2, -28.4)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Roof" parent="Houses/Smith" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 6.6, -24.6)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.3294, 0.3843, 0.4784, 1)
+gable = true
+
+[node name="SmithRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, -24.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Smith")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="SmithWindow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.2, 1.7, -28.62)
+script = ExtResource("k6")
+color = Color(0.3529, 0.5569, 0.8784, 1)
+
+[node name="Floor" parent="Houses/School" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 15, 0.06, -43.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/School" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 15, 4.2, -47.4)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideA" parent="Houses/School" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 19.3, 4.2, -43.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideB" parent="Houses/School" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 10.7, 4.2, -43.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontA" parent="Houses/School" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 16.8, 4.2, -39.8)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontB" parent="Houses/School" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 11.2, 4.2, -39.8)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Lintel" parent="Houses/School" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 13, 4.2, -39.8)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Roof" parent="Houses/School" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 15, 6.6, -43.6)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.3451, 0.502, 0.3725, 1)
+gable = true
+
+[node name="SchoolRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 15, 0, -43.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/School")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="SchoolWindow" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 16.8, 1.7, -39.58)
+script = ExtResource("k6")
+color = Color(0.3843, 0.7529, 0.4784, 1)
+
+[node name="Floor" parent="Houses/Cook" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -15, 0.06, -43.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Cook" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -15, 4.2, -47.4)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideA" parent="Houses/Cook" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -10.7, 4.2, -43.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideB" parent="Houses/Cook" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -19.3, 4.2, -43.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontA" parent="Houses/Cook" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -13.2, 4.2, -39.8)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontB" parent="Houses/Cook" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -18.8, 4.2, -39.8)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Lintel" parent="Houses/Cook" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -17, 4.2, -39.8)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Roof" parent="Houses/Cook" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -15, 6.6, -43.6)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.549, 0.4157, 0.3059, 1)
+gable = true
+
+[node name="CookRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -15, 0, -43.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Cook")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="Floor" parent="Houses/Fisher" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 0.06, -24.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Fisher" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 4.2, -20.8)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideA" parent="Houses/Fisher" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34.3, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideB" parent="Houses/Fisher" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25.7, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontA" parent="Houses/Fisher" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -31.8, 4.2, -28.4)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontB" parent="Houses/Fisher" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.2, 4.2, -28.4)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Lintel" parent="Houses/Fisher" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -28, 4.2, -28.4)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Roof" parent="Houses/Fisher" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 6.6, -24.6)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.3725, 0.4549, 0.5333, 1)
+gable = true
+
+[node name="FisherRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 0, -24.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Fisher")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="Floor" parent="Houses/Cooper" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, 0.06, -24.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Cooper" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, 4.2, -20.8)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideA" parent="Houses/Cooper" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26.7, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideB" parent="Houses/Cooper" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 35.3, 4.2, -24.6)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontA" parent="Houses/Cooper" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.2, 4.2, -28.4)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontB" parent="Houses/Cooper" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34.8, 4.2, -28.4)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Lintel" parent="Houses/Cooper" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 33, 4.2, -28.4)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Roof" parent="Houses/Cooper" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, 6.6, -24.6)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.4784, 0.3843, 0.3137, 1)
+gable = true
+
+[node name="CooperRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, 0, -24.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Cooper")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="Board" type="Node3D" parent="." node_paths=PackedStringArray("windows")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0.04, -30.2)
+script = ExtResource("k7")
+windows = [NodePath("../SmithWindow"), NodePath("../BakerWindow"), NodePath("../SchoolWindow")]
+
+[node name="BoardSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 3.1, -30.2)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+outline_size = 14
+font_size = 44
+text = "В таком порядке гасли окна"
+autowrap_mode = 2
+width = 900.0
+
+[node name="BakerBed92" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17, 0.5, -22.2)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="BakerBed92Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17, 1, -21.15)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo3" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17, 1.15, -22.2)
+
+[node name="Person3" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -17, 0.55, -22.2)
+script = ExtResource("k3")
+height = 1.5
+lying = true
+
+[node name="BakerTable96" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.4, 0.86, -24)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="BakerTable96Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.5, 0.5, -24)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo4" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.5, 1.1, -24)
+
+[node name="Person4" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.5, 0.5, -24)
+script = ExtResource("k3")
+height = 1.5
+lying = false
+
+[node name="BakerTable96Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.3, 0.5, -24)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="SmithTable101" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.8, 0.86, -23.6)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="SmithTable101Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.7, 0.5, -23.6)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo5" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.7, 1.1, -23.6)
+
+[node name="Person5" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.7, 0.5, -23.6)
+script = ExtResource("k3")
+height = 1.7
+lying = false
+
+[node name="SmithTable101Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.9, 0.5, -23.6)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo6" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.9, 1.1, -23.6)
+
+[node name="Person6" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.9, 0.5, -23.6)
+script = ExtResource("k3")
+height = 1.2
+lying = false
+
+[node name="FisherBed108" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, 0.5, -22.2)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="FisherBed108Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, 1, -21.15)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo7" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, 1.15, -22.2)
+
+[node name="Person7" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -33, 0.55, -22.2)
+script = ExtResource("k3")
+height = 1.7
+lying = true
+
+[node name="FisherTable112" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, 0.86, -23)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="FisherTable112Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30.1, 0.5, -23)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo8" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30.1, 1.1, -23)
+
+[node name="Person8" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30.1, 0.5, -23)
+script = ExtResource("k3")
+height = 1.5
+lying = false
+
+[node name="FisherTable112Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.9, 0.5, -23)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Desk1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.6, 0.76, -43)
+size = Vector3(1.2, 0.7, 0.7)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo9" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.6, 0.7, -43.8)
+
+[node name="Person9" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.6, 0.1, -43.8)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="Desk2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.2, 0.76, -43)
+size = Vector3(1.2, 0.7, 0.7)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo10" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.2, 0.7, -43.8)
+
+[node name="Person10" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.2, 0.1, -43.8)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="Desk3" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.6, 0.76, -45)
+size = Vector3(1.2, 0.7, 0.7)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo11" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.6, 0.7, -45.8)
+
+[node name="Person11" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.6, 0.1, -45.8)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="Desk4" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.2, 0.76, -45)
+size = Vector3(1.2, 0.7, 0.7)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo12" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.2, 0.7, -45.8)
+
+[node name="Person12" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.2, 0.1, -45.8)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="CookTable129" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -13, 0.86, -45)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="CookTable129Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -11.9, 0.5, -45)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo13" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.9, 1.1, -45)
+
+[node name="Person13" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.9, 0.5, -45)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="CookTable129Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -14.1, 0.5, -45)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo14" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.1, 1.1, -45)
+
+[node name="Person14" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.1, 0.5, -45)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="CooperBed136" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28, 0.5, -22.2)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="CooperBed136Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28, 1, -21.15)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo15" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28, 1.15, -22.2)
+
+[node name="Person15" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 28, 0.55, -22.2)
+script = ExtResource("k3")
+height = 1.7
+lying = true
+
+[node name="Barrel1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40, 1.1, -27)
+size = Vector3(1.1, 1.1, 1.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+form = "cylinder"
+
+[node name="Barrel2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 41.4, 1.1, -27)
+size = Vector3(1.1, 1.1, 1.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+form = "cylinder"
+
+[node name="Barrel3" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40.7, 2.2, -27)
+size = Vector3(1.1, 1.1, 1.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+form = "cylinder"
+
+[node name="Lamp1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 3.2, -30.2)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp1Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 3.7, -30.2)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="Lamp2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 3.2, -38.4)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp2Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 3.7, -38.4)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="Lamp3" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 3.2, -38.4)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp3Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 3.7, -38.4)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="GateWest" parent="Doors" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 11.8, -50)
+size = Vector3(9.6, 11.8, 0.6)
+color = Color(0.7882, 0.6588, 0.3765, 1)
+
+[node name="GateWestOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
+script = ExtResource("k8")
+source = NodePath("../Board")
+target = NodePath("../Doors/GateWest")
+event = &"solved"
+shift = Vector3(0, -12.2, 0)
+time = 1.4
+
+[node name="GateSquare" parent="Doors" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 11.8, -50)
+size = Vector3(5.6, 11.8, 0.6)
+color = Color(0.7882, 0.6588, 0.3765, 1)
+
+[node name="GateSquareOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
+script = ExtResource("k8")
+source = NodePath("../Clock")
+target = NodePath("../Doors/GateSquare")
+event = &"solved"
+shift = Vector3(0, -12.2, 0)
+time = 1.4
+
+[node name="GateSouthEast" parent="Doors" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 11.8, -50)
+size = Vector3(9.6, 11.8, 0.6)
+color = Color(0.7882, 0.6588, 0.3765, 1)
+
+[node name="GateSouthEastOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
+script = ExtResource("k8")
+source = NodePath("../Clock")
+target = NodePath("../Doors/GateSouthEast")
+event = &"solved"
+shift = Vector3(0, -12.2, 0)
+time = 1.4
+
+[node name="SquareSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 5, -48.6)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+outline_size = 14
+font_size = 60
+text = "Площадь"
+autowrap_mode = 2
+width = 900.0
+
+[node name="Vabo16" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.6, -17)
+
+[node name="Vabo17" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.6, -24)
+
+[node name="Vabo18" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 0.6, -34)
+
+[node name="Vabo19" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 0.6, -40)
+
+[node name="Vabo20" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0.6, -34)
+
+[node name="Vabo21" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42, 0.6, -34)
+
+[node name="Floor" parent="Houses/Tailor" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 0.06, -58)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Tailor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -47.8, 4.2, -58)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideA" parent="Houses/Tailor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 4.2, -62.3)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideB" parent="Houses/Tailor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 4.2, -53.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontA" parent="Houses/Tailor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -40.2, 4.2, -59.8)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontB" parent="Houses/Tailor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -40.2, 4.2, -54.2)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Lintel" parent="Houses/Tailor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -40.2, 4.2, -56)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Roof" parent="Houses/Tailor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 6.6, -58)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.3529, 0.4157, 0.5725, 1)
+gable = true
+
+[node name="TailorRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 0, -58)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Tailor")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="TailorWindow" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -39.98, 1.7, -59.8)
+script = ExtResource("k6")
+color = Color(0.3529, 0.5569, 0.8784, 1)
+
+[node name="Floor" parent="Houses/Potter" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 0.06, -58)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Potter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -20.6, 4.2, -58)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideA" parent="Houses/Potter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 4.2, -53.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideB" parent="Houses/Potter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 4.2, -62.3)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontA" parent="Houses/Potter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -28.2, 4.2, -56.2)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontB" parent="Houses/Potter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -28.2, 4.2, -61.8)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Lintel" parent="Houses/Potter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -28.2, 4.2, -60)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Roof" parent="Houses/Potter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 6.6, -58)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.549, 0.4784, 0.3059, 1)
+gable = true
+
+[node name="PotterRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 0, -58)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Potter")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="Floor" parent="Houses/Carpenter" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 0.06, -80)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Carpenter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -47.8, 4.2, -80)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideA" parent="Houses/Carpenter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 4.2, -84.3)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideB" parent="Houses/Carpenter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 4.2, -75.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontA" parent="Houses/Carpenter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -40.2, 4.2, -81.8)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontB" parent="Houses/Carpenter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -40.2, 4.2, -76.2)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Lintel" parent="Houses/Carpenter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -40.2, 4.2, -78)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Roof" parent="Houses/Carpenter" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 6.6, -80)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.4784, 0.3529, 0.2824, 1)
+gable = true
+
+[node name="CarpenterRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44, 0, -80)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Carpenter")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="Floor" parent="Houses/Weaver" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 0.06, -79)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Weaver" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -20.6, 4.2, -79)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideA" parent="Houses/Weaver" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 4.2, -74.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideB" parent="Houses/Weaver" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 4.2, -83.3)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontA" parent="Houses/Weaver" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -28.2, 4.2, -77.2)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontB" parent="Houses/Weaver" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -28.2, 4.2, -82.8)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Lintel" parent="Houses/Weaver" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -28.2, 4.2, -81)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Roof" parent="Houses/Weaver" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 4.7, -79)
+size = Vector3(9.8, 0.5, 8.8)
+color = Color(0.4235, 0.4078, 0.502, 1)
+
+[node name="WeaverRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.4, 0, -79)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Weaver")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="PotterWindow" type="Node3D" parent="."]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -20.38, 1.7, -56.4)
+script = ExtResource("k6")
+color = Color(0.9098, 0.7529, 0.3137, 1)
+
+[node name="CarpenterWindow" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -47.55, 1.7, -82.2)
+script = ExtResource("k6")
+color = Color(0.3843, 0.7529, 0.4784, 1)
+
+[node name="Attic" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22.8, 8.7, -77.4)
+size = Vector3(3, 4, 3)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="AtticRoof" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.8, 10.1, -77.4)
+size = Vector3(3.8, 1.4, 3.8)
+color = Color(0.4235, 0.4078, 0.502, 1)
+gable = true
+
+[node name="WeaverWindow" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24.32, 6.3, -77.4)
+script = ExtResource("k6")
+color = Color(0.8784, 0.3765, 0.3529, 1)
+
+[node name="WeaverStep1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.5, 1.4, -86.6)
+size = Vector3(1.8, 1.4, 1.8)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="WeaverStep2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.5, 2.8, -84.8)
+size = Vector3(1.8, 2.8, 1.8)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Board2" type="Node3D" parent="." node_paths=PackedStringArray("windows")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -30.2, 0.04, -69)
+script = ExtResource("k7")
+windows = [NodePath("../PotterWindow"), NodePath("../TailorWindow"), NodePath("../WeaverWindow"), NodePath("../CarpenterWindow")]
+hidden = 2
+
+[node name="Board2Sign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30.2, 3.1, -69)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+outline_size = 14
+font_size = 44
+text = "Одной дощечки не хватает"
+autowrap_mode = 2
+width = 900.0
+
+[node name="TailorBed208" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -46.4, 0.5, -61)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="TailorBed208Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -47.45, 1, -61)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo22" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.4, 1.15, -61)
+
+[node name="Person16" type="Node3D" parent="People"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -46.4, 0.55, -61)
+script = ExtResource("k3")
+height = 1.5
+lying = true
+
+[node name="TailorTable212" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -45.6, 0.86, -57.6)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="TailorTable212Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -45.6, 0.5, -58.7)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo23" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -45.6, 1.1, -58.7)
+
+[node name="Person17" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -45.6, 0.5, -58.7)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="TailorTable212Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -45.6, 0.5, -56.5)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="PotterTable217" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24, 0.86, -56.4)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="PotterTable217Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24, 0.5, -55.3)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo24" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 1.1, -55.3)
+
+[node name="Person18" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 0.5, -55.3)
+script = ExtResource("k3")
+height = 1.3
+lying = false
+
+[node name="PotterTable217Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -24, 0.5, -57.5)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo25" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 1.1, -57.5)
+
+[node name="Person19" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 0.5, -57.5)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="CarpenterTable224" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44.6, 0.86, -79)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="CarpenterTable224Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44.6, 0.5, -80.1)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo26" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44.6, 1.1, -80.1)
+
+[node name="Person20" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44.6, 0.5, -80.1)
+script = ExtResource("k3")
+height = 1.7
+lying = false
+
+[node name="CarpenterTable224Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -44.6, 0.5, -77.9)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="WeaverBed229" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22, 0.5, -76)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="WeaverBed229Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -20.95, 1, -76)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo27" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 1.15, -76)
+
+[node name="Person21" type="Node3D" parent="People"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -22, 0.55, -76)
+script = ExtResource("k3")
+height = 1.5
+lying = true
+
+[node name="WeaverBed233" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22, 0.5, -77.8)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="WeaverBed233Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -20.95, 1, -77.8)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo28" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 1.15, -77.8)
+
+[node name="Person22" type="Node3D" parent="People"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -22, 0.55, -77.8)
+script = ExtResource("k3")
+height = 1.0
+lying = true
+
+[node name="FindHorse" parent="." instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.8, 0.9, -54.6)
+find_id = &"find_toy_horse"
+
+[node name="HorseShelf" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.8, 0.7, -54.6)
+size = Vector3(1.2, 0.65, 0.9)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo29" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 0.6, -66)
+
+[node name="Person23" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 0, -66)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="Vabo30" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 0.6, -68.4)
+
+[node name="Person24" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 0, -68.4)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="YardW1" parent="Fences" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, 1.3, -66)
+size = Vector3(0.25, 1.8, 3.05)
+color = Color(0.5412, 0.4784, 0.4392, 1)
+
+[node name="YardW2" parent="Fences" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, 1.3, -71.8)
+size = Vector3(0.25, 1.8, 2.65)
+color = Color(0.5412, 0.4784, 0.4392, 1)
+
+[node name="SaveWest" parent="." instance=ExtResource("k1")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -34, 0, -53)
+checkpoint_id = &"level_08_west"
+
+[node name="Lamp4" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38.6, 3.2, -69)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp4Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38.6, 3.7, -69)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="GateNorth" parent="Doors" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 11.8, -90)
+size = Vector3(9.6, 11.8, 0.6)
+color = Color(0.7882, 0.6588, 0.3765, 1)
+
+[node name="GateNorthOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
+script = ExtResource("k8")
+source = NodePath("../Board2")
+target = NodePath("../Doors/GateNorth")
+event = &"solved"
+shift = Vector3(0, -12.2, 0)
+time = 1.4
+
+[node name="Vabo31" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 0.6, -58)
+
+[node name="Vabo32" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 0.6, -74)
+
+[node name="Vabo33" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 0.6, -58)
+
+[node name="Vabo34" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 0.6, -86)
+
+[node name="SaveRoofs" parent="." instance=ExtResource("k1")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -34, 0, -94)
+checkpoint_id = &"level_08_roofs"
+
+[node name="Collapse" parent="Walls" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 6.2, -105.75)
+size = Vector3(2.4, 6.7, 33.9)
+color = Color(0.4157, 0.3922, 0.4078, 1)
+
+[node name="Rubble1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -16.4, 3, -103)
+size = Vector3(3, 3, 3)
+color = Color(0.4667, 0.4392, 0.4314, 1)
+
+[node name="Rubble2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -16.4, 2.2, -107)
+size = Vector3(2.6, 2.2, 2.6)
+color = Color(0.4667, 0.4392, 0.4314, 1)
+
+[node name="Rubble3" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -16.4, 3.4, -110)
+size = Vector3(2.8, 3.4, 2.8)
+color = Color(0.4667, 0.4392, 0.4314, 1)
+
+[node name="Floor" parent="Houses/Miller" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -24, 0.06, -96.8)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Miller" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -24, 4.4, -100.6)
+size = Vector3(9, 4.4, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideA" parent="Houses/Miller" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -19.7, 4.4, -96.8)
+size = Vector3(0.4, 4.4, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideB" parent="Houses/Miller" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -28.3, 4.4, -96.8)
+size = Vector3(0.4, 4.4, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontA" parent="Houses/Miller" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22.2, 4.4, -93)
+size = Vector3(5.4, 4.4, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontB" parent="Houses/Miller" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -27.8, 4.4, -93)
+size = Vector3(1.4, 4.4, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Lintel" parent="Houses/Miller" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -26, 4.4, -93)
+size = Vector3(2.2, 1.7, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Roof" parent="Houses/Miller" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -24, 4.9, -96.8)
+size = Vector3(9.8, 0.5, 8.8)
+color = Color(0.498, 0.4157, 0.4471, 1)
+
+[node name="MillerRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -24, 0, -96.8)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Miller")]
+size = Vector3(8.5, 4.1, 7.5)
+
+[node name="Floor" parent="Houses/Lamp" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 0.06, -115.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Lamp" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 5.6, -111.8)
+size = Vector3(9, 5.6, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideA" parent="Houses/Lamp" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.3, 5.6, -115.6)
+size = Vector3(0.4, 5.6, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideB" parent="Houses/Lamp" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17.7, 5.6, -115.6)
+size = Vector3(0.4, 5.6, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontA" parent="Houses/Lamp" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.8, 5.6, -119.4)
+size = Vector3(5.4, 5.6, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontB" parent="Houses/Lamp" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.2, 5.6, -119.4)
+size = Vector3(1.4, 5.6, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Lintel" parent="Houses/Lamp" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 5.6, -119.4)
+size = Vector3(2.2, 2.9, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Roof" parent="Houses/Lamp" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 6.1, -115.6)
+size = Vector3(9.8, 0.5, 8.8)
+color = Color(0.3686, 0.4784, 0.4784, 1)
+
+[node name="LampRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 0, -115.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Lamp")]
+size = Vector3(8.5, 5.3, 7.5)
+
+[node name="Floor" parent="Houses/Widow" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0.06, -115.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Widow" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 6.2, -111.8)
+size = Vector3(9, 6.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideA" parent="Houses/Widow" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.3, 6.2, -115.6)
+size = Vector3(0.4, 6.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideB" parent="Houses/Widow" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.7, 6.2, -115.6)
+size = Vector3(0.4, 6.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontA" parent="Houses/Widow" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.8, 6.2, -119.4)
+size = Vector3(5.4, 6.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontB" parent="Houses/Widow" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.2, 6.2, -119.4)
+size = Vector3(1.4, 6.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Lintel" parent="Houses/Widow" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 6.2, -119.4)
+size = Vector3(2.2, 3.5, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Roof" parent="Houses/Widow" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 6.7, -115.6)
+size = Vector3(9.8, 0.5, 8.8)
+color = Color(0.4863, 0.4353, 0.549, 1)
+
+[node name="WidowRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -115.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Widow")]
+size = Vector3(8.5, 5.9, 7.5)
+
+[node name="Floor" parent="Houses/Clock" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.5, 0.06, -96.8)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Clock" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.5, 7, -100.6)
+size = Vector3(9, 7, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideA" parent="Houses/Clock" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 10.8, 7, -96.8)
+size = Vector3(0.4, 7, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideB" parent="Houses/Clock" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 2.2, 7, -96.8)
+size = Vector3(0.4, 7, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontA" parent="Houses/Clock" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.3, 7, -93)
+size = Vector3(5.4, 7, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontB" parent="Houses/Clock" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 2.7, 7, -93)
+size = Vector3(1.4, 7, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Lintel" parent="Houses/Clock" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4.5, 7, -93)
+size = Vector3(2.2, 4.3, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Roof" parent="Houses/Clock" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.5, 7.5, -96.8)
+size = Vector3(9.8, 0.5, 8.8)
+color = Color(0.4314, 0.498, 0.3529, 1)
+
+[node name="ClockRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.5, 0, -96.8)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Clock")]
+size = Vector3(8.5, 6.7, 7.5)
+
+[node name="Floor" parent="Houses/Singer" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, 0.06, -115.6)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Singer" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, 6.2, -111.8)
+size = Vector3(9, 6.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideA" parent="Houses/Singer" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.7, 6.2, -115.6)
+size = Vector3(0.4, 6.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideB" parent="Houses/Singer" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.3, 6.2, -115.6)
+size = Vector3(0.4, 6.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontA" parent="Houses/Singer" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.2, 6.2, -119.4)
+size = Vector3(5.4, 6.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontB" parent="Houses/Singer" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24.8, 6.2, -119.4)
+size = Vector3(1.4, 6.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Lintel" parent="Houses/Singer" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 6.2, -119.4)
+size = Vector3(2.2, 3.5, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Roof" parent="Houses/Singer" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, 6.7, -115.6)
+size = Vector3(9.8, 0.5, 8.8)
+color = Color(0.5216, 0.4118, 0.3529, 1)
+
+[node name="SingerRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, 0, -115.6)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Singer")]
+size = Vector3(8.5, 5.9, 7.5)
+
+[node name="MillStep1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.9, 1.5, -98.4)
+size = Vector3(2, 1.5, 2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="MillStep2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.9, 3, -96.4)
+size = Vector3(2, 3, 2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="BackStep1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.9, 2.2, -117.8)
+size = Vector3(2, 2.2, 2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="BackStep2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.9, 4.4, -115.8)
+size = Vector3(2, 4.4, 2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="MillerChimney" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21, 6.6, -99.4)
+size = Vector3(0.9, 1.9, 0.9)
+color = Color(0.4353, 0.4627, 0.5255, 1)
+
+[node name="LampChimney" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 7.8, -113)
+size = Vector3(0.9, 1.9, 0.9)
+color = Color(0.4353, 0.4627, 0.5255, 1)
+
+[node name="WidowChimney" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 8.4, -112.8)
+size = Vector3(0.9, 1.9, 0.9)
+color = Color(0.4353, 0.4627, 0.5255, 1)
+
+[node name="ClockChimney" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.3, 9.2, -99.4)
+size = Vector3(0.9, 1.9, 0.9)
+color = Color(0.4353, 0.4627, 0.5255, 1)
+
+[node name="SingerChimney" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 8.4, -113)
+size = Vector3(0.9, 1.9, 0.9)
+color = Color(0.4353, 0.4627, 0.5255, 1)
+
+[node name="MillerTable313" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -21.8, 0.86, -97.8)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="MillerTable313Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -20.7, 0.5, -97.8)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo35" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.7, 1.1, -97.8)
+
+[node name="Person25" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.7, 0.5, -97.8)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="MillerTable313Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22.9, 0.5, -97.8)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="LampBed318" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25, 0.5, -113.2)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="LampBed318Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25, 1, -112.15)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo36" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25, 1.15, -113.2)
+
+[node name="Person26" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -25, 0.55, -113.2)
+script = ExtResource("k3")
+height = 1.6
+lying = true
+
+[node name="WidowBed322" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 0.5, -113.2)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="WidowBed322Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 1, -112.15)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo37" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 1.15, -113.2)
+
+[node name="Person27" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -8, 0.55, -113.2)
+script = ExtResource("k3")
+height = 1.6
+lying = true
+
+[node name="ClockTable326" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.7, 0.86, -97.8)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="ClockTable326Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 9.8, 0.5, -97.8)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo38" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.8, 1.1, -97.8)
+
+[node name="Person28" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.8, 0.5, -97.8)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="ClockTable326Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 7.6, 0.5, -97.8)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="SingerBed331" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18, 0.5, -113.2)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="SingerBed331Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18, 1, -112.15)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo39" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18, 1.15, -113.2)
+
+[node name="Person29" type="Node3D" parent="People"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 18, 0.55, -113.2)
+script = ExtResource("k3")
+height = 1.6
+lying = true
+
+[node name="Awning" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23, 5.4, -106.2)
+size = Vector3(3.4, 0.3, 3.4)
+color = Color(0.6275, 0.3529, 0.3137, 1)
+
+[node name="AwningPost" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23, 5.1, -106.2)
+size = Vector3(0.4, 5.1, 0.4)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Plank" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, 7, -105.75)
+size = Vector3(1.6, 0.3, 11.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="PlankPost" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, 6.7, -106)
+size = Vector3(0.5, 6.7, 0.5)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Floor" parent="Houses/Lampman" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 0.06, -97)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Lampman" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 47.8, 4.2, -97)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideA" parent="Houses/Lampman" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 4.2, -92.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideB" parent="Houses/Lampman" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 4.2, -101.3)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontA" parent="Houses/Lampman" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -95.2)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontB" parent="Houses/Lampman" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -100.8)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Lintel" parent="Houses/Lampman" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -99)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Roof" parent="Houses/Lampman" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 6.6, -97)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.549, 0.4784, 0.3059, 1)
+gable = true
+
+[node name="LampmanRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 0, -97)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Lampman")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="LampmanWindow" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 39.98, 1.7, -98.8)
+script = ExtResource("k6")
+color = Color(1, 0.8157, 0.4392, 1)
+reach = 0.0
+
+[node name="Wisp" type="Node3D" parent="." node_paths=PackedStringArray("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 1.8, -103)
+script = ExtResource("k10")
+window = NodePath("../LampmanWindow")
+route = PackedVector3Array(-30, 1.8, -103, -23, 6.1, -96.8, -21, 7.3, -115.6, -5, 7.9, -115.6, 6.5, 8.7, -96.8, 17, 8.4, -107, 21, 7.9, -115.6, 32, 4, -112, 36, 2.4, -99)
+
+[node name="WispSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 4.6, -103)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(1, 0.878, 0.478, 1)
+outline_size = 14
+font_size = 44
+text = "Испытание: догони огонёк. Упал — он подождёт"
+autowrap_mode = 2
+width = 900.0
+
+[node name="RoofChest" parent="." instance=ExtResource("k11")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 23, 6.7, -117)
+persistent_id = &"level_08_roof_chest"
+
+[node name="FindClock" parent="." instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.5, 7.9, -94.4)
+find_id = &"find_wall_clock"
+
+[node name="Vabo40" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 6.7, -114.1)
+
+[node name="Person30" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 6.1, -114.1)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="Vabo41" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 7.3, -117.6)
+
+[node name="Person31" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 6.7, -117.6)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="LampmanBed357" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 46.4, 0.5, -94)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="LampmanBed357Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 47.45, 1, -94)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo42" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 46.4, 1.15, -94)
+
+[node name="Person32" type="Node3D" parent="People"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, 46.4, 0.55, -94)
+script = ExtResource("k3")
+height = 1.7
+lying = true
+
+[node name="Ladder" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39.2, 3.6, -101.4)
+size = Vector3(0.4, 3.6, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo43" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38, 0.6, -100.4)
+
+[node name="Person33" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38, 0, -100.4)
+script = ExtResource("k3")
+height = 1.7
+lying = false
+
+[node name="GateEast" parent="Doors" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 11.8, -90)
+size = Vector3(9.6, 11.8, 0.6)
+color = Color(0.7882, 0.6588, 0.3765, 1)
+
+[node name="GateEastOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
+script = ExtResource("k8")
+source = NodePath("../Wisp")
+target = NodePath("../Doors/GateEast")
+event = &"solved"
+shift = Vector3(0, -12.2, 0)
+time = 1.4
+
+[node name="Vabo44" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 0.6, -106)
+
+[node name="Vabo45" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0.6, -106)
+
+[node name="Vabo46" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0.6, -106)
+
+[node name="Vabo47" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 36, 0.6, -106)
+
+[node name="Lamp5" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 3.2, -102)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp5Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 3.7, -102)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="Lamp6" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 3.2, -102)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp6Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 3.7, -102)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="Floor" parent="Houses/Doctor" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 0.06, -82)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Doctor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 47.8, 4.2, -82)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideA" parent="Houses/Doctor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 4.2, -77.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="SideB" parent="Houses/Doctor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 4.2, -86.3)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontA" parent="Houses/Doctor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -80.2)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="FrontB" parent="Houses/Doctor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -85.8)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Lintel" parent="Houses/Doctor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -84)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="Roof" parent="Houses/Doctor" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 6.6, -82)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.4235, 0.4078, 0.502, 1)
+gable = true
+
+[node name="DoctorRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 0, -82)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Doctor")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="Floor" parent="Houses/Family" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 0.06, -57.4)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Family" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 47.8, 4.2, -57.4)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideA" parent="Houses/Family" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 4.2, -53.1)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="SideB" parent="Houses/Family" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 4.2, -61.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontA" parent="Houses/Family" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -55.6)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="FrontB" parent="Houses/Family" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -61.2)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Lintel" parent="Houses/Family" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40.2, 4.2, -59.4)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7059, 0.7216, 0.6667, 1)
+
+[node name="Roof" parent="Houses/Family" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 6.6, -57.4)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.5412, 0.3529, 0.3529, 1)
+gable = true
+
+[node name="FamilyRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 0, -57.4)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Family")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="Floor" parent="Houses/Mason" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 24.4, 0.06, -81.4)
+size = Vector3(8.9, 0.5, 7.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Mason" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 20.6, 4.2, -81.4)
+size = Vector3(9, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideA" parent="Houses/Mason" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 24.4, 4.2, -85.7)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="SideB" parent="Houses/Mason" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 24.4, 4.2, -77.1)
+size = Vector3(0.4, 4.2, 7.2)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontA" parent="Houses/Mason" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28.2, 4.2, -83.2)
+size = Vector3(5.4, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="FrontB" parent="Houses/Mason" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28.2, 4.2, -77.6)
+size = Vector3(1.4, 4.2, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Lintel" parent="Houses/Mason" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28.2, 4.2, -79.4)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7137, 0.6627, 0.7216, 1)
+
+[node name="Roof" parent="Houses/Mason" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 24.4, 6.6, -81.4)
+size = Vector3(10.2, 2.4, 9)
+color = Color(0.4392, 0.4784, 0.5255, 1)
+gable = true
+
+[node name="MasonRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 24.4, 0, -81.4)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Mason")]
+size = Vector3(8.5, 3.9, 7.5)
+
+[node name="DoctorBed401" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 46.4, 0.5, -78.8)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="DoctorBed401Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 47.45, 1, -78.8)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo48" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 46.4, 1.15, -78.8)
+
+[node name="Person34" type="Node3D" parent="People"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, 46.4, 0.55, -78.8)
+script = ExtResource("k3")
+height = 1.5
+lying = true
+
+[node name="DoctorBed405" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 46.4, 0.5, -80.8)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="DoctorBed405Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 47.45, 1, -80.8)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo49" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 46.4, 1.15, -80.8)
+
+[node name="Person35" type="Node3D" parent="People"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, 46.4, 0.55, -80.8)
+script = ExtResource("k3")
+height = 1.5
+lying = true
+
+[node name="MasonTable409" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 23, 0.86, -83)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="MasonTable409Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 23, 0.5, -84.1)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo50" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 1.1, -84.1)
+
+[node name="Person36" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 0.5, -84.1)
+script = ExtResource("k3")
+height = 1.7
+lying = false
+
+[node name="MasonTable409Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 23, 0.5, -81.9)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo51" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 1.1, -81.9)
+
+[node name="Person37" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 0.5, -81.9)
+script = ExtResource("k3")
+height = 1.5
+lying = false
+
+[node name="FamilyTable416" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44.8, 0.86, -56.4)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="FamilyTable416Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44.8, 0.5, -55.3)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo52" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44.8, 1.1, -55.3)
+
+[node name="Person38" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44.8, 0.5, -55.3)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="FamilyTable416Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44.8, 0.5, -57.5)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="Vabo53" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44.8, 1.1, -57.5)
+
+[node name="Person39" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44.8, 0.5, -57.5)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="FamilyBed423" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 46.4, 0.5, -54.2)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="FamilyBed423Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 47.45, 1, -54.2)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo54" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 46.4, 1.15, -54.2)
+
+[node name="Person40" type="Node3D" parent="People"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, 46.4, 0.55, -54.2)
+script = ExtResource("k3")
+height = 1.0
+lying = true
+
+[node name="SaveEast" parent="." instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0, -87)
+checkpoint_id = &"level_08_east"
+
+[node name="YardE1" parent="Fences" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.6, 1.3, -54.2)
+size = Vector3(0.25, 1.8, 5.85)
+color = Color(0.5412, 0.4784, 0.4392, 1)
+
+[node name="YardE2" parent="Fences" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.6, 1.3, -62.8)
+size = Vector3(0.25, 1.8, 5.85)
+color = Color(0.5412, 0.4784, 0.4392, 1)
+
+[node name="YardE3" parent="Fences" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 1.3, -65.6)
+size = Vector3(11.45, 1.8, 0.25)
+color = Color(0.5412, 0.4784, 0.4392, 1)
+
+[node name="SwingPost1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.4, 2.6, -57)
+size = Vector3(0.2, 2.6, 0.2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="SwingPost2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.6, 2.6, -57)
+size = Vector3(0.2, 2.6, 0.2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="SwingBeam" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 2.8, -57)
+size = Vector3(3.6, 0.2, 0.2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="SwingSeat" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0.6, -57)
+size = Vector3(1.2, 0.12, 0.5)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="SwingRope1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.5, 2.65, -57)
+size = Vector3(0.06, 2.1, 0.06)
+color = Color(0.7882, 0.7255, 0.5412, 1)
+
+[node name="SwingRope2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.5, 2.65, -57)
+size = Vector3(0.06, 2.1, 0.06)
+color = Color(0.7882, 0.7255, 0.5412, 1)
+
+[node name="Vabo55" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 1.2, -57)
+
+[node name="Person41" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0.6, -57)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="Vabo56" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0.6, -54.4)
+
+[node name="Person42" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, -54.4)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="Sandbox" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24.4, 0.3, -62)
+size = Vector3(3, 0.3, 3)
+color = Color(0.8471, 0.7843, 0.5647, 1)
+
+[node name="Vabo57" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0.9, -62)
+
+[node name="Person43" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0.3, -62)
+script = ExtResource("k3")
+height = 0.9
+lying = false
+
+[node name="FindPaper" parent="." instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.6, 0.5, -52.4)
+find_id = &"find_newspaper"
+
+[node name="BenchEast" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39, 0.5, -64)
+size = Vector3(0.6, 0.45, 2.2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo58" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39, 1.1, -64)
+
+[node name="Person44" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39, 0.5, -64)
+script = ExtResource("k3")
+height = 1.3
+lying = false
+
+[node name="Lamp7" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.2, 3.2, -74.2)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp7Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.2, 3.7, -74.2)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="Lamp8" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.8, 3.2, -74.2)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Lamp8Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.8, 3.7, -74.2)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="Vabo59" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0.6, -84)
+
+[node name="Vabo60" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0.6, -78)
+
+[node name="Vabo61" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, 0.6, -60)
+
+[node name="Vabo62" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30, 0.6, -70)
+
+[node name="Vabo63" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0.6, -70)
+
+[node name="SaveSquare" parent="." instance=ExtResource("k1")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 13, 0, -70)
+checkpoint_id = &"level_08_square"
+
+[node name="BankFront" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -8.5, 5.2, -87.8)
+size = Vector3(9, 5.2, 3.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="BankFrontRoof" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -8.5, 7.4, -87.8)
+size = Vector3(9.8, 2.2, 4)
+color = Color(0.3529, 0.4157, 0.5725, 1)
+gable = true
+
+[node name="BankDoor" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -10.9, 2.5, -86.18)
+size = Vector3(1.5, 2.5, 0.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="BankWindow" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -6.9, 1.7, -86.18)
+script = ExtResource("k6")
+color = Color(0.3529, 0.5569, 0.8784, 1)
+
+[node name="PostFront" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.5, 5.2, -87.8)
+size = Vector3(9, 5.2, 3.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="PostFrontRoof" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.5, 7.4, -87.8)
+size = Vector3(9.8, 2.2, 4)
+color = Color(0.5412, 0.3529, 0.3529, 1)
+gable = true
+
+[node name="PostDoor" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.1, 2.5, -86.18)
+size = Vector3(1.5, 2.5, 0.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="PostWindow" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 10.1, 1.7, -86.18)
+script = ExtResource("k6")
+color = Color(0.8784, 0.3765, 0.3529, 1)
+
+[node name="InnFront" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.8, 5.2, -77)
+size = Vector3(9, 5.2, 3.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="InnFrontRoof" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.8, 7.4, -77)
+size = Vector3(9.8, 2.2, 4)
+color = Color(0.3451, 0.502, 0.3725, 1)
+gable = true
+
+[node name="InnDoor" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -12.18, 2.5, -74.6)
+size = Vector3(1.5, 2.5, 0.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="InnWindow" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -12.18, 1.7, -78.6)
+script = ExtResource("k6")
+color = Color(0.3843, 0.7529, 0.4784, 1)
+
+[node name="ShopFront" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.8, 5.2, -62)
+size = Vector3(9, 5.2, 3.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="ShopFrontRoof" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.8, 7.4, -62)
+size = Vector3(9.8, 2.2, 4)
+color = Color(0.549, 0.4784, 0.3059, 1)
+gable = true
+
+[node name="ShopDoor" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -12.18, 2.5, -59.6)
+size = Vector3(1.5, 2.5, 0.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="ShopWindow" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -12.18, 1.7, -63.6)
+script = ExtResource("k6")
+color = Color(0.9098, 0.7529, 0.3137, 1)
+
+[node name="HallFront" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.5, 5.2, -52.2)
+size = Vector3(9, 5.2, 3.2)
+color = Color(0.6627, 0.6824, 0.7373, 1)
+
+[node name="HallFrontRoof" parent="Houses" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.5, 7.4, -52.2)
+size = Vector3(9.8, 2.2, 4)
+color = Color(0.4784, 0.3529, 0.549, 1)
+gable = true
+
+[node name="HallDoor" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.9, 2.5, -53.82)
+size = Vector3(1.5, 2.5, 0.1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="HallWindow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.9, 1.7, -53.82)
+script = ExtResource("k6")
+color = Color(0.6902, 0.4392, 0.8471, 1)
+
+[node name="Clock" type="Node3D" parent="." node_paths=PackedStringArray("windows")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.04, -73.5)
+script = ExtResource("k7")
+windows = [NodePath("../InnWindow"), NodePath("../PostWindow"), NodePath("../ShopWindow"), NodePath("../BankWindow"), NodePath("../HallWindow")]
+shows = true
+
+[node name="ClockSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 3.3, -73.5)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+outline_size = 14
+font_size = 44
+text = "Дощечек нет. Смотри на окна"
+autowrap_mode = 2
+width = 900.0
+
+[node name="Well" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1, -66)
+size = Vector3(2.6, 1, 2.6)
+color = Color(0.4353, 0.4627, 0.5255, 1)
+form = "cylinder"
+
+[node name="Bench" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.5, -76)
+size = Vector3(0.6, 0.45, 2.2)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="Vabo64" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 1.1, -76)
+
+[node name="Person45" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.5, -76)
+script = ExtResource("k3")
+height = 1.3
+lying = false
+
+[node name="Vabo65" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.4, 0.6, -64.6)
+
+[node name="Person46" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.4, 0, -64.6)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="Vabo66" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0.6, -58)
+
+[node name="Person47" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -58)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="Vabo67" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0.6, -59.4)
+
+[node name="Person48" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -59.4)
+script = ExtResource("k3")
+height = 1.0
+lying = false
+
+[node name="LampSq1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 3.2, -56)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="LampSq1Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 3.7, -56)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="LampSq2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 3.2, -82)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="LampSq2Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 3.7, -82)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="LampSq3" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 3.2, -82)
+size = Vector3(0.25, 3.2, 0.25)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="LampSq3Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 3.7, -82)
+size = Vector3(0.6, 0.5, 0.6)
+color = Color(0.298, 0.3176, 0.3922, 1)
+
+[node name="Vabo68" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0.6, -70)
+
+[node name="Vabo69" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0.6, -70)
+
+[node name="Vabo70" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.6, -82)
+
+[node name="Vabo71" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.6, -56)
+
+[node name="SaveStreet" parent="." instance=ExtResource("k1")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 44, 0, -70)
+checkpoint_id = &"level_08_gate"
+
+[node name="TownGate" parent="Doors" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 51.5, 8.8, -70)
+size = Vector3(0.6, 8.8, 6.2)
+color = Color(0.7882, 0.6588, 0.3765, 1)
+
+[node name="GateOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
+script = ExtResource("k8")
+source = NodePath("../Clock")
+target = NodePath("../Doors/TownGate")
+event = &"solved"
+shift = Vector3(0, -9.2, 0)
+time = 1.4
+
+[node name="Hill1" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60, 1.2, -70)
+size = Vector3(10, 2, 10)
+color = Color(0.4902, 0.5412, 0.5255, 1)
+walk = true
+
+[node name="Hill2" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 73, 2.4, -73)
+size = Vector3(10, 2, 10)
+color = Color(0.4902, 0.5412, 0.5255, 1)
+walk = true
+
+[node name="Vabo72" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 74, 3, -76)
+
+[node name="Person49" type="Node3D" parent="People"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 74, 2.4, -76)
+script = ExtResource("k3")
+height = 1.6
+lying = false
+
+[node name="Vabo73" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60, 1.8, -70)
+
+[node name="Vabo74" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 72, 3, -72)
+
+[node name="HomeYard" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 92, 3.6, -73)
+size = Vector3(22, 2, 20)
+color = Color(0.4902, 0.5412, 0.5255, 1)
+walk = true
+
+[node name="Floor" parent="Houses/Home" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 93, 3.66, -78)
+size = Vector3(9.9, 0.5, 8.9)
+color = Color(0.6275, 0.5608, 0.502, 1)
+
+[node name="Back" parent="Houses/Home" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 93, 7.8, -82.3)
+size = Vector3(10, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideA" parent="Houses/Home" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 97.8, 7.8, -78)
+size = Vector3(0.4, 4.2, 8.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="SideB" parent="Houses/Home" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 88.2, 7.8, -78)
+size = Vector3(0.4, 4.2, 8.2)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontA" parent="Houses/Home" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 95.05, 7.8, -73.7)
+size = Vector3(5.9, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="FrontB" parent="Houses/Home" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 88.95, 7.8, -73.7)
+size = Vector3(1.9, 4.2, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Lintel" parent="Houses/Home" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 91, 7.8, -73.7)
+size = Vector3(2.2, 1.5, 0.4)
+color = Color(0.7216, 0.6902, 0.6745, 1)
+
+[node name="Roof" parent="Houses/Home" instance=ExtResource("k4")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 93, 10.2, -78)
+size = Vector3(11.2, 2.4, 10)
+color = Color(0.3098, 0.498, 0.6039, 1)
+gable = true
+
+[node name="HomeRoofCut" type="Node3D" parent="." node_paths=PackedStringArray("roofs")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 93, 3.6, -78)
+script = ExtResource("k5")
+roofs = [NodePath("../Houses/Home")]
+size = Vector3(9.5, 3.9, 8.5)
+
+[node name="HomeBed519" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 96.4, 4.1, -80.4)
+size = Vector3(1.3, 0.45, 2.2)
+color = Color(0.5412, 0.6275, 0.7216, 1)
+
+[node name="HomeBed519Head" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 96.4, 4.6, -81.45)
+size = Vector3(1.3, 0.95, 0.15)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="HomeTable521" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 92.6, 4.46, -79.6)
+size = Vector3(1.4, 0.8, 1)
+color = Color(0.4784, 0.4157, 0.4078, 1)
+
+[node name="HomeTable521Stool1" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 93.7, 4.1, -79.6)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="HomeTable521Stool2" parent="Props" instance=ExtResource("k0")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 91.5, 4.1, -79.6)
+size = Vector3(0.45, 0.45, 0.45)
+color = Color(0.5804, 0.502, 0.4784, 1)
+
+[node name="AltarHome" parent="." instance=ExtResource("k12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 84.5, 3.6, -66.5)
+checkpoint_id = &"level_08_home"
+
+[node name="HomeScene" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 93, 6.4, -78)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(0.659, 0.847, 1, 1)
+outline_size = 14
+font_size = 40
+text = "[Сцена] Воспоминание: живая Вабита, последняя минута дома. Машет острову"
+autowrap_mode = 2
+width = 900.0
+
+[node name="HandScene" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 88, 6.4, -67)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(0.659, 0.847, 1, 1)
+outline_size = 14
+font_size = 40
+text = "[Сцена] Тико светит на горсть Вабо, потом на Амулет"
+autowrap_mode = 2
+width = 900.0
+
+[node name="Vabo75" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 86, 4.2, -70)
+
+[node name="Vabo76" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 99, 4.2, -68)
+
+[node name="Vabo77" parent="Vabo" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 100, 4.2, -76)
+
+[node name="Out" parent="Floors" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 109, 3.6, -70)
+size = Vector3(12, 2, 8)
+color = Color(0.5451, 0.5608, 0.6196, 1)
+walk = true
+
+[node name="Exit" parent="." instance=ExtResource("k13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 112.5, 3.6, -70)
+persistent_id = &"level_08_complete"
+next_level_path = "res://levels/Hub.tscn"
+
+[node name="OutSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 114.5, 7.2, -70)
+pixel_size = 0.011
+visibility_range_begin = 7.0
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+outline_size = 14
+font_size = 64
+text = "Выход"
+autowrap_mode = 2
+width = 900.0
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/menus/controls_page.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/book.png" id="book"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [node name="ControlsPage" type="Control"]
 visible = false
@@ -45,6 +46,7 @@ offset_top = 96.0
 offset_right = 880.0
 offset_bottom = 200.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 76
 text = "ui_controls"
 horizontal_alignment = 1
@@ -165,6 +167,7 @@ offset_top = 50.0
 offset_right = 880.0
 offset_bottom = 150.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 68
 text = ""
 horizontal_alignment = 1

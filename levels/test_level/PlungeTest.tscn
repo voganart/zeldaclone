@@ -1,0 +1,304 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/test_level/plunge_test.gd" id="test"]
+[ext_resource type="PackedScene" uid="uid://c364awakh0qqj" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://bu1lpanm3apd7" path="res://ui/player_hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" uid="uid://dtyjvmt5s2rqu" path="res://levels/components/Environment/environment_system.tscn" id="4_env"]
+[ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_pcam_host"]
+[ext_resource type="Script" uid="uid://csjccrhj5wnx7" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="6_pcam"]
+[ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="7_tween"]
+[ext_resource type="Script" uid="uid://cuffvge5ad4aa" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="8_noise"]
+[ext_resource type="Script" uid="uid://35ri7723h3wb" path="res://vfx/camera_shaker/camera_shaker.gd" id="9_shaker"]
+[ext_resource type="Script" uid="uid://m3wxspdxmenr" path="res://common/components/camera_input.gd" id="10_cam_input"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/generated/moss_stone.png" id="t_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/generated/mossy_ground.png" id="t_ground"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy.tscn" id="gogo"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="runt"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_bubulaec.tscn" id="bubulaec"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_shmyakalaec.tscn" id="shmyakalaec"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_vyukolaec.tscn" id="vyukolaec"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_armored_gogolaec.tscn" id="armored"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_acorn.tscn" id="acorn"]
+
+[sub_resource type="Resource" id="Resource_tween"]
+script = ExtResource("7_tween")
+
+[sub_resource type="Resource" id="Resource_noise"]
+script = ExtResource("8_noise")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_arena"]
+geometry_parsed_geometry_type = 1
+agent_radius = 0.6
+
+[sub_resource type="StandardMaterial3D" id="m_ground"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("t_ground")
+roughness = 1.0
+metallic_specular = 0.3
+uv1_scale = Vector3(0.16, 0.16, 0.16)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_stone"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("t_stone")
+roughness = 1.0
+metallic_specular = 0.3
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(24, 1, 64)
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m_ground")
+size = Vector3(24, 1, 64)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(24, 5, 1)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m_stone")
+size = Vector3(24, 5, 1)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(1, 9, 64)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m_stone")
+size = Vector3(1, 9, 64)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(24, 9, 1)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m_stone")
+size = Vector3(24, 9, 1)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(10, 9, 1)
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m_stone")
+size = Vector3(10, 9, 1)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(4, 4.5, 1)
+
+[sub_resource type="BoxMesh" id="b5"]
+material = SubResource("m_stone")
+size = Vector3(4, 4.5, 1)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxMesh" id="b6"]
+material = SubResource("m_stone")
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxShape3D" id="s7"]
+size = Vector3(5, 0.3, 3.2)
+
+[sub_resource type="BoxMesh" id="b7"]
+material = SubResource("m_stone")
+size = Vector3(5, 0.3, 3.2)
+
+[sub_resource type="BoxShape3D" id="s8"]
+size = Vector3(3, 1.2, 1)
+
+[sub_resource type="BoxMesh" id="b8"]
+material = SubResource("m_stone")
+size = Vector3(3, 1.2, 1)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(4, 4.5, 0.7)
+
+[sub_resource type="BoxMesh" id="b9"]
+material = SubResource("m_ground")
+size = Vector3(4, 4.5, 0.7)
+
+[node name="PlungeTest" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("test")
+player_scene = ExtResource("2_player")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 5)
+
+[node name="PlayerHUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="EnvironmentSystem" parent="." instance=ExtResource("4_env")]
+time_of_day = 10.0
+day_duration_seconds = 360.0
+is_playing = false
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, 8, 26)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("5_pcam_host")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7071066, 0.7071066, 0, -0.7071066, 0.7071066, 0, 8, 26)
+script = ExtResource("6_pcam")
+follow_mode = 6
+tween_resource = SubResource("Resource_tween")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 200
+noise = SubResource("Resource_noise")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("9_shaker")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("10_cam_input")
+mouse_sensitivity = 0.05
+min_pitch = -60.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_arena")
+
+[node name="Ground" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -24)
+collision_layer = 8
+collision_mask = 31
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Ground"]
+shape = SubResource("s0")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Ground"]
+mesh = SubResource("b0")
+
+[node name="WallS" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 8.5)
+collision_layer = 8
+collision_mask = 31
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/WallS"]
+shape = SubResource("s1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/WallS"]
+mesh = SubResource("b1")
+
+[node name="WallW" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 4.5, -24)
+collision_layer = 8
+collision_mask = 31
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/WallW"]
+shape = SubResource("s2")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/WallW"]
+mesh = SubResource("b2")
+
+[node name="WallE" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 4.5, -24)
+collision_layer = 8
+collision_mask = 31
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/WallE"]
+shape = SubResource("s2")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/WallE"]
+mesh = SubResource("b2")
+
+[node name="WallN" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -56.5)
+collision_layer = 8
+collision_mask = 31
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/WallN"]
+shape = SubResource("s3")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/WallN"]
+mesh = SubResource("b3")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Runt1" parent="Enemies" instance=ExtResource("runt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.3, -9)
+
+[node name="Runt2" parent="Enemies" instance=ExtResource("runt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -11)
+
+[node name="Runt3" parent="Enemies" instance=ExtResource("runt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.3, -9)
+
+[node name="Gogo" parent="Enemies" instance=ExtResource("gogo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.3, -26)
+
+[node name="Seeds" parent="Enemies" instance=ExtResource("vyukolaec")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -29)
+
+[node name="Mud" parent="Enemies" instance=ExtResource("shmyakalaec")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.3, -26)
+
+[node name="Drop" parent="Enemies" instance=ExtResource("bubulaec")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.3, -23)
+
+[node name="Pots1" parent="Enemies" instance=ExtResource("armored")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.3, -44)
+
+[node name="Pots2" parent="Enemies" instance=ExtResource("armored")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.3, -44)
+
+[node name="Acorn" parent="Enemies" instance=ExtResource("acorn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -48)
+
+[node name="Help" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+pixel_size = 0.008
+billboard = 1
+text = "plunge_help"
+font_size = 40
+outline_size = 18
+
+[node name="Row1" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -7)
+pixel_size = 0.008
+billboard = 1
+text = "plunge_row_1"
+font_size = 72
+outline_size = 18
+
+[node name="Row2" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -22)
+pixel_size = 0.008
+billboard = 1
+text = "plunge_row_2"
+font_size = 72
+outline_size = 18
+
+[node name="Row3" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -40)
+pixel_size = 0.008
+billboard = 1
+text = "plunge_row_3"
+font_size = 72
+outline_size = 18

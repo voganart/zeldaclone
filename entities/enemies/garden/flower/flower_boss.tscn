@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/garden/flower/flower_boss.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/flower_boss/Flower.glb" id="2"]
+[ext_resource type="Script" path="res://entities/enemies/garden/flower/flower_turn.gd" id="3"]
+[ext_resource type="Resource" path="res://entities/enemies/garden/flower/flower_phases/phase_1.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/enemies/garden/flower/flower_phases/phase_2.tres" id="p2"]
+[ext_resource type="Resource" path="res://entities/enemies/garden/flower/flower_phases/phase_3.tres" id="p3"]
+[ext_resource type="PackedScene" path="res://ui/health_component/HealthComponent.tscn" id="hp"]
+[ext_resource type="PackedScene" path="res://vfx/hit_flash/HitFlash.tscn" id="flash"]
+[ext_resource type="PackedScene" path="res://entities/enemies/boss/boss_health_bar.tscn" id="bar"]
+[ext_resource type="Shader" path="res://entities/enemies/windhive/queen_marker.gdshader" id="marker"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.95
+height = 4.4
+
+[sub_resource type="ShaderMaterial" id="MarkerMat"]
+render_priority = 6
+shader = ExtResource("marker")
+
+[sub_resource type="PlaneMesh" id="MarkerMesh"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="RayMat"]
+render_priority = 4
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.95, 0.05, 0.08, 0.5)
+
+[sub_resource type="MultiMesh" id="RayMesh"]
+transform_format = 1
+instance_count = 20
+mesh = SubResource("MarkerMesh")
+
+[node name="FlowerBoss" type="StaticBody3D" groups=["bestiary"]]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1")
+phases = Array[Resource]([ExtResource("p1"), ExtResource("p2"), ExtResource("p3")])
+
+[node name="Components" type="Node" parent="."]
+
+[node name="HealthComponent" parent="Components" instance=ExtResource("hp")]
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Turn" type="SkeletonModifier3D" parent="Model/root/Skeleton3D"]
+script = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+shape = SubResource("Capsule")
+
+[node name="HitFlash" parent="." instance=ExtResource("flash")]
+mesh_path = NodePath("../Model/root/Skeleton3D/Body")
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("MarkerMat")
+cast_shadow = 0
+mesh = SubResource("MarkerMesh")
+
+[node name="Rays" type="MultiMeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("RayMat")
+cast_shadow = 0
+multimesh = SubResource("RayMesh")
+
+[node name="BossHealthBar" parent="." instance=ExtResource("bar")]
+name_key = &"boss_flower"
+fallback_name = "Цветок"

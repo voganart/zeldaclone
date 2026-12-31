@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/npc/guinea_pig/digger_pig.gd" id="1"]
+[ext_resource type="PackedScene" path="res://entities/npc/guinea_pig/guinea_pig.tscn" id="2"]
+
+[node name="DiggerPig" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Pig" parent="." instance=ExtResource("2")]
+habits = false

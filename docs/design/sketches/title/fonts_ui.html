@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><!-- Лист fonts_ui.png: 2000×970. Снимает render.py -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;700;900&family=Shantell+Sans:wght@700;800&family=Rubik:wght@500;700;900&family=Yeseva+One&family=Philosopher:wght@700&display=block">
+<style>
+*{box-sizing:border-box}body{margin:0;width:2000px;height:970px;background:#20283a;color:#fff3df;font:600 21px/1.35 Nunito;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px}
+.c{border-radius:12px;overflow:hidden;background:#2b3550;display:flex;flex-direction:column}
+.m{height:560px;padding:26px 30px;background:url(../../../../assets/ui/kit/title_bg.png) -20px -300px/1920px;position:relative}
+.m:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#053d5273,#053d5200)}
+.m>*{position:relative}.b{width:380px;height:80px;display:flex;align-items:center;margin-bottom:6px;font-size:36px;white-space:nowrap}
+.t{padding:16px 24px;flex:1}.p{background:#f3ead6;color:#1c2040;border-radius:8px;padding:14px 18px;margin:0 0 10px}.p h3{margin:0 0 4px;font-size:34px;font-weight:inherit;line-height:1.15}
+.p p{margin:0 0 6px}.s{font-size:18px}h2{margin:0 0 8px;font:900 27px/1.2 Nunito;color:#8ff1f3}.n{font-size:20px;opacity:.95}
+.brush .b{background:url(../../../../assets/ui/diary/stroke.png) center/380px 80px no-repeat;padding-left:56px;color:#fbf1dc}.brush .b.f{background-image:url(../../../../assets/ui/diary/stroke_red.png)}
+.stone .b{height:72px;margin-bottom:14px;padding-left:44px;color:#1c2040;border-style:solid;border-width:20px 26px;border-image:url(../../../../assets/ui/kit/button_normal.png) 20 26 fill;padding:0 0 0 18px}
+.stone .b.f{border-image-source:url(../../../../assets/ui/kit/button_hover.png);color:#9a4322;filter:drop-shadow(0 0 10px #8ffcff)}
+.line .b{height:72px;margin-bottom:14px;padding-left:22px;color:#fff3dc;text-shadow:0 0 4px #1c2040,0 2px 3px #1c2040,0 0 10px #1c2040}
+.line .b.f{background:linear-gradient(90deg,#1c2040e6,#1c204000);color:#b9fdff;padding-left:62px}
+.line .b.f:before{content:"";position:absolute;left:24px;width:22px;height:46px;background:linear-gradient(100deg,#c9ffff 45%,#36bcd4 46%);clip-path:polygon(50% 0,100% 28%,100% 74%,50% 100%,0 74%,0 28%);box-shadow:0 0 12px #7ff}
+</style><body><script>
+const c=[
+['Сейчас: Caveat','brush','700 36px Caveat','700 34px Caveat','700 24px/1.2 Caveat','Всё одним рукописным. Уютно, но в 18–24 px буквы мелкие и тонкие.'],
+['1. Shantell Sans + Nunito','brush','700 32px Shantell Sans','800 31px Shantell Sans','700 22px/1.35 Nunito','Мазки остаются. Рукописный характер сохранён, строчные выше. К названиям C и A.'],
+['2. Rubik + Nunito','stone','700 31px Rubik','900 30px Rubik','700 22px/1.35 Nunito','Каменные плашки, что уже лежат в assets/ui/kit. К названиям A и D.'],
+['3. Philosopher + Nunito','line','700 37px Philosopher','700 35px Philosopher','700 22px/1.35 Nunito','Без плашек: выбранный пункт отмечает кристалл Вабо. К названиям B и E.']];
+document.body.innerHTML=c.map(([n,k,b,h,t,d])=>`<div class="c ${k}"><div class="m">${['Продолжить','Новая игра','Пробные сцены','Настройки','Выход'].map((x,i)=>`<div class="b ${i==1?'f':''}" style="font:${b}">${x}</div>`).join('')}</div>
+<div class="t"><div class="p" style="font:${t}"><h3 style="font:${h}">Древний страж</h3><p>Бьёт кулаками в землю: перепрыгни волну.</p><p>Щит 12/30, цена 450 Вабо.</p><p style="font:${t.replace('24px','18px').replace('22px','18px')}">Мелкий 18 px: удерживай, чтобы объект появился</p></div><h2>${n}</h2><div class="n">${d}</div></div></div>`).join('');
+</script>

@@ -5,11 +5,12 @@ extends Control
 @onready var btn_playground = $UI_Layer/Margin/VBox/ButtonsVBox/BtnPlayground
 @onready var btn_settings = $UI_Layer/Margin/VBox/ButtonsVBox/BtnSettings
 @onready var btn_exit = $UI_Layer/Margin/VBox/ButtonsVBox/BtnExit
-@onready var title: Label = $UI_Layer/Margin/VBox/Title
-@onready var subtitle: Label = $UI_Layer/Margin/VBox/Subtitle
+@onready var logo: TextureRect = $UI_Layer/Margin/VBox/Logo
 @onready var background: TextureRect = $Background
 @onready var settings_panel: Control = $UI_Layer/SettingsPanel
 
+const LOGO_RU := preload("res://assets/ui/kit/logo_ru.png")
+const LOGO_EN := preload("res://assets/ui/kit/logo_en.png")
 const PARALLAX := Vector2(0.010, 0.006)
 var _parallax := Vector2.ZERO
 
@@ -45,10 +46,8 @@ func _notification(what: int) -> void:
 		_update_texts()
 
 func _update_texts() -> void:
-	# "Квантубикея: Эхо Пустоты" — имя крупно, подзаголовок отдельной строкой
-	var title_parts := tr("game_title").split(": ", true, 1)
-	title.text = title_parts[0]
-	subtitle.text = title_parts[1] if title_parts.size() > 1 else ""
+	logo.texture = LOGO_RU if TranslationServer.get_locale().begins_with("ru") else LOGO_EN
+	_fit_to_view()
 	
 	var can_continue := (
 		SaveManager.has_save()
@@ -61,13 +60,8 @@ func _update_texts() -> void:
 # В проекте нет window/stretch, поэтому размеры меню подбираем от высоты окна
 func _fit_to_view() -> void:
 	var k := clampf(size.y / 720.0, 1.0, 2.0)
-	var logo := title.label_settings
-	logo.font_size = roundi(112 * k)
-	logo.set_stacked_outline_size(0, roundi(12 * k))
-	logo.set_stacked_outline_size(1, roundi(7 * k))
-	title.material.set_shader_parameter("split", logo.font_size * 0.82)
-	subtitle.label_settings.font_size = roundi(50 * k)
-	subtitle.label_settings.set_stacked_outline_size(0, roundi(9 * k))
+	# Держится левее куба на фоне: не шире 45% экрана
+	logo.custom_minimum_size = logo.texture.get_size() * (minf(580.0 * k, size.x * 0.45) / logo.texture.get_width())
 	for button: Button in [btn_new_game, btn_start_over, btn_playground, btn_settings, btn_exit]:
 		button.add_theme_font_size_override("font_size", roundi(34 * lerpf(1.0, k, 0.5)))
 	btn_new_game.get_parent().custom_minimum_size.x = 380 * lerpf(1.0, k, 0.6)

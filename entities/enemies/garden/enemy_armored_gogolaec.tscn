@@ -9,6 +9,19 @@
 [ext_resource type="Script" path="res://entities/enemies/garden/enemy_armored_gogolaec_attack.gd" id="g7"]
 [ext_resource type="Script" path="res://entities/enemies/garden/garden_pause.gd" id="g8"]
 [ext_resource type="PackedScene" path="res://entities/enemies/garden/armored_gogolaec.tscn" id="g9"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/hurt_01.wav" id="v_armored_gogolaec_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/hurt_02.wav" id="v_armored_gogolaec_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/hurt_03.wav" id="v_armored_gogolaec_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/death_01.wav" id="v_armored_gogolaec_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/death_02.wav" id="v_armored_gogolaec_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/windup_01.wav" id="v_armored_gogolaec_windup_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/windup_02.wav" id="v_armored_gogolaec_windup_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/windup_03.wav" id="v_armored_gogolaec_windup_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/taunt_01.wav" id="v_armored_gogolaec_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/taunt_02.wav" id="v_armored_gogolaec_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/strike_01.wav" id="v_armored_gogolaec_strike_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/strike_02.wav" id="v_armored_gogolaec_strike_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/armored_gogolaec/strike_03.wav" id="v_armored_gogolaec_strike_03"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.62
@@ -69,3 +82,18 @@ script = ExtResource("g1")
 streams = Array[AudioStream]([ExtResource("g2"), ExtResource("g3"), ExtResource("g4")])
 min_pitch = 1.09
 max_pitch = 1.22
+
+[node name="SfxHurtVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_armored_gogolaec_hurt_01"), ExtResource("v_armored_gogolaec_hurt_02"), ExtResource("v_armored_gogolaec_hurt_03")])
+
+[node name="SfxDeathImpact" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_armored_gogolaec_death_01"), ExtResource("v_armored_gogolaec_death_02")])
+
+[node name="SfxAttackVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_armored_gogolaec_windup_01"), ExtResource("v_armored_gogolaec_windup_02"), ExtResource("v_armored_gogolaec_windup_03")])
+
+[node name="SfxTaunt" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_armored_gogolaec_taunt_01"), ExtResource("v_armored_gogolaec_taunt_02")])
+
+[node name="SfxStrike" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_armored_gogolaec_strike_01"), ExtResource("v_armored_gogolaec_strike_02"), ExtResource("v_armored_gogolaec_strike_03")])

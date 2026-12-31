@@ -1,0 +1,11 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/ShantellSans-UI.ttf" id="shantell"]
+[ext_resource type="FontFile" path="res://assets/fonts/Nunito-UI.ttf" id="nunito"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("nunito")])
+base_font = ExtResource("shantell")
+variation_opentype = {
+2003265652: 700
+}

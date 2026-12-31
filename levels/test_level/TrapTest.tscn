@@ -1,0 +1,291 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/test_level/trap_test.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/Block.tscn" id="k0"]
+[ext_resource type="PackedScene" path="res://entities/traps/SpikePlate/SpikePlate.tscn" id="k1"]
+[ext_resource type="PackedScene" path="res://entities/traps/SwingLog/SwingLog.tscn" id="k2"]
+[ext_resource type="PackedScene" path="res://entities/traps/Crusher/Crusher.tscn" id="k3"]
+[ext_resource type="PackedScene" path="res://entities/traps/FireJet/FireJet.tscn" id="k4"]
+[ext_resource type="PackedScene" path="res://entities/traps/SpinBar/SpinBar.tscn" id="k5"]
+[ext_resource type="PackedScene" path="res://entities/traps/Icicle/Icicle.tscn" id="k6"]
+[ext_resource type="PackedScene" path="res://entities/traps/HazardPool/HazardPool.tscn" id="k7"]
+[ext_resource type="PackedScene" path="res://entities/traps/WindFan/WindFan.tscn" id="k8"]
+[ext_resource type="PackedScene" path="res://entities/traps/RollingBall/RollingBall.tscn" id="k9"]
+[ext_resource type="PackedScene" path="res://entities/traps/NoiseShroom/NoiseShroom.tscn" id="k10"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="k11"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k12"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.3098, 0.5608, 0.8471, 1)
+sky_horizon_color = Color(0.8118, 0.8941, 0.9647, 1)
+ground_bottom_color = Color(0.3098, 0.5608, 0.8471, 1)
+ground_horizon_color = Color(0.8118, 0.8941, 0.9647, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="look"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7216, 0.7686, 0.9098, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.7216, 0.8314, 0.9333, 1)
+fog_density = 0.002
+fog_sky_affect = 0.0
+
+[node name="TrapTest" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("level")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0.1, 3)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("look")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368687, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 20, 0)
+light_color = Color(1, 0.9412, 0.8314, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("k12")
+whole_level = true
+
+[node name="Track" type="Node3D" parent="."]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Traps" type="Node3D" parent="."]
+
+[node name="Foes" type="Node3D" parent="."]
+
+[node name="Floor" parent="Track" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -57)
+size = Vector3(14, 1.5, 128)
+color = Color(0.5529, 0.5922, 0.6902, 1)
+walk = true
+
+[node name="Spikes" parent="Traps" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -8)
+
+[node name="SpikesSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -6.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Шипы"
+outline_size = 14
+
+[node name="SpikesStep" parent="Traps" instance=ExtResource("k1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -13)
+on_step = true
+
+[node name="SpikesStepSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -11.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Шипы от шага"
+outline_size = 14
+
+[node name="Swing" parent="Traps" instance=ExtResource("k2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -20)
+
+[node name="SwingSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -18.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Бревно"
+outline_size = 14
+
+[node name="Crusher" parent="Traps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -28)
+
+[node name="CrusherSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -26.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Пресс"
+outline_size = 14
+
+[node name="Jet" parent="Traps" instance=ExtResource("k4")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 3.5, 0, -37)
+length = 6.0
+
+[node name="JetSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3.0, -35.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Огненная струя"
+outline_size = 14
+
+[node name="Spinner" parent="Traps" instance=ExtResource("k5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -49)
+length = 5.0
+
+[node name="SpinnerSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -47.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Балка: прыжок"
+outline_size = 14
+
+[node name="Icicle" parent="Traps" instance=ExtResource("k6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -60)
+
+[node name="IcicleSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -58.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Сосулька"
+outline_size = 14
+
+[node name="Pool" parent="Traps" instance=ExtResource("k7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -70)
+size = Vector2(6, 6)
+
+[node name="PoolSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -68.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Лава"
+outline_size = 14
+
+[node name="Wind" parent="Traps" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -77)
+size = Vector3(4, 4, 8)
+
+[node name="WindSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -75.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Вентилятор"
+outline_size = 14
+
+[node name="Roller" parent="Traps" instance=ExtResource("k9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -92)
+path = 12.0
+
+[node name="RollerSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -90.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Шар"
+outline_size = 14
+
+[node name="Shroom" parent="Traps" instance=ExtResource("k10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -112)
+radius = 12.0
+
+[node name="ShroomSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -110.0)
+billboard = 1
+no_depth_test = true
+fixed_size = false
+pixel_size = 0.012
+text = "Гриб-чихун"
+outline_size = 14
+
+[node name="Runt1" parent="Foes" instance=ExtResource("k11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0.1, -28)
+
+[node name="Runt2" parent="Foes" instance=ExtResource("k11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0.1, -30)
+
+[node name="Runt3" parent="Foes" instance=ExtResource("k11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0.1, -118)
+
+[node name="Runt4" parent="Foes" instance=ExtResource("k11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0.1, -119)
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0

@@ -17,6 +17,11 @@ extends Enemy
 @export var ball_bounce: float = 0.6
 @export var ball_max_time: float = 4.0 ## Дольше этого мяч не катается
 
+@export_group("Gust") # Рывок героя II катит мелочь за собой
+@export var roll_speed: float = 14.0
+@export var roll_max_time: float = 0.8
+@export var lie_time: float = 1.7 ## Лежит вверх тормашками: успеть подпрыгнуть и ударить сверху
+
 # Фазы из gen_gogo_runt.py: hop(), 24 кадра, полёт 5-17
 const HOP_TAKEOFF := 5.0 / 24.0
 const HOP_LAND := 17.0 / 24.0
@@ -29,6 +34,9 @@ const BALL_MASK := 8 | 16 | 64 | 128 | 256
 const BALL_REST_SPEED := 0.6
 const BALL_REST_TIME := 0.35
 const BALL_BUMP_SPEED := 2.5
+
+const ROLL_STAND_UP := 0.25
+const ROLL_FLOOR_MASK := 8 | 16 | 64
 
 const CROWD_HOP_GAP := 80 # мс: стая не булькает хором
 
@@ -46,6 +54,12 @@ var _ball: RigidBody3D
 var _ball_visual: Node3D
 var _ball_speed := 0.0
 var _squash: Tween
+var _roll_left := 0.0
+var _lie_left := 0.0
+var _roll_target := Vector3.ZERO
+var _roll_axis := Vector3.RIGHT
+var _roll_angle := 0.0
+@onready var _body_rest: Transform3D = $Monstr.transform
 
 func _init() -> void:
 	footprint_kind = 2
@@ -58,6 +72,7 @@ func _physics_process(delta: float) -> void:
 		_blend_hop(delta)
 	else:
 		_update_hop(delta)
+	_update_roll(delta)
 	super(delta)
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
@@ -68,6 +83,66 @@ func leap(push: Vector3, time: float) -> void:
 	_lunge_time = time
 	velocity.y = leap_up
 	sfx_hop.play_random()
+
+## Ветер рывка: катится к точке и пару мгновений лежит. Пока герой летит, точку обновляют каждый кадр
+func roll_to(target: Vector3) -> void:
+	if is_dead() or pending_death:
+		return
+	if _lie_left <= 0.0:
+		if state_machine.current_state.name == &"Attack":
+			AIDirector.return_attack_token(self)
+			state_machine.change_state(GameConstants.STATE_CHASE)
+		elif is_unaware():
+			state_machine.change_state(GameConstants.STATE_CHASE)
+		_roll_angle = 0.0
+		_hit_chain = 0
+		_break_time = -1.0
+		_take_off()
+	_roll_target = target
+	_roll_left = roll_max_time
+	_lie_left = lie_time
+	hurt_lock_timer = maxf(hurt_lock_timer, roll_max_time + lie_time)
+	_set_ai_locked(true)
+
+func _update_roll(delta: float) -> void:
+	if _lie_left <= 0.0 or _ball:
+		return
+	if _roll_left > 0.0:
+		_roll_left -= delta
+		var way := _roll_target - global_position
+		way.y = 0.0
+		var direction := way.normalized()
+		if _roll_left <= 0.0 or is_knocked_back or way.length() < 0.2 or not _has_floor_ahead(direction):
+			_roll_left = 0.0
+			hurt_lock_timer = _lie_left
+			if not is_knocked_back:
+				velocity = Vector3(0.0, velocity.y, 0.0)
+				VfxPool.spawn_effect(DUST_VFX, global_position)
+		else:
+			var speed := minf(roll_speed, way.length() / delta)
+			velocity.x = direction.x * speed
+			velocity.z = direction.z * speed
+			_roll_axis = (global_basis.inverse() * Vector3.UP.cross(direction)).normalized()
+			_roll_angle += speed * delta / ball_radius
+	else:
+		_lie_left -= delta
+		if _lie_left <= 0.0:
+			$Monstr.transform = _body_rest
+			return
+		# Лежит вверх тормашками и качается, под конец перекатывается на ноги
+		var standing := _lie_left < ROLL_STAND_UP
+		var rest := roundf(_roll_angle / TAU) * TAU if standing else floorf(_roll_angle / TAU) * TAU + PI
+		_roll_angle = lerpf(_roll_angle, rest, 1.0 - exp(-14.0 * delta))
+	var sway := sin(_lie_left * 11.0) * 0.16 if _roll_left <= 0.0 and _lie_left > ROLL_STAND_UP else 0.0
+	var center := Vector3.UP * ball_radius
+	var turn := Basis(_roll_axis, _roll_angle + sway)
+	$Monstr.transform = Transform3D(turn, center - turn * center) * _body_rest
+
+# С острова ветер не сдувает: на краю мелочь останавливается
+func _has_floor_ahead(direction: Vector3) -> bool:
+	var from := global_position + direction * 0.7 + Vector3.UP * 0.5
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.8, ROLL_FLOOR_MASK)
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 func _update_hop(delta: float) -> void:
 	if is_knocked_back or hurt_lock_timer > 0.0:

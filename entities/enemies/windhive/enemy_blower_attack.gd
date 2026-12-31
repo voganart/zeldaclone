@@ -5,26 +5,28 @@ extends State
 enum Phase { INHALE, BLOW }
 
 @export_group("Inhale")
-@export var inhale_time: float = 1.5 ## Сколько раздувается: время, чтобы ударить или спрятаться, с
-@export var lock_time: float = 0.25 ## За столько до выдоха перестаёт доворачиваться, с
-@export var turn_speed: float = 5.0 ## Как быстро доворачивается за героем
+@export var inhale_time: float = 1.25 ## Сколько раздувается: время, чтобы ударить или спрятаться, с
+@export var lead_time: float = 0.25 ## Целится с упреждением: где герой будет через столько секунд
+@export var turn_speed: float = 8.0 ## Как быстро доворачивается за героем
 @export var inhale_height: float = 0.45 ## Высота на вдохе, м. Выше 0,8 кулак с земли не достанет
 @export var pull_near: float = 4.6 ## С какой скоростью тянет героя к себе у клюва, м/с. Шагом не уйти, бегом — еле-еле
 @export var pull_far: float = 2.6 ## То же на дальнем краю
 @export_range(5.0, 80.0) var pull_angle: float = 34.0 ## Половина угла конуса на вдохе, градусы
 
 @export_group("Blow")
-@export var wind_length: float = 11.0 ## Докуда дует, м
-@export_range(5.0, 60.0) var wind_angle: float = 28.0 ## Половина угла конуса, градусы
+@export var wind_length: float = 12.0 ## Докуда дует, м
+@export_range(5.0, 60.0) var wind_angle: float = 34.0 ## Половина угла конуса, градусы
+@export var blow_turn_speed: float = 1.6 ## Как быстро ведёт струю за героем, когда уже дует
 @export var push_near: float = 16.0 ## Скорость, с которой сдувает у самого клюва, м/с
 @export var push_far: float = 10.0 ## То же на дальнем краю
 @export var cape_factor: float = 1.8 ## Во сколько раз дальше уносит с раскрытым плащом
 @export var cape_angle: float = 40.0 ## Плащ ловит ветер и сбоку: с ним конус шире, половина угла, градусы
 @export_range(0.0, 1.0) var roll_factor: float = 0.35 ## Доля ветра, которая действует на кувырок
-@export var recoil: float = 2.2 ## С какой скоростью отдача несёт саму птицу назад, м/с
+@export var recoil: float = 1.2 ## С какой скоростью отдача несёт саму птицу назад, м/с
 
 const JET_START := 0.27 # Струя в клипе blow
 const JET_END := 1.33
+const LEAD_SPEED := 6.0 # Рывок дальше этого не упреждает, м/с
 const PITCH_LIMIT := 0.5 # Не дует круче этого вверх или вниз
 
 var enemy: Enemy
@@ -48,7 +50,7 @@ func enter() -> void:
 	enemy.attack_component.register_attack()
 	enemy.play_action(&"inhale", inhale_time)
 	enemy.play_sound("inhale")
-	_turn(1.0)
+	_turn(1.0, turn_speed)
 
 
 func physics_update(delta: float) -> void:
@@ -64,8 +66,7 @@ func physics_update(delta: float) -> void:
 
 
 func _inhale(delta: float, before: float) -> void:
-	if _time < inhale_time - lock_time:
-		_turn(delta)
+	_turn(delta, turn_speed)
 	_spot.y = enemy.flight_y(inhale_height)
 	enemy.fly_to(_spot, 2.5, delta)
 	var power := smoothstep(0.0, 0.4, _time)
@@ -85,6 +86,7 @@ func _inhale(delta: float, before: float) -> void:
 
 
 func _blow(delta: float) -> void:
+	_turn(delta, turn_speed if _time < JET_START else blow_turn_speed)
 	var power := smoothstep(JET_START, JET_START + 0.12, _time) * (1.0 - smoothstep(JET_END - 0.15, JET_END, _time))
 	enemy.set_wind(power, _aim, 1.0, wind_length, wind_angle)
 	var back: Vector3 = -enemy.flat(_aim).normalized()
@@ -115,9 +117,9 @@ func _carry_in_air(hero: Player, delta: float) -> void:
 		hero.velocity += _push.normalized() * _push.length() * 1.5 * delta
 
 
-func _turn(delta: float) -> void:
-	var hero: Vector3 = enemy.player.global_position
-	enemy.handle_rotation(delta, hero, turn_speed)
+func _turn(delta: float, speed: float) -> void:
+	var hero: Vector3 = enemy.player.global_position + enemy.flat(enemy.player.velocity).limit_length(LEAD_SPEED) * lead_time
+	enemy.handle_rotation(delta, hero, speed)
 	var forward: Vector3 = enemy.flat(enemy.global_basis.z).normalized()
 	var gap: Vector3 = hero + Vector3.UP * 0.7 - enemy.beak_position()
 	var pitch := clampf(gap.y / maxf(enemy.flat(gap).length(), 0.5), -PITCH_LIMIT, PITCH_LIMIT)

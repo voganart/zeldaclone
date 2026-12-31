@@ -3,12 +3,12 @@
 [ext_resource type="Script" uid="uid://bla6r21sf80vj" path="res://ui/menus/game_over.gd" id="1_vdn5i"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/game_over_bg.png" id="bg"]
 [ext_resource type="Texture2D" path="res://assets/ui/kit/mote.png" id="mote"]
-[ext_resource type="FontFile" path="res://assets/fonts/Caveat.ttf" id="1_caveat"]
+[ext_resource type="FontFile" path="res://assets/fonts/ShantellSans-UI.ttf" id="1_caveat"]
 
 [sub_resource type="FontVariation" id="font"]
 base_font = ExtResource("1_caveat")
 variation_opentype = {
-"wght": 700
+2003265652: 700
 }
 
 [sub_resource type="Gradient" id="mote_fade"]

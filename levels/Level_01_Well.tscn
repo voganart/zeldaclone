@@ -1,0 +1,487 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/EchoWell/well_level.gd" id="well"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="occ_cut"]
+[ext_resource type="Script" path="res://levels/components/EchoWell/well_floor.gd" id="floor"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/ruins/meshes/Cracked_Slab.res" id="slab"]
+[ext_resource type="Material" path="res://levels/components/EchoWell/Mat_well_wall.tres" id="stone"]
+[ext_resource type="Material" path="res://levels/components/EchoWell/Mat_well_floor.tres" id="floor_stone"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/ruins/Pillar_Broken.tscn" id="pillar"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/ruins/Rubble.tscn" id="rubble"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/ruins/Wall_Broken.tscn" id="broken"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="CylinderMesh" id="wall_mesh"]
+top_radius = 11.0
+bottom_radius = 11.0
+height = 34.0
+radial_segments = 40
+rings = 6
+cap_top = false
+cap_bottom = false
+flip_faces = true
+
+[sub_resource type="CylinderMesh" id="floor_mesh"]
+top_radius = 11.2
+bottom_radius = 11.2
+height = 0.8
+radial_segments = 40
+
+[sub_resource type="CylinderShape3D" id="floor_shape"]
+height = 0.8
+radius = 11.2
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+shading_mode = 0
+albedo_color = Color(0.35, 0.95, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.9, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+inner_radius = 3.1
+outer_radius = 3.35
+rings = 48
+ring_segments = 6
+
+[sub_resource type="CylinderShape3D" id="out_shape"]
+height = 3.0
+radius = 1.4
+
+[sub_resource type="StandardMaterial3D" id="beam"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.3, 0.8, 1, 0.35)
+
+[sub_resource type="CylinderMesh" id="beam_mesh"]
+top_radius = 1.2
+bottom_radius = 1.4
+height = 14.0
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="Environment" id="dark"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.7, 0.95, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+
+[node name="Level01Well" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("well")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("dark")
+
+[node name="TopLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.342, 0.94, 0, -0.94, 0.342, 0, 12, 0)
+light_color = Color(0.75, 0.85, 1, 1)
+light_energy = 0.5
+
+[node name="Shaft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Wall" type="MeshInstance3D" parent="Shaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+cast_shadow = 0
+mesh = SubResource("wall_mesh")
+surface_material_override/0 = ExtResource("stone")
+
+[node name="Body" type="StaticBody3D" parent="Shaft/Wall"]
+collision_layer = 257
+collision_mask = 0
+
+[node name="Tiers" type="Node3D" parent="Shaft"]
+
+[node name="Tier1" type="Node3D" parent="Shaft/Tiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0, 0)
+
+[node name="Floor" type="StaticBody3D" parent="Shaft/Tiers/Tier1"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("floor")
+radius = 12.0
+
+[node name="Mesh" type="MeshInstance3D" parent="Shaft/Tiers/Tier1/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+cast_shadow = 0
+mesh = SubResource("floor_mesh")
+surface_material_override/0 = ExtResource("floor_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shaft/Tiers/Tier1/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+shape = SubResource("floor_shape")
+
+[node name="Mark" type="Node3D" parent="Shaft/Tiers/Tier1"]
+
+[node name="Ring" type="MeshInstance3D" parent="Shaft/Tiers/Tier1/Mark"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+surface_material_override/0 = SubResource("glow")
+
+[node name="Crack" type="MeshInstance3D" parent="Shaft/Tiers/Tier1/Mark"]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 1.7, 0, 0.04, 0)
+mesh = ExtResource("slab")
+
+[node name="Light" type="OmniLight3D" parent="Shaft/Tiers/Tier1/Mark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(0.3, 0.9, 1, 1)
+light_energy = 2.5
+omni_range = 7.0
+
+[node name="Light1" type="OmniLight3D" parent="Shaft/Tiers/Tier1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 5, 4.95)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light2" type="OmniLight3D" parent="Shaft/Tiers/Tier1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 5, -4.95)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light3" type="OmniLight3D" parent="Shaft/Tiers/Tier1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 5, -4.95)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light4" type="OmniLight3D" parent="Shaft/Tiers/Tier1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 5, 4.95)
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Decor" type="Node3D" parent="Shaft/Tiers/Tier1"]
+
+[node name="Pillar1" parent="Shaft/Tiers/Tier1/Decor" instance=ExtResource("pillar")]
+transform = Transform3D(0.75175, 0, 0.27362, 0, 0.8, 0, -0.27362, 0, 0.75175, 3.386, 0, 9.303)
+
+[node name="Rubble2" parent="Shaft/Tiers/Tier1/Decor" instance=ExtResource("rubble")]
+transform = Transform3D(0.20706, 0, 0.77274, 0, 0.8, 0, -0.77274, 0, 0.20706, 9.563, 0, 2.562)
+
+[node name="Broken3" parent="Shaft/Tiers/Tier1/Decor" instance=ExtResource("broken")]
+transform = Transform3D(-0.69282, 0, 0.4, 0, 0.8, 0, -0.4, 0, -0.69282, 4.95, 0, -8.574)
+
+[node name="Pillar4" parent="Shaft/Tiers/Tier1/Decor" instance=ExtResource("pillar")]
+transform = Transform3D(-0.45886, 0, -0.65532, 0, 0.8, 0, 0.65532, 0, -0.45886, -8.11, 0, -5.678)
+
+[node name="Rubble5" parent="Shaft/Tiers/Tier1/Decor" instance=ExtResource("rubble")]
+transform = Transform3D(0.4, 0, -0.69282, 0, 0.8, 0, 0.69282, 0, 0.4, -8.574, 0, 4.95)
+
+[node name="Spawns" type="Node3D" parent="Shaft/Tiers/Tier1"]
+
+[node name="Spawn1" type="Marker3D" parent="Shaft/Tiers/Tier1/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.1, 7.6)
+
+[node name="Spawn2" type="Marker3D" parent="Shaft/Tiers/Tier1/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.228, 0.1, 2.349)
+
+[node name="Spawn3" type="Marker3D" parent="Shaft/Tiers/Tier1/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.467, 0.1, -6.149)
+
+[node name="Spawn4" type="Marker3D" parent="Shaft/Tiers/Tier1/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.467, 0.1, -6.149)
+
+[node name="Spawn5" type="Marker3D" parent="Shaft/Tiers/Tier1/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.228, 0.1, 2.349)
+
+[node name="Tier2" type="Node3D" parent="Shaft/Tiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.0, 0)
+
+[node name="Floor" type="StaticBody3D" parent="Shaft/Tiers/Tier2"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("floor")
+radius = 12.0
+
+[node name="Mesh" type="MeshInstance3D" parent="Shaft/Tiers/Tier2/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+cast_shadow = 0
+mesh = SubResource("floor_mesh")
+surface_material_override/0 = ExtResource("floor_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shaft/Tiers/Tier2/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+shape = SubResource("floor_shape")
+
+[node name="Mark" type="Node3D" parent="Shaft/Tiers/Tier2"]
+
+[node name="Ring" type="MeshInstance3D" parent="Shaft/Tiers/Tier2/Mark"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+surface_material_override/0 = SubResource("glow")
+
+[node name="Crack" type="MeshInstance3D" parent="Shaft/Tiers/Tier2/Mark"]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 1.7, 0, 0.04, 0)
+mesh = ExtResource("slab")
+
+[node name="Light" type="OmniLight3D" parent="Shaft/Tiers/Tier2/Mark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(0.3, 0.9, 1, 1)
+light_energy = 2.5
+omni_range = 7.0
+
+[node name="Light1" type="OmniLight3D" parent="Shaft/Tiers/Tier2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 5, 4.95)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light2" type="OmniLight3D" parent="Shaft/Tiers/Tier2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 5, -4.95)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light3" type="OmniLight3D" parent="Shaft/Tiers/Tier2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 5, -4.95)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light4" type="OmniLight3D" parent="Shaft/Tiers/Tier2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 5, 4.95)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Decor" type="Node3D" parent="Shaft/Tiers/Tier2"]
+
+[node name="Rubble1" parent="Shaft/Tiers/Tier2/Decor" instance=ExtResource("rubble")]
+transform = Transform3D(0.78785, 0, 0.13892, 0, 0.8, 0, -0.13892, 0, 0.78785, 1.719, 0, 9.75)
+
+[node name="Pillar2" parent="Shaft/Tiers/Tier2/Decor" instance=ExtResource("pillar")]
+transform = Transform3D(-0.069725, 0, 0.79696, 0, 0.8, 0, -0.79696, 0, -0.069725, 9.862, 0, -0.8628)
+
+[node name="Rubble3" parent="Shaft/Tiers/Tier2/Decor" instance=ExtResource("rubble")]
+transform = Transform3D(-0.78785, 0, 0.13892, 0, 0.8, 0, -0.13892, 0, -0.78785, 1.719, 0, -9.75)
+
+[node name="Broken4" parent="Shaft/Tiers/Tier2/Decor" instance=ExtResource("broken")]
+transform = Transform3D(-0.069725, 0, -0.79696, 0, 0.8, 0, 0.79696, 0, -0.069725, -9.862, 0, -0.8628)
+
+[node name="Pillar5" parent="Shaft/Tiers/Tier2/Decor" instance=ExtResource("pillar")]
+transform = Transform3D(0.61284, 0, -0.51423, 0, 0.8, 0, 0.51423, 0, 0.61284, -6.364, 0, 7.584)
+
+[node name="Spawns" type="Node3D" parent="Shaft/Tiers/Tier2"]
+
+[node name="Spawn1" type="Marker3D" parent="Shaft/Tiers/Tier2/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.485, 0.1, 1.32)
+
+[node name="Spawn2" type="Marker3D" parent="Shaft/Tiers/Tier2/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.485, 0.1, -1.32)
+
+[node name="Spawn3" type="Marker3D" parent="Shaft/Tiers/Tier2/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.485, 0.1, -1.32)
+
+[node name="Spawn4" type="Marker3D" parent="Shaft/Tiers/Tier2/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.485, 0.1, 1.32)
+
+[node name="Tier3" type="Node3D" parent="Shaft/Tiers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18.0, 0)
+
+[node name="Floor" type="StaticBody3D" parent="Shaft/Tiers/Tier3"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("floor")
+radius = 12.0
+
+[node name="Mesh" type="MeshInstance3D" parent="Shaft/Tiers/Tier3/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+cast_shadow = 0
+mesh = SubResource("floor_mesh")
+surface_material_override/0 = ExtResource("floor_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shaft/Tiers/Tier3/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+shape = SubResource("floor_shape")
+
+[node name="Mark" type="Node3D" parent="Shaft/Tiers/Tier3"]
+
+[node name="Ring" type="MeshInstance3D" parent="Shaft/Tiers/Tier3/Mark"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+surface_material_override/0 = SubResource("glow")
+
+[node name="Crack" type="MeshInstance3D" parent="Shaft/Tiers/Tier3/Mark"]
+transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 1.7, 0, 0.04, 0)
+mesh = ExtResource("slab")
+
+[node name="Light" type="OmniLight3D" parent="Shaft/Tiers/Tier3/Mark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(0.3, 0.9, 1, 1)
+light_energy = 2.5
+omni_range = 7.0
+
+[node name="Light1" type="OmniLight3D" parent="Shaft/Tiers/Tier3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 5, 4.95)
+light_color = Color(0.6, 0.65, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light2" type="OmniLight3D" parent="Shaft/Tiers/Tier3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 5, -4.95)
+light_color = Color(0.6, 0.65, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light3" type="OmniLight3D" parent="Shaft/Tiers/Tier3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 5, -4.95)
+light_color = Color(0.6, 0.65, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Light4" type="OmniLight3D" parent="Shaft/Tiers/Tier3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95, 5, 4.95)
+light_color = Color(0.6, 0.65, 1, 1)
+light_energy = 1.3
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="Decor" type="Node3D" parent="Shaft/Tiers/Tier3"]
+
+[node name="Broken1" parent="Shaft/Tiers/Tier3/Decor" instance=ExtResource("broken")]
+transform = Transform3D(0.56569, 0, 0.56569, 0, 0.8, 0, -0.56569, 0, 0.56569, 7, 0, 7)
+
+[node name="Pillar2" parent="Shaft/Tiers/Tier3/Decor" instance=ExtResource("pillar")]
+transform = Transform3D(-0.51423, 0, 0.61284, 0, 0.8, 0, -0.61284, 0, -0.51423, 7.584, 0, -6.364)
+
+[node name="Rubble3" parent="Shaft/Tiers/Tier3/Decor" instance=ExtResource("rubble")]
+transform = Transform3D(-0.78785, 0, -0.13892, 0, 0.8, 0, 0.13892, 0, -0.78785, -1.719, 0, -9.75)
+
+[node name="Pillar4" parent="Shaft/Tiers/Tier3/Decor" instance=ExtResource("pillar")]
+transform = Transform3D(-0.20706, 0, -0.77274, 0, 0.8, 0, 0.77274, 0, -0.20706, -9.563, 0, -2.562)
+
+[node name="Broken5" parent="Shaft/Tiers/Tier3/Decor" instance=ExtResource("broken")]
+transform = Transform3D(0.69282, 0, -0.4, 0, 0.8, 0, 0.4, 0, 0.69282, -4.95, 0, 8.574)
+
+[node name="Spawns" type="Node3D" parent="Shaft/Tiers/Tier3"]
+
+[node name="Spawn1" type="Marker3D" parent="Shaft/Tiers/Tier3/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.1, 7.6)
+
+[node name="Spawn2" type="Marker3D" parent="Shaft/Tiers/Tier3/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.582, 0.1, 3.8)
+
+[node name="Spawn3" type="Marker3D" parent="Shaft/Tiers/Tier3/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.582, 0.1, -3.8)
+
+[node name="Spawn4" type="Marker3D" parent="Shaft/Tiers/Tier3/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.307e-16, 0.1, -7.6)
+
+[node name="Spawn5" type="Marker3D" parent="Shaft/Tiers/Tier3/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.582, 0.1, -3.8)
+
+[node name="Spawn6" type="Marker3D" parent="Shaft/Tiers/Tier3/Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.582, 0.1, 3.8)
+
+[node name="WayOut" type="Area3D" parent="Shaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -18.0, 0)
+collision_layer = 0
+collision_mask = 4294967295
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shaft/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("out_shape")
+
+[node name="Beam" type="MeshInstance3D" parent="Shaft/WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
+cast_shadow = 0
+mesh = SubResource("beam_mesh")
+surface_material_override/0 = SubResource("beam")
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("occ_cut")
+behind = 0.0
+whole_level = true
+
+[editable path="EnvironmentSystem"]

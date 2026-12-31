@@ -76,6 +76,8 @@ func _ready() -> void:
 func is_unlocked() -> bool:
 	if PlayerData.is_ability_unlocked(ABILITY):
 		return true
+	if not is_inside_tree(): # Уровень как раз сменяется
+		return false
 	var level := get_tree().current_scene # На полигоне фонарь есть всегда
 	return level != null and level.scene_file_path.begins_with(TEST_LEVELS)
 

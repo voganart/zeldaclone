@@ -17,6 +17,18 @@ const SPOTS: Dictionary[String, Dictionary] = {
 	"drip": {"count": 5, "db": -17.0, "height": 1.0},
 	"lap": {"count": 5, "db": -16.0, "height": 0.0, "water": true},
 	"frog": {"count": 4, "db": -16.0, "height": 0.0, "water": true},
+	"creak": {"count": 4, "db": -18.0, "height": 4.0},
+	"lava_pop": {"count": 4, "db": -14.0, "height": -1.0},
+	"anvil": {"count": 3, "db": -21.0, "height": 2.0},
+	"ice_crack": {"count": 4, "db": -17.0, "height": 3.0},
+	"crystal": {"count": 5, "db": -23.0, "height": 3.0},
+	"puff": {"count": 4, "db": -15.0, "height": 0.5},
+	"cave_drip": {"count": 5, "db": -16.0, "height": 2.0},
+	"bell": {"count": 3, "db": -23.0, "height": 6.0},
+	"swing": {"count": 3, "db": -22.0, "height": 1.0},
+	"steam": {"count": 4, "db": -21.0, "height": 1.5},
+	"gear": {"count": 4, "db": -19.0, "height": 2.0},
+	"bee": {"count": 3, "db": -21.0, "height": 1.0},
 }
 
 # beds — петли: громкость [днём, ночью].
@@ -33,11 +45,81 @@ const GARDENS := {
 	"night": {"lap": [2.5, 6.0], "drip": [4.0, 11.0], "frog": [9.0, 22.0], "owl": [30.0, 60.0]},
 	"shore": ["water_lap", 6.0],
 }
+const WINDHIVE := {
+	"beds": {"wind_high": [-8.0, -7.0], "wind_leaves": [-12.0, -12.0], "hive_hum": [-15.0, -21.0]},
+	"day": {"creak": [7.0, 18.0], "bird": [16.0, 36.0]},
+	"night": {"creak": [6.0, 15.0], "owl": [25.0, 55.0]},
+}
+# Парящие острова
+const RINGS := {
+	"beds": {"wind_high": [-10.0, -9.0], "forest_birds": [-17.0, OFF]},
+	"day": {"bird": [12.0, 28.0]},
+	"night": {"owl": [25.0, 55.0]},
+}
+const UNDERGROUND := {
+	"beds": {"cave": [-9.0, -9.0], "wind_hollow": [-18.0, -18.0]},
+	"day": {"cave_drip": [5.0, 13.0]},
+	"night": {"cave_drip": [5.0, 13.0]},
+}
+# На уровнях 4–10 смены дня и ночи нет, поэтому обе колонки одинаковые
+const FORGE := {
+	"beds": {"lava": [-7.0, -7.0], "wind_hollow": [-18.0, -18.0]},
+	"day": {"lava_pop": [3.0, 9.0], "anvil": [14.0, 32.0]},
+	"night": {"lava_pop": [3.0, 9.0], "anvil": [14.0, 32.0]},
+}
+const FROZEN := {
+	"beds": {"blizzard": [-7.0, -7.0], "wind_high": [-16.0, -16.0]},
+	"day": {"ice_crack": [9.0, 24.0], "crystal": [20.0, 45.0]},
+	"night": {"ice_crack": [9.0, 24.0], "crystal": [20.0, 45.0]},
+}
+const MUSHROOMS := {
+	"beds": {"crickets": [-13.0, -13.0], "wind_leaves": [-14.0, -14.0], "cave": [-17.0, -17.0]},
+	"day": {"puff": [5.0, 14.0], "drip": [9.0, 22.0], "owl": [35.0, 70.0]},
+	"night": {"puff": [5.0, 14.0], "drip": [9.0, 22.0], "owl": [35.0, 70.0]},
+}
+const CRYSTALS := {
+	"beds": {"cave": [-8.0, -8.0], "wind_hollow": [-19.0, -19.0]},
+	"day": {"cave_drip": [4.0, 11.0], "crystal": [9.0, 24.0]},
+	"night": {"cave_drip": [4.0, 11.0], "crystal": [9.0, 24.0]},
+}
+const GHOST_TOWN := {
+	"beds": {"wind_hollow": [-9.0, -9.0], "wind_leaves": [-19.0, -19.0]},
+	"day": {"swing": [12.0, 28.0], "creak": [16.0, 38.0], "bell": [28.0, 60.0]},
+	"night": {"swing": [12.0, 28.0], "creak": [16.0, 38.0], "bell": [28.0, 60.0]},
+}
+const CLOCKWORK := {
+	"beds": {"clockwork": [-9.0, -9.0], "wind_hollow": [-16.0, -16.0]},
+	"day": {"steam": [6.0, 16.0], "gear": [8.0, 20.0]},
+	"night": {"steam": [6.0, 16.0], "gear": [8.0, 20.0]},
+}
+const CORE := {
+	"beds": {"heart_hum": [-8.0, -8.0], "voices": [-15.0, -15.0]},
+	"day": {"crystal": [12.0, 30.0]},
+	"night": {"crystal": [12.0, 30.0]},
+}
+const MEADOW := {
+	"beds": {"meadow": [-13.0, OFF], "forest_birds": [-10.0, OFF], "wind_leaves": [-13.0, -9.0], "crickets": [OFF, -13.0]},
+	"day": {"bird": [6.0, 16.0], "bee": [9.0, 22.0]},
+	"night": {"owl": [20.0, 45.0]},
+}
 const LEVELS: Dictionary[String, Dictionary] = {
 	"Level_01": RUINS,
 	"Hub": RUINS,
 	"playground": RUINS,
+	"Level_01_Well": UNDERGROUND,
+	"Level_01_Rings": RINGS,
+	"Level_01_Seals": UNDERGROUND,
 	"Level_02_SunkenGardens": GARDENS,
+	"Level_03_Windhive": WINDHIVE,
+	"Level_04_AshForge": FORGE,
+	"Level_05_FrozenSpires": FROZEN,
+	"Level_06_MushroomForest": MUSHROOMS,
+	"Level_07_CrystalCaves": CRYSTALS,
+	"Level_08_GhostTown": GHOST_TOWN,
+	"Level_09_ClockworkGraveyard": CLOCKWORK,
+	"Level_10_Core": CORE,
+	"Bonus_PigFeeding": MEADOW,
+	"Bonus_PigRide": MEADOW,
 }
 
 const FADE_SPEED := 9.0 ## дБ/с: смена дня и ночи, вход на уровень

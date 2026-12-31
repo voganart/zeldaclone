@@ -1,0 +1,525 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_cer8v"]
+resource_name = "idle"
+length = 2.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.3, 2.6),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.12, -0.16, 0.34), Vector3(0.12, -0.185, 0.335), Vector3(0.12, -0.16, 0.34)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.3, 2.6),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.59051096, 0.8052422, 0.053682815), Vector3(0.6329102, 0.7723651, 0.05363646), Vector3(0.59051096, 0.8052422, 0.053682815)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.3, 2.6),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1.3, 2.6),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.26, 0.26, 0.26]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1.3, 2.6),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [12.0, 14.0, 12.0]
+}
+
+[sub_resource type="Animation" id="Animation_j0opy"]
+resource_name = "run"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.18, -0.2, 0.3), Vector3(0.15, -0.16, 0.32), Vector3(0.12, -0.2, 0.33)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.79637456, 0.5615462, -0.22461846), Vector3(0.7219948, 0.68073803, -0.12377054), Vector3(0.7069445, 0.7069445, -0.02142256)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.26, 0.26, 0.26]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [24.0, 16.0, 8.0]
+}
+
+[sub_resource type="Animation" id="Animation_ivugu"]
+resource_name = "slam_fall"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(-1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.05, 0.26, 0.4), Vector3(0.04, 0.1, 0.42)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(-1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.100040026, 0.9603842, 0.26010406), Vector3(0.08054961, 0.7048091, 0.7048091)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(-1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(-1.9, -1.9),
+"update": 0,
+"values": [0.22, 0.24]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(-1.9, -1.9),
+"update": 0,
+"values": [6.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_g3jwk"]
+resource_name = "slam_hit"
+length = 0.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.45),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.03, -0.22, 0.38), Vector3(0.03, -0.2, 0.37), Vector3(0.12, -0.16, 0.34)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.45),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0, -0.42288545, 0.9061831), Vector3(0, -0.38176015, 0.9242614), Vector3(0.59051096, 0.8052422, 0.053682815)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.45),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.45),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.26, 0.26, 0.26]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.45),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.0, 0.0, 12.0]
+}
+
+[sub_resource type="Animation" id="Animation_3clxp"]
+resource_name = "slam_start"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.5),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.14, -0.1, 0.34), Vector3(0.22, 0.18, 0.26), Vector3(0.2, 0.2, 0.28)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.5),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.59051096, 0.8052422, 0.053682815), Vector3(0.6906846, 0.62974185, -0.35549945), Vector3(0.65251786, 0.69330025, -0.3058678)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.5),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.5),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.26, 0.22, 0.22]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.5),
+"transitions": PackedFloat32Array(-1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.0, 24.0, 24.0]
+}
+
+[sub_resource type="Animation" id="Animation_j4gs1"]
+resource_name = "strike_1"
+length = 0.95
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.37, 0.42, 0.56, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.14, -0.1, 0.34), Vector3(0.24, 0.12, 0.22), Vector3(0.14, 0.06, 0.4), Vector3(0.05, -0.2, 0.36), Vector3(0.05, -0.17, 0.35), Vector3(0.12, -0.16, 0.34)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.37, 0.42, 0.56, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.59051096, 0.8052422, 0.053682815), Vector3(0.6995899, 0.50525934, -0.50525934), Vector3(0.49546254, 0.7134661, 0.49546254), Vector3(-0.079948045, -0.42972076, 0.89941555), Vector3(-0.08004403, -0.33018166, 0.9405174), Vector3(0.59051096, 0.8052422, 0.053682815)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.37, 0.42, 0.56, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(0.62469506, 0, 0.78086877), Vector3(0.8479983, -0.52999896, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.37, 0.42, 0.56, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.26, 0.26, 0.26, 0.26, 0.26, 0.26]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.37, 0.42, 0.56, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_6q784"]
+resource_name = "strike_2"
+length = 0.95
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.39, 0.44, 0.58, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.05, -0.17, 0.35), Vector3(-0.16, 0.1, 0.28), Vector3(-0.06, 0.06, 0.4), Vector3(0.04, -0.2, 0.36), Vector3(0.04, -0.17, 0.35), Vector3(0.12, -0.16, 0.34)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.39, 0.44, 0.58, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(-0.08004403, -0.33018166, 0.9405174), Vector3(-0.7160545, 0.5031734, -0.4838206), Vector3(-0.49546254, 0.7134661, 0.49546254), Vector3(0.079948045, -0.42972076, 0.89941555), Vector3(0.08004403, -0.33018166, 0.9405174), Vector3(0.59051096, 0.8052422, 0.053682815)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.39, 0.44, 0.58, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(0.62469506, 0, -0.78086877), Vector3(0.8479983, 0.52999896, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.39, 0.44, 0.58, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.26, 0.17, 0.2, 0.26, 0.26, 0.26]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.39, 0.44, 0.58, 0.95),
+"transitions": PackedFloat32Array(-1.9, 2.6, 1, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_xstu1"]
+resource_name = "strike_3"
+length = 1.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:grip")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.36, 0.54, 0.64, 0.86, 1.3),
+"transitions": PackedFloat32Array(-1.9, -1.9, 2.6, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.04, -0.17, 0.35), Vector3(0.26, 0.1, 0.2), Vector3(0.1, 0.26, 0.42), Vector3(0.03, -0.18, 0.38), Vector3(0.03, -0.16, 0.37), Vector3(0.12, -0.16, 0.34)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:shaft")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.36, 0.54, 0.64, 0.86, 1.3),
+"transitions": PackedFloat32Array(-1.9, -1.9, 2.6, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(0.08004403, -0.33018166, 0.9405174), Vector3(0.65491146, 0.29768702, -0.694603), Vector3(0.33932206, 0.8982054, 0.27944168), Vector3(0, -0.5174193, 0.85573196), Vector3(0, -0.47885215, 0.87789565), Vector3(0.59051096, 0.8052422, 0.053682815)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:flat")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.36, 0.54, 0.64, 0.86, 1.3),
+"transitions": PackedFloat32Array(-1.9, -1.9, 2.6, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [Vector3(1, 0, 0), Vector3(0.78086877, 0, 0.62469506), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:spread")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.36, 0.54, 0.64, 0.86, 1.3),
+"transitions": PackedFloat32Array(-1.9, -1.9, 2.6, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.26, 0.26, 0.22, 0.26, 0.26, 0.26]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:twist")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.36, 0.54, 0.64, 0.86, 1.3),
+"transitions": PackedFloat32Array(-1.9, -1.9, 2.6, -1.9, -1.9, -1.9),
+"update": 0,
+"values": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+}
+
+[resource]
+_data = {
+&"idle": SubResource("Animation_cer8v"),
+&"run": SubResource("Animation_j0opy"),
+&"slam_fall": SubResource("Animation_ivugu"),
+&"slam_hit": SubResource("Animation_g3jwk"),
+&"slam_start": SubResource("Animation_3clxp"),
+&"strike_1": SubResource("Animation_j4gs1"),
+&"strike_2": SubResource("Animation_6q784"),
+&"strike_3": SubResource("Animation_xstu1")
+}

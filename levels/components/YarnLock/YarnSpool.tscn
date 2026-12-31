@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/YarnLock/yarn_spool.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.62, 0.42, 0.27, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.93, 0.72, 0.28, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="core"]
+material = SubResource("wood")
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.6
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="rim"]
+material = SubResource("gold")
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.12
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="bracket"]
+material = SubResource("wood")
+size = Vector3(0.22, 1.2, 0.16)
+
+[sub_resource type="BoxMesh" id="arm"]
+material = SubResource("wood")
+size = Vector3(0.16, 0.12, 0.6)
+
+[node name="YarnSpool" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Bracket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
+mesh = SubResource("bracket")
+
+[node name="ArmTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.4)
+mesh = SubResource("arm")
+
+[node name="ArmBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0.4)
+mesh = SubResource("arm")
+
+[node name="Reel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.62)
+
+[node name="Core" type="MeshInstance3D" parent="Reel"]
+mesh = SubResource("core")
+
+[node name="RimTop" type="MeshInstance3D" parent="Reel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("rim")
+
+[node name="RimBottom" type="MeshInstance3D" parent="Reel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+mesh = SubResource("rim")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+light_color = Color(0.55, 1, 0.88, 1)
+light_energy = 0.0
+omni_range = 3.0

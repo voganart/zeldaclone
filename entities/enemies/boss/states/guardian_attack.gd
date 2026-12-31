@@ -12,6 +12,7 @@ const KINDS := {
 	"slam": SLAM, "sweep": SWEEP, "jab": JAB,
 	"swat": SWAT, "twin": TWIN, "quake": QUAKE, "rejab": REJAB, "tide": SLAM, # tide — кольцо туда и обратно, Эхо III
 }
+const TIDE_TIME := 2.2 # Возвратное кольцо уходит и приходит обратно
 const SWAT_FORGIVES := 3
 const FISTS_UP := 56.0 / 30.0 # До этого кадра кулаки лежат на земле
 const JAB_WINDUP := 0.62 # Во столько раз медленнее замах прямого: успевает довернуться и показать полосу
@@ -186,8 +187,12 @@ func _update_slam() -> void:
 # Промахнулся: кулаки ушли в землю, анимация еле ползёт, пока он их вытаскивает
 func _get_stuck() -> void:
 	_stuck = true
-	_set_speed((FISTS_UP - _data.hit) / boss.tuning.stuck_time)
+	_set_speed((FISTS_UP - _data.hit) / (boss.tuning.stuck_time + _waves_time()))
 	boss.crack_shield()
+
+# Пока идут волны, к нему не подойти: это время в окно для удара не входит
+func _waves_time() -> float:
+	return TIDE_TIME if _kind == "tide" else ring_interval * maxi(boss.tuning.rings - 1, 0)
 
 func _set_speed(value: float) -> void:
 	_speed = value

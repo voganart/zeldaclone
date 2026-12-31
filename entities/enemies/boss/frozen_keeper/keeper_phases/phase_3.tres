@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/boss/frozen_keeper/keeper_phase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 30.0
+pattern = PackedStringArray("slide", "staff", "slide", "slide", "staff")
+pause = 0.6
+walk_time = 1.0
+walk_speed = 4.2
+turn_speed = 240.0
+staff_count = 2
+staff_raise = 0.35
+staff_mark = 0.6
+staff_hold = 0.7
+stun_time = 3.0

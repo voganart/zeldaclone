@@ -1,5 +1,8 @@
 extends State
 
+const THRUST_FROM := 0.12 ## С этой доли кувырка меч уже может уколоть: нажал сразу — уколол сразу
+const ATTACK_FADE := 0.07 ## Клубок раскрывается в удар
+
 var player: Player
 var roll_duration: float = 0.0
 var elapsed_time: float = 0.0
@@ -60,9 +63,12 @@ func physics_update(delta: float) -> void:
 				return
 		
 		if can_leave_roll and player.input_handler.is_attack_pressed:
-			var can_cancel_attack = progress >= (1.0 - player.attack_roll_cancel_threshold)
+			var thrust: bool = player.sword.is_equipped()
+			var can_cancel_attack = progress >= (THRUST_FROM if thrust else 1.0 - player.attack_roll_cancel_threshold)
 			if can_cancel_attack and player.can_attack:
 				player.input_handler.check_attack()
+				player.thrust_ready = thrust
+				player.anim_controller.abort_roll(ATTACK_FADE)
 				transitioned.emit(self, GameConstants.STATE_ATTACK)
 				return
 	else:

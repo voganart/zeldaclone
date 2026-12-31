@@ -19,7 +19,8 @@ func _ready():
 	# Мы предполагаем, что на меше УЖЕ висит твой крутой шейдер.
 
 func flash():
-	if not mesh_instance:
+	_meshes = _meshes.filter(func(mesh) -> bool: return is_instance_valid(mesh))
+	if _meshes.is_empty():
 		return
 
 	# Сбрасываем предыдущий твин, если спамим ударами
@@ -35,7 +36,8 @@ func flash():
 	tween.tween_method(
 		func(val):
 			for mesh in _meshes:
-				mesh.set_instance_shader_parameter("hit_flash_strength", val),
+				if is_instance_valid(mesh): # Горшок брони мог уже отлететь
+					mesh.set_instance_shader_parameter("hit_flash_strength", val),
 		1.0, # Начинаем с полной яркости
 		0.0, # Уходим в ноль
 		flash_time

@@ -9,7 +9,9 @@ uniform float cut_softness = 0.08;
 uniform float cut_near = 3.5; // Что вплотную к камере, прячется и вне круга
 uniform float cut_behind = 1.0; // При cut_whole прячет и то, что над головой: на столько метров за героем
 // У отдельных предметов: 0 — как все; 1 — только в круге вокруг героя (домики); 2 — только вплотную к камере (шишка и крепление)
-instance uniform int cut_kind : hint_range(0, 2) = 0;
+// Номера заданы: у ствола и кроны одного дерева разные шейдеры, а места должны совпасть
+instance uniform int cut_kind : hint_range(0, 2), instance_index(14) = 0;
+instance uniform float cut_roof : hint_range(0.0, 1.0), instance_index(15) = 0.0; // Герой под этой крышей: прячется всё выше него (roof_cut.gd)
 
 float cut_amount(vec3 view_pos, mat4 inv_view, mat4 view, mat4 projection) {
 	// Тени и запекание света видят предмет целым
@@ -24,7 +26,8 @@ float cut_amount(vec3 view_pos, mat4 inv_view, mat4 view, mat4 projection) {
 	vec2 offset = view_pos.xy / view_pos.z - hero.xy / hero.z;
 	float circle = 1.0 - smoothstep(cut_radius - cut_softness, cut_radius, length(offset) * abs(projection[1][1]) * 0.5);
 	float close = 1.0 - smoothstep(cut_near - 1.5, cut_near, -view_pos.z);
-	return cut_strength * above * in_front * max(cut_kind == 2 ? 0.0 : max(circle, whole), close);
+	float front = in_front * max(cut_kind == 2 ? 0.0 : max(circle, whole), close);
+	return cut_strength * above * max(front, cut_roof);
 }
 
 // Узор 4x4 на экране: край растворяется точками, без прозрачности и сортировки

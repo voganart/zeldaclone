@@ -33,6 +33,7 @@ const TITLE_SET := "Music_layer"
 # Уровень: начало имени его трёх слоёв. Кого нет в списке, играет заглавную тему
 const LEVEL_SETS: Dictionary[String, String] = {
 	"Level_01": "dawn",
+	"Level_01_Well": "dawn",
 	"Level_02_SunkenGardens": "gardens",
 }
 const STORY_STREAM := preload("res://assets/audio/music/vabita_lullaby.ogg")

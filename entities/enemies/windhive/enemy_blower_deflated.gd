@@ -2,8 +2,8 @@ extends State
 
 ## Выдохлась: отдача унесла назад, висит сдутая низко над полом. Окно для удара.
 
-@export var time: float = 3.5 ## Сколько висит сдутая, с
-@export var recoil_speed: float = 4.5 ## С какой скоростью отлетает в начале, м/с
+@export var time: float = 1.5 ## Сколько висит сдутая, с
+@export var recoil_speed: float = 2.4 ## С какой скоростью отлетает в начале, м/с
 @export var height: float = 0.1 ## Высота, пока сдута, м: кулак достаёт
 
 const DRIFT_TIME := 0.7

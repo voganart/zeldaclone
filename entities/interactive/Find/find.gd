@@ -9,6 +9,8 @@ const SOUND := preload("res://assets/audio/bookFlip3.ogg")
 const VFX_COLLECT := 2
 const TURN_SPEED := 0.9
 const FLOAT_HEIGHT := 0.08
+const GOLD := Color(1.0, 0.85, 0.45)
+const GOLD_GLOW := 1.4 ## Золотая светит дальше
 
 @export var find_id: StringName
 
@@ -18,13 +20,20 @@ var _time := 0.0
 
 
 func _ready() -> void:
-	if not FINDS.PORTRAITS.has(find_id) or PlayerData.is_persistent_id_complete(find_id):
+	add_to_group(PlayerData.GROUP_FINDS)
+	if not FINDS.PORTRAITS.has(find_id) or PlayerData.is_persistent_id_complete(find_id) or not PlayerData.is_find_out(find_id):
 		queue_free()
 		return
+	var glow: Sprite3D = $Glow
+	glow.modulate = FINDS.color_of(find_id).lightened(0.12)
+	var material: Material = PALETTE
+	if FINDS.rank_of(find_id) == PlayerData.MAX_ECHO:
+		material = FINDS.make_glow_material(GOLD, 0.8)
+		glow.pixel_size *= GOLD_GLOW
 	var model: Node = load(FINDS.MODELS % find_id).instantiate()
 	_visual.add_child(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = PALETTE
+		mesh.material_override = material
 		SMOOTH_OUTLINE.apply(mesh)
 	body_entered.connect(func(body: Node3D) -> void:
 		if body is Player:

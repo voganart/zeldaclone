@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/boss/frozen_keeper/keeper_phase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 27.0
+pattern = PackedStringArray("storm", "shove", "call", "storm", "staff")
+walk_speed = 2.7
+wind = 2.0
+imps = 3

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/garden/flower/flower_phase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 14.0
+pause = 1.1
+turn_speed = 110.0
+thorn_count = 12
+thorn_volleys = 2
+sector_steps = 3
+guard_count = 4
+open_time = 4.6

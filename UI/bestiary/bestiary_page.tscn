@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/bestiary/bestiary_page.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/book.png" id="book"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [node name="BestiaryPage" type="Control"]
 layout_mode = 3
@@ -43,20 +44,26 @@ offset_left = 160.0
 offset_top = 100.0
 offset_right = 880.0
 offset_bottom = 200.0
-theme_override_constants/separation = 40
+theme_override_constants/separation = 0
 alignment = 1
 
 [node name="BtnMonsters" type="Button" parent="Center/Tabs"]
 layout_mode = 2
 theme_type_variation = &"PaperButton"
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 44
 text = "bestiary_title"
 
 [node name="BtnFinds" type="Button" parent="Center/Tabs"]
 layout_mode = 2
 theme_type_variation = &"PaperButton"
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 44
 text = "finds_title"
+
+[node name="BtnLevels" type="Button" parent="Center/Tabs"]
+layout_mode = 2
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 44
+text = "levels_title"
 
 [node name="Cards" type="GridContainer" parent="Center"]
 layout_mode = 0
@@ -67,6 +74,19 @@ offset_bottom = 910.0
 theme_override_constants/h_separation = 18
 theme_override_constants/v_separation = 8
 columns = 2
+
+[node name="FindsCount" type="Label" parent="Center"]
+visible = false
+layout_mode = 0
+offset_left = 181.0
+offset_top = 872.0
+offset_right = 874.0
+offset_bottom = 916.0
+theme_type_variation = &"PaperLabel"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+auto_translate_mode = 2
 
 [node name="BtnBack" type="Button" parent="Center"]
 layout_mode = 0
@@ -95,6 +115,7 @@ offset_top = 916.0
 offset_right = 740.0
 offset_bottom = 986.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -122,6 +143,33 @@ theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Marks" type="HBoxContainer" parent="Center"]
+layout_mode = 0
+offset_left = 1006.0
+offset_top = 656.0
+offset_right = 1774.0
+offset_bottom = 740.0
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="LevelStats" type="VBoxContainer" parent="Center"]
+visible = false
+layout_mode = 0
+offset_left = 1066.0
+offset_top = 654.0
+offset_right = 1714.0
+offset_bottom = 984.0
+theme_override_constants/separation = 4
+
+[node name="Glow" type="TextureRect" parent="Center"]
+visible = false
+layout_mode = 0
+offset_left = 1050.0
+offset_top = 66.0
+offset_right = 1730.0
+offset_bottom = 586.0
+expand_mode = 1
+
 [node name="Portrait" type="TextureRect" parent="Center"]
 texture_filter = 4
 layout_mode = 0
@@ -139,8 +187,19 @@ offset_top = 556.0
 offset_right = 1760.0
 offset_bottom = 650.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 76
 horizontal_alignment = 1
+
+[node name="BtnSkin" type="Button" parent="Center"]
+visible = false
+layout_mode = 0
+offset_left = 1110.0
+offset_top = 900.0
+offset_right = 1670.0
+offset_bottom = 976.0
+theme_type_variation = &"PaperButton"
+theme_override_font_sizes/font_size = 44
 
 [node name="About" type="Label" parent="Center"]
 layout_mode = 0

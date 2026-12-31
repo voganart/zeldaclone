@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/ability_banner/ability_banner.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/stroke.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/cross.png" id="3"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [sub_resource type="StyleBoxTexture" id="stroke"]
 content_margin_left = 84.0
@@ -59,6 +60,7 @@ theme_override_constants/separation = -12
 [node name="Name" type="Label" parent="Strip/Row/Text"]
 auto_translate_mode = 2
 layout_mode = 2
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 54
 
 [node name="Hint" type="Label" parent="Strip/Row/Text"]

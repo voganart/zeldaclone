@@ -56,6 +56,7 @@ var air_time: float = 0.0
 # Скорость, которую прыжок держит в полёте, и скорость платформы, с которой ушли
 var air_speed: float = 0.0
 var air_carry: Vector2 = Vector2.ZERO
+var air_steer := 1.0 ## Во сколько раз резче руль в воздухе; до приземления
 var _floor_velocity: Vector2 = Vector2.ZERO
 
 func init(character: CharacterBody3D) -> void:
@@ -76,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	
 	if actor.is_on_floor() and not was_on_floor:
 		current_jump_count = 0
+		air_steer = 1.0
 		if actor.has_method("reset_air_abilities"):
 			actor.reset_air_abilities()
 		
@@ -109,7 +111,7 @@ func move(delta: float, input_dir: Vector2, target_speed: float, is_root_motion:
 		var current_friction = friction
 		
 		if not actor.is_on_floor():
-			current_accel = air_acceleration
+			current_accel = air_acceleration * air_steer
 			current_friction = air_friction # Здесь теперь используется низкое значение (0.5)
 
 		var velocity_2d = Vector2(actor.velocity.x, actor.velocity.z)

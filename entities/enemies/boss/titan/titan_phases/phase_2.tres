@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/boss/titan/titan_phase.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 16.0
+pattern = PackedStringArray("fist", "call", "fist", "spit")
+pause = 0.9
+fist_radius = 3.1
+spit_count = 2
+spit_radius = 1.5
+puddle_time = 4.0
+embers_max = 3

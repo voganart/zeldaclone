@@ -17,6 +17,10 @@ const TREE_SHAKE := preload("res://vfx/tree_shake/tree_shake.gd")
 ## Ступень I-III (1-3): вид удара и сила тряски
 @export_range(1, 3) var slam_tier: int = 1
 
+@export_group("Hammer") # Тот же удар с молотом в руках
+@export var hammer_radius: float = 1.4 ## Во сколько раз шире
+@export var hammer_breaks: int = 4 ## Сколько частей брони сбивает: четыре — вся
+
 @export_group("Crowd") # Удар сверху — ответ на толпу мелочи
 @export var crowd_size: int = 3 ## Столько врагов одним ударом — уже толпа
 @export var crowd_refund: float = 0.75 ## Какую долю перезарядки возвращает толпа
@@ -107,6 +111,8 @@ func reset_state() -> void:
 
 func can_slam() -> bool:
 	if not is_unlocked: return false
+	if PlayerData.held_weapon() == &"yarn": return false # С клубком кнопка удара бросает его
+	if actor.plunge_ability.is_ready_weapon(): return false # С мечом с воздуха другой удар
 	if is_slamming or is_recovering: return false
 	if actor.is_on_floor(): return false
 	if cooldown_timer > 0: return false
@@ -119,6 +125,13 @@ func can_slam() -> bool:
 	var result = space_state.intersect_ray(query)
 	if result: return false
 	return true
+
+func is_winding_up() -> bool:
+	return is_slamming and _windup_timer > 0.0
+
+## Радиус с учётом молота в руках
+func get_radius() -> float:
+	return slam_radius * (hammer_radius if actor.hammer.is_equipped() else 1.0)
 
 func start_slam() -> void:
 	if not can_slam(): return
@@ -133,7 +146,7 @@ func start_slam() -> void:
 	_playing_end_anim = false
 	
 	if slam_shape and slam_shape.shape is SphereShape3D:
-		slam_shape.shape.radius = slam_radius
+		slam_shape.shape.radius = get_radius()
 	
 	if slam_area:
 		slam_area.monitoring = true
@@ -238,7 +251,7 @@ func _perform_impact() -> void:
 	var wait_time = anim_len / slam_end_anim_speed
 	
 	_spawn_impact_vfx()
-	TREE_SHAKE.shake_around(actor.get_tree(), actor.global_position, slam_radius)
+	TREE_SHAKE.shake_around(actor.get_tree(), actor.global_position, get_radius())
 	_deal_damage() 
 	for seal in actor.get_tree().get_nodes_in_group("slam_seals"):
 		if actor.global_position.distance_to(seal.global_position) < seal.radius:
@@ -260,7 +273,7 @@ func _spawn_impact_vfx() -> void:
 	var vfx = VfxPool.spawn_effect(slam_vfx_index, actor.global_position)
 	if vfx:
 		# Экземпляр общий с боссом и прошлыми ударами: размер и ступень задаём каждый раз
-		vfx.radius = slam_radius
+		vfx.radius = get_radius()
 		vfx.tier = slam_tier
 
 func _deal_damage() -> void:
@@ -287,9 +300,14 @@ func _deal_damage() -> void:
 			elif body is RigidBody3D:
 				body.apply_central_impulse(push_dir * 10.0) 
 			
-			var was_alive: bool = body is Enemy and body.health_component.current_health > 0.0
+			var was_alive: bool = body.is_in_group(GameConstants.GROUP_ENEMIES) and body.has_method("is_dead") and not body.is_dead()
+			var breaks: Variant = body.get(&"slam_breaks") if actor.hammer.is_equipped() else null
+			if breaks != null:
+				body.set(&"slam_breaks", hammer_breaks)
 			body.take_damage(slam_damage, knockback_vec, true)
-			if was_alive and body.health_component.current_health <= 0.0:
+			if breaks != null and is_instance_valid(body):
+				body.set(&"slam_breaks", breaks)
+			if was_alive and (body.is_dead() or body is Enemy and body.health_component.current_health <= 0.0):
 				beaten += 1
 	
 	if beaten >= crowd_size:

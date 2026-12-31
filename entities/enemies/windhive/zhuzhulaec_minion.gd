@@ -22,10 +22,10 @@ enum Mode { COME, CIRCLE, WINDUP, PECK, REST, HURT, UNMASK, LEAVE, FOLLOW }
 const WINDUP_FRAME := 0.4 # В анимации attack до этой секунды замах
 const LOCK_TIME := 0.35 # За столько до броска больше не доворачивается
 const WARN := Color(1.0, 0.25, 0.1)
-const SND_WINDUP: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/jakamcha/windup_01.wav"), preload("res://assets/audio/sfx/monsters/jakamcha/windup_02.wav")]
-const SND_PECK: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/jakamcha/snap_01.wav"), preload("res://assets/audio/sfx/monsters/jakamcha/snap_02.wav")]
-const SND_HIT: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/jakamcha/hit_01.wav"), preload("res://assets/audio/sfx/monsters/jakamcha/hit_02.wav")]
-const SND_BYE: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/jakamcha/hurt_01.wav"), preload("res://assets/audio/sfx/monsters/jakamcha/hurt_02.wav")]
+const SND_WINDUP: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/zhuzhulaec_minion/windup_01.wav"), preload("res://assets/audio/sfx/monsters/zhuzhulaec_minion/windup_02.wav")]
+const SND_PECK: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/zhuzhulaec_minion/strike_01.wav"), preload("res://assets/audio/sfx/monsters/zhuzhulaec_minion/strike_02.wav")]
+const SND_HIT: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/zhuzhulaec/hit_01.wav"), preload("res://assets/audio/sfx/monsters/zhuzhulaec/hit_02.wav"), preload("res://assets/audio/sfx/monsters/zhuzhulaec/hit_03.wav")]
+const SND_BYE: Array[AudioStream] = [preload("res://assets/audio/sfx/monsters/zhuzhulaec_minion/death_01.wav"), preload("res://assets/audio/sfx/monsters/zhuzhulaec_minion/death_02.wav")]
 
 const DEBRIS := preload("res://entities/enemies/garden/garden_debris.gd")
 

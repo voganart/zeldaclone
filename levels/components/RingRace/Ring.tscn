@@ -11,6 +11,7 @@ rings = 32
 ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="glow"]
+render_priority = 1
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.35, 0.8, 1, 0.35)

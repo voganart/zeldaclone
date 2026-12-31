@@ -45,6 +45,7 @@ func _ready() -> void:
 	_btn_bestiary.pressed.connect(_on_bestiary_pressed)
 	_bestiary.closed.connect(_on_bestiary_closed)
 	_root.resized.connect(_fit_to_view)
+	get_tree().scene_changed.connect(_on_scene_changed)
 	_fit_to_view()
 
 
@@ -54,10 +55,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			open()
 		return
-	# Панель отладки поверх паузы запутала бы курсор и фокус
-	if event.is_action_pressed(GameConstants.INPUT_DEBUG_PANEL_TOGGLE):
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(INPUT_PAUSE) or event.is_action_pressed("ui_cancel"):
+	if DebugTools.is_gameplay_input_blocked():
+		return # Поверх паузы открыта панель F10
+	if event.is_action_pressed(INPUT_PAUSE) or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if not _leaving:
 			resume()
@@ -74,6 +74,16 @@ func open() -> void:
 	visible = true
 	_btn_resume.grab_focus()
 	AudioManager.play_ui_sound(SOUND_OPEN)
+
+
+# Ушли в другое место панелью F10 прямо из паузы: книга не должна остаться поверх
+func _on_scene_changed() -> void:
+	if not visible or _leaving:
+		return
+	visible = false
+	_settings.visible = false
+	_bestiary.visible = false
+	_center.visible = true
 
 
 func resume() -> void:

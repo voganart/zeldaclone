@@ -1,0 +1,278 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_01.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/Block.tscn" id="k0"]
+[ext_resource type="Script" path="res://levels/components/Blockout/pig_feeding/pig_feeding.gd" id="k1"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k2"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.3098, 0.6235, 0.8784, 1)
+sky_horizon_color = Color(0.851, 0.9412, 1, 1)
+ground_bottom_color = Color(0.3098, 0.6235, 0.8784, 1)
+ground_horizon_color = Color(0.851, 0.9412, 1, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="look"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7882, 0.8863, 1, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.8118, 0.9098, 1, 1)
+fog_density = 0.002
+fog_sky_affect = 0.0
+
+[node name="Bonus_PigFeeding" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("level")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0.1, 8)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("look")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368687, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 20, 0)
+light_color = Color(1, 0.9412, 0.8118, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("k2")
+whole_level = true
+
+[node name="Meadow" type="Node3D" parent="."]
+
+[node name="Hay" type="Node3D" parent="."]
+
+[node name="Bushes" type="Node3D" parent="."]
+
+[node name="Floor" parent="Meadow" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+size = Vector3(46, 2.5, 46)
+color = Color(0.5608, 0.7686, 0.4157, 1)
+form = "cylinder"
+walk = true
+
+[node name="Root" parent="Meadow" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -2.5, 0)
+size = Vector3(28.52, 5, 28.52)
+color = Color(0.4784, 0.4157, 0.3608, 1)
+form = "cylinder"
+
+[node name="Hay0" parent="Hay" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 1.5, -9)
+size = Vector3(3, 1.5, 3)
+color = Color(0.5608, 0.8078, 0.3529, 1)
+
+[node name="HayTop0" parent="Hay" instance=ExtResource("k0")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -13, 2.4, -9)
+size = Vector3(1.7, 0.9, 1.7)
+color = Color(0.6431, 0.8627, 0.4235, 1)
+
+[node name="Hay1" parent="Hay" instance=ExtResource("k0")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 13, 1.5, -9)
+size = Vector3(3, 1.5, 3)
+color = Color(0.5608, 0.8078, 0.3529, 1)
+
+[node name="HayTop1" parent="Hay" instance=ExtResource("k0")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 13, 2.4, -9)
+size = Vector3(1.7, 0.9, 1.7)
+color = Color(0.6431, 0.8627, 0.4235, 1)
+
+[node name="Hay2" parent="Hay" instance=ExtResource("k0")]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, 0, 1.5, 14)
+size = Vector3(3, 1.5, 3)
+color = Color(0.5608, 0.8078, 0.3529, 1)
+
+[node name="HayTop2" parent="Hay" instance=ExtResource("k0")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 0, 2.4, 14)
+size = Vector3(1.7, 0.9, 1.7)
+color = Color(0.6431, 0.8627, 0.4235, 1)
+
+[node name="Bush0" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.22646, 1, 21.1833)
+size = Vector3(2.6, 1, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush1" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.33731, 1.4, 19.1443)
+size = Vector3(2.6, 1.4, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush2" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.3219, 1.8, 14.7962)
+size = Vector3(2.6, 1.8, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush3" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.4585, 1, 8.66349)
+size = Vector3(2.6, 1, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush4" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.2481, 1.4, 1.48581)
+size = Vector3(2.6, 1.4, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush5" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.4749, 1.8, -5.87108)
+size = Vector3(2.6, 1.8, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush6" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.2321, 1, -12.5198)
+size = Vector3(2.6, 1, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush7" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.9108, 1.4, -17.6585)
+size = Vector3(2.6, 1.4, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush8" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.15294, 1.8, -20.6673)
+size = Vector3(2.6, 1.8, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush9" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.22646, 1, -21.1833)
+size = Vector3(2.6, 1, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush10" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.33731, 1.4, -19.1443)
+size = Vector3(2.6, 1.4, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush11" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.3219, 1.8, -14.7962)
+size = Vector3(2.6, 1.8, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush12" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19.4585, 1, -8.66349)
+size = Vector3(2.6, 1, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush13" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.2481, 1.4, -1.48581)
+size = Vector3(2.6, 1.4, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush14" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.4749, 1.8, 5.87108)
+size = Vector3(2.6, 1.8, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush15" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17.2321, 1, 12.5198)
+size = Vector3(2.6, 1, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush16" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.9108, 1.4, 17.6585)
+size = Vector3(2.6, 1.4, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Bush17" parent="Bushes" instance=ExtResource("k0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.15294, 1.8, 20.6673)
+size = Vector3(2.6, 1.8, 2.6)
+color = Color(0.3725, 0.6392, 0.3529, 1)
+form = "cylinder"
+
+[node name="Feeding" type="Node3D" parent="." node_paths=PackedStringArray("stacks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("k1")
+stacks = [NodePath("../Hay/Hay0"), NodePath("../Hay/Hay1"), NodePath("../Hay/Hay2")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0

@@ -1,6 +1,6 @@
-"""Значки трёх ступеней удара о землю для Лавки памяти: чернила дневника, круг на земле в перспективе.
+"""Значки ступеней удара о землю, рывка и удара мечом с воздуха для Лавки памяти: чернила дневника.
 
-Запуск: python tools/gen_slam_stages.py -> assets/ui/shop/slam_stage_1..3.png
+Запуск: python tools/gen_slam_stages.py -> assets/ui/shop/slam_stage_1..3.png, dash_stage_1..3.png, plunge_stage_1..3.png
 """
 import math
 import os
@@ -88,3 +88,86 @@ for stage in (1, 2, 3):
         for x, y, r in ((58, 44, 9), (102, 24, 10), (158, 30, 9), (204, 50, 10)):
             stone(d, rng, x, y, r)
     img.resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, "slam_stage_%d.png" % stage))
+
+# Ступени рывка в воздухе: крыло-стрела и хвост ветра. На третьей два рывка подряд
+BLUE, PALE = (62, 130, 200, 255), (150, 200, 236, 255)
+
+
+def arrow(draw, x, y, h, color):
+    pts = [(x, y), (x - h * 0.75, y - h * 0.62), (x - h * 0.42, y), (x - h * 0.75, y + h * 0.62)]
+    pts = [(px * K, py * K) for px, py in pts]
+    draw.polygon(pts, fill=color)
+    draw.line(pts + pts[:2], fill=INK, width=int(6 * K), joint="curve")
+
+
+def wind(draw, x0, x1, y, width, color):
+    pts = [((x0 + (x1 - x0) * t / 8) * K, (y + math.sin(t / 8 * math.pi) * -7) * K) for t in range(9)]
+    stroke(draw, pts, 1.5, width, color)
+
+
+for stage in (1, 2, 3):
+    img = Image.new("RGBA", (SIZE * K, SIZE * K), INK[:3] + (0,))
+    d = ImageDraw.Draw(img)
+    if stage == 1:
+        wind(d, 62, 128, 132, 11, BLUE)
+        arrow(d, 192, 128, 70, PALE)
+    elif stage == 2:
+        wind(d, 22, 134, 98, 9, PALE)
+        wind(d, 8, 140, 132, 15, BLUE)
+        wind(d, 22, 134, 164, 9, PALE)
+        arrow(d, 228, 128, 96, BLUE)
+    else:
+        wind(d, 14, 70, 172, 13, BLUE)
+        wind(d, 24, 72, 200, 8, PALE)
+        arrow(d, 136, 168, 80, PALE)
+        wind(d, 92, 150, 58, 9, PALE)
+        wind(d, 78, 156, 88, 15, BLUE)
+        arrow(d, 246, 84, 100, RED)
+    img.resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, "dash_stage_%d.png" % stage))
+
+
+# Меч остриём вниз: у ступени I искра, у II росчерк насквозь, у III расколотый щит
+STEEL, TEAL, BROWN = (226, 232, 240, 255), (52, 200, 184, 255), (150, 96, 60, 255)
+
+
+def shape(draw, pts, fill, width=4.5):
+    pts = [(x * K, y * K) for x, y in pts]
+    draw.polygon(pts, fill=fill)
+    draw.line(pts + pts[:2], fill=INK, width=int(width * K), joint="curve")
+
+
+def sword(draw, x, tip, h):
+    w = h * 0.075
+    shape(draw, [(x - w, tip - h * 0.66), (x + w, tip - h * 0.66), (x + w, tip - h * 0.12), (x, tip), (x - w, tip - h * 0.12)], STEEL)
+    shape(draw, [(x - w * 0.6, tip - h * 0.92), (x + w * 0.6, tip - h * 0.92), (x + w * 0.6, tip - h * 0.7), (x - w * 0.6, tip - h * 0.7)], BROWN)
+    shape(draw, [(x - w * 2.9, tip - h * 0.72), (x + w * 2.9, tip - h * 0.72), (x + w * 2.6, tip - h * 0.64), (x - w * 2.6, tip - h * 0.64)], STEEL)
+    shape(draw, [(x, tip - h * 1.03), (x + w, tip - h * 0.96), (x, tip - h * 0.89), (x - w, tip - h * 0.96)], TEAL, 3.5)
+
+
+def star(draw, x, y, r, count, fill):
+    pts = []
+    for k in range(count * 2):
+        a, q = k / (count * 2) * math.tau - math.pi / 2, r if k % 2 == 0 else r * 0.42
+        pts.append((x + math.cos(a) * q, y + math.sin(a) * q * 0.62))
+    shape(draw, pts, fill)
+
+
+for stage in (1, 2, 3):
+    img = Image.new("RGBA", (SIZE * K, SIZE * K), INK[:3] + (0,))
+    d = ImageDraw.Draw(img)
+    if stage == 1:
+        star(d, 128, 190, 40, 7, STEEL)
+        sword(d, 128, 192, 112)
+    elif stage == 2:
+        for x in (92, 164):
+            stroke(d, [(x, 40), (x, 128)], 2, 9, TEAL)
+        star(d, 128, 200, 66, 8, TEAL)
+        sword(d, 128, 206, 150)
+    else:
+        for x, top in ((66, 60), (190, 60), (92, 26), (164, 26)):
+            stroke(d, [(x, top), (x, 126)], 2, 10, AMBER)
+        star(d, 128, 206, 112, 11, AMBER)
+        for side in (-1, 1):  # половинки щита
+            shape(d, [(128 + side * u, v) for u, v in ((20, 132), (84, 124), (82, 176), (52, 222), (26, 238), (34, 200), (16, 172))], RED, 5)
+        sword(d, 128, 226, 186)
+    img.resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, "plunge_stage_%d.png" % stage))

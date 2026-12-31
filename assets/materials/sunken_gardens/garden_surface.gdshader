@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_back;
 
+#include "res://levels/components/Windhive/windhive_cut.gdshaderinc" // Вырез перед героем: occlusion_cut.gd
+
 // Земля и камень Затопленных Садов: мох сверху, камень на склонах, тропа и мокрая кромка у воды.
 // COLOR.g — запечённая тень, COLOR.r — тропа (только у островов).
 uniform sampler2D top_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -34,6 +36,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (!IN_SHADOW_PASS && cut_amount(VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX) > cut_dither(FRAGCOORD.xy)) {
+		discard;
+	}
 	vec3 n = normalize(wnrm);
 	float macro = texture(macro_noise, wpos.xz * 0.045).r;
 	float detail = texture(macro_noise, (wpos.xz + wpos.yy) * 0.31).r;

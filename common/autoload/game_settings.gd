@@ -22,6 +22,9 @@ var look_sensitivity: float = 1.0
 ## С геймпада камера сама заходит за спину
 var auto_camera: bool = true
 
+## Как быстро она это делает: 0 — еле-еле, 1 — почти сразу
+var camera_return: float = 0.6
+
 ## Кнопка бега: false — бежит, пока держат, true — подержал чуть-чуть, и бежит сам
 var run_toggle: bool = false
 
@@ -95,6 +98,7 @@ func load_settings() -> void:
 		float(config.get_value(SECTION_CONTROLS, "look_sensitivity", 1.0)), 0.2, 3.0
 	)
 	auto_camera = bool(config.get_value(SECTION_CONTROLS, "auto_camera", true))
+	camera_return = clampf(float(config.get_value(SECTION_CONTROLS, "camera_return", 0.6)), 0.0, 1.0)
 	run_toggle = bool(config.get_value(SECTION_CONTROLS, "run_toggle", false))
 	calm = bool(config.get_value(SECTION_GENERAL, "calm", false))
 	bindings.load_from(config)
@@ -110,6 +114,7 @@ func save_settings() -> void:
 		config.set_value(SECTION_AUDIO, key, _volumes[key])
 	config.set_value(SECTION_CONTROLS, "look_sensitivity", look_sensitivity)
 	config.set_value(SECTION_CONTROLS, "auto_camera", auto_camera)
+	config.set_value(SECTION_CONTROLS, "camera_return", camera_return)
 	config.set_value(SECTION_CONTROLS, "run_toggle", run_toggle)
 	bindings.save_to(config)
 	config.set_value(SECTION_GENERAL, "language", get_language())

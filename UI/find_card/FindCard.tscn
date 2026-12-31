@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/find_card/find_card.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/page.png" id="page"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [node name="FindCard" type="Control"]
 layout_mode = 3
@@ -40,6 +41,7 @@ offset_top = 236.0
 offset_right = 406.0
 offset_bottom = 292.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 

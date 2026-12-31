@@ -1,0 +1,135 @@
+<!doctype html><meta charset="utf-8">
+<!-- Один вариант: title_variants.html?v=A … E. Нужен интернет (Google Fonts). Размер 1000×560, масштаб игры 1920×1080. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;900&family=Yeseva+One&family=Shantell+Sans:wght@800&family=Dela+Gothic+One&family=Philosopher:wght@700&family=Nunito:wght@800;900&family=Unbounded:wght@600&display=block">
+<style>body{margin:0;overflow:hidden}svg{display:block}</style>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560"></svg>
+<script>
+const V=new URLSearchParams(location.search).get('v')||'A', NAVY='#1c2040';
+let seed=7; const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=seed/2147483647;return b===undefined?r*a:a+r*(b-a)};
+const cv=document.createElement('canvas').getContext('2d');
+// раскладка слова по буквам: x, поворот, сдвиг по высоте, масштаб
+function word(txt,o){cv.font=`${o.w||400} ${o.s}px "${o.f}"`;let x=o.x;const a=[];
+  [...txt].forEach((c,i)=>{const s=(o.k&&o.k[i])||1,w=cv.measureText(c).width*s;
+    a.push({c,x,w,s,r:(o.r&&o.r[i])||0,d:(o.d&&o.d[i])||0});x+=w+(o.ls||0)+((o.kern&&o.kern[i])||0)});
+  a.o=o;a.end=x-(o.ls||0);return a}
+const T=(a,at='',f=()=>true)=>a.map((l,i)=>f(i)?`<text x="${l.x}" y="${a.o.y+l.d}" font-family="${a.o.f}" font-weight="${a.o.w||400}" font-size="${a.o.s*l.s}" transform="rotate(${l.r} ${l.x+l.w/2} ${a.o.y-a.o.s*.35})" ${at}>${l.c}</text>`:'').join('');
+const P=(pts,at)=>`<polygon points="${pts.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ')}" ${at}/>`;
+// объём: стопка копий
+const ext=(a,n,dx,dy,col,f)=>{let h='';for(let i=n;i>0;i--)h+=`<g transform="translate(${i*dx} ${i*dy})" fill="${col}">${T(a,'',f)}</g>`;return h};
+// огранённый кристалл Вабо
+function crystal(cx,y0,w,h,rot=0,cls=''){const a=w/2,t=h*.24,b=h*.8,k=w*.16;
+ return `<g transform="rotate(${rot} ${cx} ${y0+h/2})" ${cls}>`+
+ P([[cx,y0],[cx-a,y0+t],[cx-a,y0+b],[cx,y0+h],[cx+a,y0+b],[cx+a,y0+t]],'fill="#4fd8e4"')+
+ P([[cx,y0],[cx-a,y0+t],[cx-k,y0+t*1.18]],'fill="#e9ffff"')+P([[cx,y0],[cx-k,y0+t*1.18],[cx+a,y0+t]],'fill="#8ff1f3"')+
+ P([[cx-a,y0+t],[cx-k,y0+t*1.18],[cx-k,y0+b*1.03],[cx-a,y0+b]],'fill="#b4fbf8"')+
+ P([[cx-k,y0+t*1.18],[cx+a,y0+t],[cx+a,y0+b],[cx-k,y0+b*1.03]],'fill="#3cc6d9"')+
+ P([[cx+a*.45,y0+t*1.07],[cx+a,y0+t],[cx+a,y0+b],[cx+a*.45,y0+b*1.02]],'fill="#2a9fc0"')+
+ P([[cx-a,y0+b],[cx-k,y0+b*1.03],[cx,y0+h]],'fill="#6fe3ea"')+P([[cx-k,y0+b*1.03],[cx+a,y0+b],[cx,y0+h]],'fill="#2386ad"')+`</g>`}
+// трещина: ломаная с бликом по краю
+function crack(x,y,ang,len,w=3,col='#4b4658',hi='#fffaf0'){let p=[[x,y]],n=Math.ceil(len/13);for(let i=0;i<n;i++){ang+=R(-.75,.75);x+=Math.cos(ang)*13;y+=Math.sin(ang)*13;p.push([x,y])}
+ const L=p.map((q,i)=>[q,(1-i/n)*w/2+.3]);const up=L.map(([q,k])=>[q[0]-k,q[1]-k]),dn=L.map(([q,k])=>[q[0]+k,q[1]+k]).reverse();
+ return P([...up,...dn].map(q=>[q[0]+1.6,q[1]+1.6]),`fill="${hi}"`)+P([...up,...dn],`fill="${col}"`)}
+// сетка неровных осколков
+function cells(x0,y0,x1,y1,st){const nx=Math.ceil((x1-x0)/st),ny=Math.ceil((y1-y0)/st),g=[];
+ for(let j=0;j<=ny;j++){g.push([]);for(let i=0;i<=nx;i++)g[j].push([x0+i*st+R(-.36,.36)*st,y0+j*st+R(-.36,.36)*st])}
+ const o=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=g[j][i],b=g[j][i+1],c=g[j+1][i+1],d=g[j+1][i];if(R()>.5)o.push([a,b,c],[a,c,d]);else o.push([a,b,d],[b,c,d])}return o}
+const mid=c=>[(c[0][0]+c[1][0]+c[2][0])/3,(c[0][1]+c[1][1]+c[2][1])/3];
+const F=(id,body)=>`<filter id="${id}" x="-10%" y="-25%" width="120%" height="160%" color-interpolation-filters="sRGB">${body}</filter>`;
+const outline=(id,r,col=NAVY,r2=0,c2='#fff',sh=8)=>F(id,`<feMorphology in="SourceAlpha" operator="dilate" radius="${r}"/><feGaussianBlur stdDeviation="1"/><feComponentTransfer result="m"><feFuncA type="linear" slope="4" intercept="-1.3"/></feComponentTransfer><feFlood flood-color="${col}"/><feComposite in2="m" operator="in" result="o"/>
+ <feGaussianBlur in="m" stdDeviation="7"/><feOffset dy="${sh}"/><feComponentTransfer result="q"><feFuncR type="linear" slope="0" intercept=".03"/><feFuncG type="linear" slope="0" intercept=".12"/><feFuncB type="linear" slope="0" intercept=".2"/><feFuncA type="linear" slope=".5"/></feComponentTransfer>
+ <feMerge><feMergeNode in="q"/><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge>`);
+const bevel=(id,h,s,d)=>F(id,`<feOffset in="SourceAlpha" dx="${d*.8}" dy="${d}" result="a"/><feFlood flood-color="${h}"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="a" operator="out" result="hi"/>
+ <feOffset in="SourceAlpha" dx="${-d*.8}" dy="${-d}" result="b"/><feFlood flood-color="${s}"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="b" operator="out" result="lo"/>
+ <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge>`);
+const grad=(id,...st)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const lg=(id,y0,y1,...st)=>grad(id,...st).replace('x1="0" y1="0" x2="0" y2="1"',`gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${y1}"`);
+const glow=(cx,cy,r,c,o=.8)=>{const id='g'+Math.round(cx*7+cy*3+r);return `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})"/>`};
+const rivet=(x,y,r=4)=>`<circle cx="${x+1}" cy="${y+1.5}" r="${r}" fill="#4a2418"/><circle cx="${x}" cy="${y}" r="${r*.85}" fill="#d08a5c"/><circle cx="${x-1}" cy="${y-1}" r="${r*.35}" fill="#f7cfa4"/>`;
+
+const D={
+A(){ // каменная кладка с медью
+ const a=word('КВАНТУБИКЕЯ',{f:'Rubik',w:900,s:124,x:62,y:232,ls:-1,r:[-3,1,-1,2,-1,2,-2,1,-1,2,5],d:[2,-3,2,-1,3,-2,1,-2,3,-1,-7],kern:{4:-8}});
+ const cs=cells(50,110,960,270,34);let joints='',cr='';
+ a.forEach((l,i)=>{const y=232+l.d;joints+=`<path d="M${l.x-5} ${y-30-R(12)} L${l.x+l.w+5} ${y-30-R(12)}" stroke="#8d8390" stroke-width="3.5"/><path d="M${l.x-5} ${y-60+R(8)} L${l.x+l.w+5} ${y-62+R(8)}" stroke="#8d8390" stroke-width="3.5"/>`;
+  joints+=P([[l.x,y-90],[l.x+l.w,y-90],[l.x+l.w,y-62],[l.x,y-62]],`fill="#fff" opacity="${R(.1,.5)}"`)+P([[l.x,y-32],[l.x+l.w,y-32],[l.x+l.w,y],[l.x,y]],`fill="#a294a0" opacity="${R(.12,.4)}"`);
+  cr+=crack(l.x+R(.1,.9)*l.w,y-90,1.4,75,5)+crack(l.x+R(.2,.9)*l.w,y,-1.7,42,4)});
+ const plate=(x,y,w,h,r)=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-2}" y="${y-2}" width="${w+4}" height="${h+4}" fill="#4a2418"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cu)"/><rect x="${x}" y="${y}" width="${w}" height="3" fill="#e3a273"/>${rivet(x+8,y+h/2)}${rivet(x+w-8,y+h/2)}</g>`;
+ const pl=plate(a[0].x-2,166,36,30,-3)+plate(a[3].x-2,190,34,28,2)+plate(a[6].x-3,141,82,26,-2)+plate(a[8].x-2,196,36,26,-1)+plate(a[7].x+50,150,34,30,1);
+ const last=10,L=a[last];
+ const body=`<g filter="url(#bv)"><g clip-path="url(#ca)"><rect x="40" y="100" width="1080" height="170" fill="url(#st)"/>${joints}${cr}${pl}</g></g>`;
+ const chunk=(x,y,s,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${P([[-14,-10],[8,-14],[16,2],[4,14],[-13,9]],`fill="${c?'#6e3622':'#8d8390'}"`)}${P([[-14,-10],[8,-14],[10,-2],[-8,3]],`fill="${c?'#c67a4c':'#f6efe4'}"`)}${P([[-8,3],[10,-2],[4,14],[-13,9]],`fill="${c?'#97512f':'#cbbfbd'}"`)}</g>`;
+ const A=a[2],ax=A.x+A.w/2;
+ const sx=66,sw=430;const sub=word('ЭХО ПУСТОТЫ',{f:'Rubik',w:700,s:38,x:sx+62,y:319,ls:5});
+ return `<defs><clipPath id="ca">${T(a)}</clipPath>${lg('st',140,235,[0,'#fbf5ea'],[.6,'#e2d8d0'],[1,'#bcb0b4'])}${grad('cu',[0,'#b86d44'],[1,'#7f4128'])}${bevel('bv','#ffffff','#94889a',3)}${outline('ol',5)}</defs>
+ <g filter="url(#ol)">${ext(a,14,-.35,1,'#6d6277')}${ext(a,5,-.35,1,'#857990')}${body}
+  ${chunk(L.x+L.w+16,150,1,20)}${chunk(L.x+L.w+34,186,.62,70,1)}${chunk(L.x+L.w+8,222,.5,130)}${chunk(L.x+L.w+44,132,.42,10)}</g>
+ ${glow(ax-1,206,40,'#6ffcf4',.95)}${crystal(ax-1,176,26,48)}
+ <g filter="url(#ol)"><path d="M${sx} 277 h${sub.end-sx+38} l14 14 v28 l-14 14 h-${sub.end-sx+38} l-10 -14 v-28 z" fill="url(#cu)"/><path d="M${sx} 277 h${sub.end-sx+38} l3 4 h-${sub.end-sx+44} z" fill="#e8ab7c"/>${rivet(sx+10,290,4.5)}${rivet(sx+10,320,4.5)}${rivet(sub.end+36,290,4.5)}${rivet(sub.end+36,320,4.5)}
+ ${crystal(sx+36,284,18,42)}</g><g fill="#4a2418" transform="translate(0 3)">${T(sub)}</g><g fill="#fff3df">${T(sub)}</g>`},
+
+B(){ // кристалл вместо стойки «К»
+ const a=word('Квантубикея',{f:'Yeseva One',s:150,x:78,y:216,ls:0,k:[1.22]});
+ const K=a[0],st=K.x+K.w*.405,cx=K.x+K.w*.25;
+ const sub=word('Эхо Пустоты',{f:'Yeseva One',s:50,x:cx+62,y:322,ls:3});
+ return `<defs><clipPath id="cut"><rect x="${st}" y="0" width="900" height="400"/></clipPath>${lg('iv',105,250,[0,'#ffffff'],[.55,'#fff3dc'],[1,'#f3cfa4'])}${outline('ol',5)}${bevel('bv','#ffffff','#e0a987',2)}
+  <linearGradient id="ln"><stop offset="0" stop-color="#8ff1f3"/><stop offset=".5" stop-color="#fff3dc"/><stop offset="1" stop-color="#fff3dc"/></linearGradient></defs>
+ ${glow(cx,200,190,'#7dfff5',.6)}
+ <g filter="url(#ol)">${ext(a,6,0,1,'#b9705a',i=>i>0)}<g clip-path="url(#cut)">${ext(a,6,0,1,'#b9705a',i=>i==0)}</g>
+ <g filter="url(#bv)" fill="url(#iv)">${T(a,'',i=>i>0)}<g clip-path="url(#cut)">${T(a,'',i=>i==0)}</g></g>
+ ${P([[cx,262],[cx+500,266],[cx+640,267.5],[cx+500,270],[cx,274]],'fill="url(#ln)"')}
+ ${crystal(cx+4,62,50,288,0)}${crystal(cx-27,196,26,112,-13)}${crystal(cx+34,232,20,76,15)}</g>
+ <g filter="url(#ol)" fill="#c9fbff">${T(sub)}</g>`},
+
+C(){ // слово стоит на парящем острове
+ const a=word('Квантубикея',{f:'Shantell Sans',w:800,s:136,x:84,y:206,ls:1,r:[-4,3,-2,2,-2,0,3,-2,2,-3,4],d:[0,2,0,1,0,-2,0,0,1,0,0]});
+ const x0=52,x1=a.end+38,W=x1-x0,g=212;let rock='',grass='',vines='';
+ const top=[],bot=[];const n=13;for(let i=0;i<=n;i++){const t=i/n;top.push([x0+W*t,g+8]);const e=Math.sin(Math.PI*Math.pow(t,.9));bot.push([x0+W*(.03+t*.94)+R(-9,9),g+30+Math.pow(e,1.1)*112+R(-10,14)*e])}
+ const cols=['#a9a3ad','#918b9a','#7d778a','#b9b2b8','#868094'];
+ for(let i=0;i<n;i++){rock+=P([top[i],top[i+1],bot[i]],`fill="${cols[i%5]}" stroke="${cols[i%5]}"`)+P([top[i+1],bot[i+1],bot[i]],`fill="${cols[(i+2)%5]}" stroke="${cols[(i+2)%5]}"`)}
+ let up=[],dn=[];for(let i=0;i<=90;i++){const x=x0-8+(W+16)*i/90;up.push([x+R(-3,3),g-3-(i%2?R(2,16):R(4))]);dn.unshift([x+R(-3,3),g+12+(i%2?R(4,34)*R(.5,1):R(5))])}
+ grass=P([...up,...dn],'fill="#5f9440"')+P([...up,...up.map(([x,y],i)=>[x,g+4+(i%2?R(9):0)]).reverse()],'fill="#a9c653"');
+ for(const [t,l] of [[.04,66],[.1,40],[.9,52],[.96,78],[.985,44]]){const x=x0+W*t;vines+=`<path d="M${x} ${g+10} q${R(-14,14)} ${l*.5} ${R(-6,6)} ${l}" stroke="#4c7038" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+ let tuft='';a.forEach((l,i)=>{for(let k=0;k<4;k++){const x=l.x+R(l.w),h=R(10,22);tuft+=P([[x-4,g+4],[x+R(-7,7),g-h],[x+4,g+4]],`fill="${k%2?'#8db548':'#6fa043'}"`)}});
+ cv.font='900 46px Nunito';const sub=word('Эхо Пустоты',{f:'Nunito',w:900,s:46,x:0,y:303,ls:3});const sh=(x0+x1)/2-(sub.end)/2-150;sub.forEach(l=>l.x+=sh);
+ return `<defs>${lg('wh',90,215,[0,'#ffffff'],[.62,'#fff8ea'],[1,'#bfeee9'])}${outline('ol',5)}${bevel('bv','#ffffff','#7cc7cc',2.5)}</defs>
+ <g filter="url(#ol)">${vines}${rock}${crystal(x1-30,122,28,100,9)}${crystal(x1-4,160,20,62,18)}${crystal(x0+14,150,22,70,-12)}</g>
+ <g filter="url(#ol)">${ext(a,8,0,1,'#3f8f9c')}<g filter="url(#bv)" fill="url(#wh)">${T(a)}</g></g>
+ ${grass}${tuft}<g filter="url(#ol)">${ext(a,8,0,1,'#3f8f9c',i=>i==5)}<g filter="url(#bv)" fill="url(#wh)">${T(a,'',i=>i==5)}</g></g>
+ <g fill="${NAVY}" stroke="${NAVY}" stroke-width="9" stroke-linejoin="round">${T(sub)}</g><g fill="#d6fffb">${T(sub)}</g>`},
+
+D(){ // буквы-осколки
+ const a=word('КВАНТУБИКЕЯ',{f:'Dela Gothic One',s:98,x:64,y:206,ls:-3,kern:{4:-9}});
+ const cs=cells(50,96,1070,236,30);let h='',cl='';const x9=a.end;
+ const pal=['#ffffff','#e9fdff','#c4f5f7','#9fe9f0','#d9d2ff','#b7a8f2'];
+ cs.forEach((c,i)=>{const m=mid(c),t=Math.max(0,(m[0]-(x9-250))/250),k=t*t*.42;const v=m[1]>165?1:0;
+  const dx=k*(8+R(-5,8)),dy=k*R(-7,7),r=k*R(-6,6);const e=.45;
+  cl+=`<clipPath id="k${i}">${P(c.map(p=>[p[0]+(p[0]-m[0])*(k<.02?.03:0),p[1]+(p[1]-m[1])*(k<.02?.03:0)]),'')}</clipPath>`;
+  const col=pal[Math.min(5,Math.floor(R(0,2.6)+v*1.4+t*2))];
+  h+=`<g transform="translate(${dx} ${dy}) rotate(${r} ${m[0]} ${m[1]})"><g clip-path="url(#k${i})" fill="${col}">${T(a,'',j=>a[j].x<m[0]+30&&a[j].x+a[j].w>m[0]-30)}</g></g>`});
+ let fly='';for(let i=0;i<16;i++){const x=x9+R(-30,85),y=R(96,250),s=R(3,10);fly+=P([[x,y-s],[x+s*.8,y+s*.5],[x-s*.6,y+s*.7]],`fill="${pal[Math.floor(R(1,6))]}"`)}
+ const sub=word('ЭХО ПУСТОТЫ',{f:'Unbounded',w:600,s:32,x:70,y:290,ls:7});let gh='';for(let i=4;i>0;i--)gh+=`<g transform="translate(${i*13} ${i*3})" fill="none" stroke="#cfc4ff" stroke-width="1.6" opacity="${.75-i*.15}">${T(sub)}</g>`;
+ let line='';let x=70;while(x<x9-40){const w=R(30,90)*(1-(x-70)/900);line+=P([[x,238],[x+w,237],[x+w-5,243],[x+4,244]],`fill="${pal[Math.floor(R(1,6))]}"`);x+=w+R(3,16)*(1+(x-70)/250)}
+ return `<defs>${cl}${outline('ol',5,'#231d4a')}</defs>${glow(x9-60,170,190,'#8b6cf0',.75)}
+ <g filter="url(#ol)">${ext(a,8,0,1,'#5a46a8',i=>i<9)}${h}${fly}</g><g filter="url(#ol)">${line}</g>
+ ${gh}<g filter="url(#ol)" fill="#f3efff">${T(sub)}</g>`},
+
+E(){ // разбитые кольца Эха
+ const a=word('Квантубикея',{f:'Philosopher',w:700,s:138,x:120,y:226,ls:2});const cx=(a[0].x+a.end)/2,cy=194,W=a.end-a[0].x;
+ const ring=(rx,ry,rot,front,gaps,w)=>{let h='';const f=(t,k=0)=>[cx+Math.cos(t)*(rx+k),cy+Math.sin(t)*(ry+k*.55)];
+  for(const [s,e] of gaps){const A=s*Math.PI/180,B=e*Math.PI/180,n=Math.ceil((e-s)/4),o=[],i1=[],i2=[];for(let i=0;i<=n;i++){const t=A+(B-A)*i/n;const j=(i==0||i==n)?R(-.012,.012):0;o.push(f(t+j,w/2));i1.push(f(t-j,-w/2));}
+   const dn=o.map(p=>[p[0],p[1]+w*.75]);
+   h+=P([...o,...dn.slice().reverse()],'fill="#6f6a86"')+P([...o,...i1.slice().reverse()],`fill="${front?'#d9d3dd':'#a59fb4'}"`);
+   if(!front)h+=P([...i1,...i1.map(p=>[p[0],p[1]+w*.6]).reverse()],'fill="#ffd894"');
+   else h+=P([...i1,...i1.map((p,q)=>[p[0]*.996+cx*.004,p[1]-3]).reverse()],'fill="#ffe6b0"')}
+  return `<g transform="rotate(${rot} ${cx} ${cy})">${h}</g>`};
+ const sub=word('Эхо Пустоты',{f:'Philosopher',w:700,s:52,x:0,y:352,ls:4});const sh=cx-sub.end/2;sub.forEach(l=>l.x+=sh);
+ return `<defs>${lg('pw',110,250,[0,'#ffffff'],[.6,'#f1fffd'],[1,'#a9ece6'])}${outline('ol',4.5,'#1f1f45')}${bevel('bv','#ffffff','#8fa0dc',2)}<radialGradient id="orb"><stop offset="0" stop-color="#fff6d2"/><stop offset=".16" stop-color="#ffd27a"/><stop offset=".3" stop-color="#a983dc"/><stop offset=".72" stop-color="#8468c4"/><stop offset=".9" stop-color="#7fe9da"/><stop offset="1" stop-color="#b8fff2"/></radialGradient></defs>
+ ${glow(cx,cy-20,230,'#8ff7e6',.55)}<g filter="url(#ol)"><circle cx="${cx}" cy="${cy-26}" r="112" fill="url(#orb)"/></g>
+ <g filter="url(#ol)">${ring(W/2+62,92,-5,0,[[176,232],[236,262],[268,305],[309,364]],15)}${ring(W/2+22,112,6,0,[[184,214],[219,258],[264,322],[327,358]],12)}</g>
+ <g filter="url(#ol)">${ext(a,6,0,1,'#5b56a0')}<g filter="url(#bv)" fill="url(#pw)">${T(a)}</g></g>
+ <g filter="url(#ol)">${ring(W/2+62,92,-5,1,[[-10,14],[54,73],[77,113],[118,150],[155,183]],15)}</g>
+ <g filter="url(#ol)" fill="#ffe9bd">${T(sub)}</g>`}
+};
+(async()=>{await Promise.all(['900 90px Rubik','700 90px Rubik','90px "Yeseva One"','800 90px "Shantell Sans"','90px "Dela Gothic One"','700 90px Philosopher','900 90px Nunito','600 90px Unbounded'].map(f=>document.fonts.load(f,'Кв')));
+ document.getElementById('s').innerHTML=`<image href="../../../../assets/ui/kit/title_bg.png" width="1920" height="1080"/>`+`<g transform="${({A:'translate(12 48) scale(.86)',B:'translate(6 52) scale(.8)',C:'translate(16 40) scale(.83)',D:'translate(8 44) scale(.89)',E:'translate(18 14) scale(.9)'})[V]}">${D[V]()}</g>`})();
+</script>

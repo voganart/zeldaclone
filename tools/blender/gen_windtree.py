@@ -1,5 +1,6 @@
 """Дерево уровня 3 «Гнездо Ветров» (концепт docs/design/sketches/level_03/level_03_tree_A.png).
   blender.exe -b --factory-startup --python tools/blender/gen_windtree.py
+  то же с ключом  -- --islet  -> windhive_islet.glb, островок с уроком парения
 -> assets/models/environment/windhive/windtree.glb. Ось ствола — x = z = 0, земля — y = 0, путь идёт по стороне +z.
 У каждой ветви начало координат — верх её спила или место под площадкой: ветвь двигается вместе с тем, что держит."""
 import math
@@ -270,6 +271,28 @@ if __name__ == "__main__":
         p.add(vs, [tuple(range((n - 1) * m, n * m))], ROCK_DARK)
         save(p, "Island", -14, 0)
 
+    def islet():
+        """Островок с уроком парения. Язык обрыва — к +z, до z = 8.8"""
+        p, rnd = Part(), random.Random(31)
+        m = 28
+
+        def reach(k):
+            a = (TAU * k / m + math.pi) % TAU - math.pi
+            return 6.0 + 2.8 * math.exp(-(a / 0.34) ** 2) + (0 if abs(a) < 0.5 else 0.45 * math.sin(k * 2.3))
+        rings = [(1.0, 0.0), (1.03, -0.5), (0.93, -1.1), (0.72, -3.2), (0.42, -6.2), (0.12, -9.0)]
+        vs = [polar(TAU * k / m, reach(k) * s + (rnd.uniform(-0.3, 0.3) if i > 2 else 0), y + (rnd.uniform(-0.3, 0.3) if i > 2 else 0)) for i, (s, y) in enumerate(rings) for k in range(m)]
+        n = len(rings)
+        for i in range(n - 1):
+            p.add(vs, [(i * m + k, i * m + (k + 1) % m, (i + 1) * m + (k + 1) % m, (i + 1) * m + k) for k in range(m)], (GRASS, GRASS_DARK, ROCK, ROCK_DARK, ROCK_DARK)[i])
+        p.add(vs, [tuple(range(m))], GRASS)
+        p.add(vs, [tuple(range((n - 1) * m, n * m))], ROCK_DARK)
+        # берёзка, которую ветер клонит к обрыву
+        p.tube([V((-4.2, -0.3, -2.0)), V((-4.3, 1.4, -1.9)), V((-4.0, 2.9, -1.3)), V((-3.5, 4.1, -0.3))], [0.42, 0.30, 0.24, 0.12], BARK, 8)
+        p.tube([V((-4.1, 2.5, -1.5)), V((-4.7, 3.3, -1.0)), V((-4.9, 3.9, -0.4))], [0.17, 0.12, 0.07], BARK, 6)
+        for x, z, r in ((4.4, -1.6, 0.75), (3.9, -2.6, 0.45), (-2.2, 4.6, 0.4)):
+            p.ball(V((x, r * 0.35, z)), (r, r * 0.75, r * 0.9), ROCK, 7, 5, rot=(0, rnd.uniform(0, 360), 0))
+        save(p, "GlideIslet", -9, 0)
+
     def clouds():
         p, rnd = Part(), random.Random(21)
         for i in range(34):
@@ -378,6 +401,10 @@ if __name__ == "__main__":
         save(p, "ConeLatch", 0, 1.7)
 
     g.reset_scene()
+    if "--islet" in sys.argv:                                   # только островок, само дерево не трогаем
+        islet()
+        g.export("windhive_islet")
+        sys.exit()
     trunk()
     cone_limb()
     cone()

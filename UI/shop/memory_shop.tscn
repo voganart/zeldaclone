@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/shop/heart.png" id="heart"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop/keeper.png" id="keeper"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop/arrow_right.png" id="arrow"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [node name="MemoryShop" type="CanvasLayer"]
 process_mode = 3
@@ -61,6 +62,7 @@ offset_top = 78.0
 offset_right = 900.0
 offset_bottom = 168.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 72
 text = "shop_title"
 horizontal_alignment = 1
@@ -126,6 +128,7 @@ stretch_mode = 5
 auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 56
 text = "128"
 
@@ -147,6 +150,7 @@ offset_top = 374.0
 offset_right = 1760.0
 offset_bottom = 448.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 60
 text = "shop_heart"
 horizontal_alignment = 1
@@ -183,6 +187,7 @@ theme_override_constants/separation = -14
 auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 60
 text = "3"
 horizontal_alignment = 1
@@ -212,6 +217,7 @@ auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
 theme_override_colors/font_color = Color(0.886, 0.282, 0.184, 1)
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 60
 text = "4"
 horizontal_alignment = 1

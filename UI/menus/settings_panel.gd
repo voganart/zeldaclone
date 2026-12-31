@@ -9,6 +9,7 @@ const LANGUAGE_NAMES: Dictionary[String, String] = {"ru": "Русский", "en"
 @onready var _box: VBoxContainer = $Center/Panel/VBox
 @onready var _grid: GridContainer = $Center/Panel/VBox/Grid
 @onready var _look: HSlider = $Center/Panel/VBox/Grid/LookSlider
+@onready var _return: HSlider = $Center/Panel/VBox/Grid/ReturnSlider
 @onready var _btn_difficulty: Button = $Center/Panel/VBox/DifficultyRow/BtnDifficulty
 @onready var _btn_camera: Button = $Center/Panel/VBox/CameraRow/BtnCamera
 @onready var _btn_controls: Button = $Center/Panel/VBox/ControlsRow/BtnControls
@@ -28,6 +29,7 @@ func _ready() -> void:
 	for key in _volume_sliders:
 		_volume_sliders[key].value_changed.connect(_on_volume_changed.bind(key))
 	_look.value_changed.connect(_on_look_changed)
+	_return.value_changed.connect(_on_return_changed)
 	_btn_difficulty.pressed.connect(_on_difficulty_pressed)
 	_btn_camera.pressed.connect(_on_camera_pressed)
 	_btn_controls.pressed.connect(_on_controls_pressed)
@@ -52,6 +54,8 @@ func open() -> void:
 		_show_percent(_volume_sliders[key])
 	_look.set_value_no_signal(GameSettings.look_sensitivity * 100.0)
 	_show_percent(_look)
+	_return.set_value_no_signal(GameSettings.camera_return * 100.0)
+	_show_percent(_return)
 	_btn_language.text = LANGUAGE_NAMES[GameSettings.get_language()]
 	_show_graphics()
 	_show_camera()
@@ -76,6 +80,11 @@ func _on_volume_changed(value: float, key: String) -> void:
 func _on_look_changed(value: float) -> void:
 	GameSettings.look_sensitivity = value / 100.0
 	_show_percent(_look)
+
+
+func _on_return_changed(value: float) -> void:
+	GameSettings.camera_return = value / 100.0
+	_show_percent(_return)
 
 
 func _on_difficulty_pressed() -> void:

@@ -82,11 +82,14 @@ var footprint_scale := 1.0
 @onready var interaction_cast: Node = $InteractionCast
 @onready var cape: Node3D = $character/root/Skeleton3D/Cape
 @onready var ground_slam_ability: GroundSlamAbility = $Abilities/GroundSlamAbility
+@onready var plunge_ability: Node = $Abilities/PlungeAbility
+@onready var yarn_storm: Node = $Abilities/YarnStorm
 @onready var amulet: AmuletGlow = $character/root/Skeleton3D/AmuletGlow
 @onready var face: HeroFace = $character/root/Skeleton3D/Hero_head
 @onready var reactions: SkeletonModifier3D = $character/root/Skeleton3D/HeroReactions
 @onready var lantern: SkeletonModifier3D = $character/root/Skeleton3D/Lantern
 @onready var sword: SkeletonModifier3D = $character/root/Skeleton3D/Sword
+@onready var hammer: SkeletonModifier3D = $character/root/Skeleton3D/Hammer
 @onready var roll_ability: RollAbility = $Abilities/RollAbility
 # ------------------
 var _upgrade_base: Dictionary[StringName, float] = {} # Значения из инспектора, до покупок
@@ -129,6 +132,7 @@ var is_stopping: bool = false
 var shift_pressed_time: float = 0.0
 
 var is_rolling: bool = false 
+var thrust_ready := false ## Удар начат из переката с мечом: вместо взмаха — укол
 var roll_progress: float = 0.0 ## 0 — начало кувырка, 1 — конец
 var is_invincible: bool = false
 var roll_threshold: float = 0.18 
@@ -176,7 +180,7 @@ var is_attacking: bool:
 		combat_component.is_attacking = val
 		if wall_detector: wall_detector.enabled = val 
 var can_attack: bool:
-	get: return combat_component.can_attack and PlayerData.is_ability_unlocked(&"punch")
+	get: return combat_component.can_attack and PlayerData.is_ability_unlocked(&"punch") and PlayerData.held_weapon() != &"yarn"
 	set(val): combat_component.can_attack = val
 var combo_count: int:
 	get: return combat_component.combo_count
@@ -322,8 +326,20 @@ func apply_upgrades() -> void:
 	ground_slam_ability.slam_tier = slam_level + 1
 	for part: StringName in [&"slam_radius", &"slam_cooldown", &"slam_damage"]:
 		ground_slam_ability.set(part, get_upgrade_value(&"slam", slam_level, part))
+	set_plunge_tier(PlayerData.get_upgrade_level(&"plunge"))
 	roll_ability.set_max_charges(int(get_upgrade_value(&"roll", PlayerData.get_upgrade_level(&"roll"))))
-	air_dash_ability.air_dash_distance = get_upgrade_value(&"dash_distance", PlayerData.get_upgrade_level(&"dash_distance"))
+	var dash_level := PlayerData.get_upgrade_level(&"dash_distance")
+	air_dash_ability.air_dash_distance = get_upgrade_value(&"dash_distance", dash_level)
+	air_dash_ability.air_dash_cooldown = get_upgrade_value(&"dash_distance", dash_level, &"dash_cooldown")
+	air_dash_ability.air_dash_charges = int(get_upgrade_value(&"dash_distance", dash_level, &"dash_charges"))
+	air_dash_ability.gathers_small_fry = dash_level >= 1
+
+
+## Удар мечом с воздуха: 0 — ещё не куплен, работает удар о землю
+func set_plunge_tier(level: int) -> void:
+	plunge_ability.tier = level
+	for part: StringName in [&"plunge_damage", &"plunge_reach", &"plunge_cooldown"]:
+		plunge_ability.set(part, get_upgrade_value(&"plunge", level, part))
 
 
 ## Чему равно улучшаемое значение на этом уровне покупки.
@@ -338,6 +354,11 @@ func get_upgrade_value(id: StringName, level: int, part: StringName = id) -> flo
 			&"slam_cooldown": ground_slam_ability.slam_cooldown,
 			&"slam_damage": ground_slam_ability.slam_damage,
 			&"dash_distance": air_dash_ability.air_dash_distance,
+			&"plunge_damage": plunge_ability.plunge_damage,
+			&"plunge_reach": plunge_ability.plunge_reach,
+			&"plunge_cooldown": plunge_ability.plunge_cooldown,
+			&"dash_cooldown": air_dash_ability.air_dash_cooldown,
+			&"dash_charges": air_dash_ability.air_dash_charges,
 			&"roll": roll_ability.roll_max_charges,
 		}
 	return _upgrade_base[part] * PlayerData.get_upgrade_factor(id, level, part)
@@ -364,6 +385,9 @@ func unlock_ability(ability_name: String) -> bool:
 
 		"sword":
 			pass # Появляется за спиной сам, см. sword.gd
+
+		"hammer":
+			pass # То же, см. hammer.gd
 
 		"roll_ability":
 			if roll_ability: roll_ability.is_unlocked = true
@@ -871,6 +895,9 @@ func react(id: StringName) -> float:
 func react_hit_time(id: StringName) -> float:
 	return reactions.hit_time(id)
 
+## На сколько автокамера ушла от курса героя: стик вбок не водит его по кругу (camera_input.gd)
+var steer_yaw := 0.0
+
 func get_movement_vector() -> Vector2:
 	if not input_handler: return Vector2.ZERO
 	var raw_input = input_handler.move_vector
@@ -891,6 +918,7 @@ func get_movement_vector() -> Vector2:
 	if forward.is_zero_approx() or right.is_zero_approx():
 		return raw_input
 	var direction_3d = (forward * -raw_input.y) + (right * raw_input.x)
+	direction_3d = direction_3d.rotated(Vector3.UP, -steer_yaw)
 	return Vector2(direction_3d.x, direction_3d.z)
 
 func play_footstep_event() -> void:

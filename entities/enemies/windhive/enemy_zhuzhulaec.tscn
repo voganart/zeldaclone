@@ -11,6 +11,25 @@
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_zhuzhulaec_carry.gd" id="s_carry"]
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_zhuzhulaec_leave.gd" id="s_dead"]
 [ext_resource type="Script" path="res://entities/enemies/night_spirit/spirit_loot.gd" id="loot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hurt_01.wav" id="v_zhuzhulaec_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hurt_02.wav" id="v_zhuzhulaec_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hurt_03.wav" id="v_zhuzhulaec_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/death_01.wav" id="v_zhuzhulaec_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/death_02.wav" id="v_zhuzhulaec_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/windup_01.wav" id="v_zhuzhulaec_windup_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/windup_02.wav" id="v_zhuzhulaec_windup_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/windup_03.wav" id="v_zhuzhulaec_windup_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/taunt_01.wav" id="v_zhuzhulaec_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/taunt_02.wav" id="v_zhuzhulaec_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/strike_01.wav" id="v_zhuzhulaec_strike_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/strike_02.wav" id="v_zhuzhulaec_strike_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/strike_03.wav" id="v_zhuzhulaec_strike_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hit_01.wav" id="v_zhuzhulaec_hit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hit_02.wav" id="v_zhuzhulaec_hit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hit_03.wav" id="v_zhuzhulaec_hit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hit_heavy_01.wav" id="v_zhuzhulaec_hit_heavy_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hit_heavy_02.wav" id="v_zhuzhulaec_hit_heavy_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/zhuzhulaec/hit_heavy_03.wav" id="v_zhuzhulaec_hit_heavy_03"]
 
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.55
@@ -31,11 +50,11 @@ fly_sharpness = 6.0
 anim_tree = NodePath("../../Monstr/AnimationTree")
 
 [node name="HealthComponent" parent="Components" index="0"]
-max_health = 2.0
+max_health = 4.0
 
 [node name="EnemyAttackComponent" parent="Components" index="4"]
 attack_range = 5.8
-attack_cooldown = 3.0
+attack_cooldown = 2.2
 press_weight = -50.0
 
 [node name="VisionComponent" parent="Components" index="5"]
@@ -56,9 +75,11 @@ script = ExtResource("s_chase")
 script = ExtResource("s_stance")
 orbit_radius = 4.2
 orbit_speed = 3.0
+first_delay = 0.35
 
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("s_attack")
+windup_time = 0.75
 
 [node name="Carry" type="Node" parent="StateMachine"]
 script = ExtResource("s_carry")
@@ -89,3 +110,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 
 [node name="Loot" type="Node3D" parent="."]
 script = ExtResource("loot")
+
+[node name="SfxHurtVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_zhuzhulaec_hurt_01"), ExtResource("v_zhuzhulaec_hurt_02"), ExtResource("v_zhuzhulaec_hurt_03")])
+
+[node name="SfxDeathImpact" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_zhuzhulaec_death_01"), ExtResource("v_zhuzhulaec_death_02")])
+
+[node name="SfxAttackVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_zhuzhulaec_windup_01"), ExtResource("v_zhuzhulaec_windup_02"), ExtResource("v_zhuzhulaec_windup_03")])
+
+[node name="SfxTaunt" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_zhuzhulaec_taunt_01"), ExtResource("v_zhuzhulaec_taunt_02")])
+
+[node name="SfxStrike" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_zhuzhulaec_strike_01"), ExtResource("v_zhuzhulaec_strike_02"), ExtResource("v_zhuzhulaec_strike_03")])
+
+[node name="SfxFleshHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_zhuzhulaec_hit_01"), ExtResource("v_zhuzhulaec_hit_02"), ExtResource("v_zhuzhulaec_hit_03")])
+
+[node name="SfxHeavyHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_zhuzhulaec_hit_heavy_01"), ExtResource("v_zhuzhulaec_hit_heavy_02"), ExtResource("v_zhuzhulaec_hit_heavy_03")])

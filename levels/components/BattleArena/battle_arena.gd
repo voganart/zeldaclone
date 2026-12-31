@@ -3,6 +3,7 @@ extends Node3D
 signal cleared
 
 const SKILL_PICKUP_INDEX = 2 # Место SkillPickup в ItemPool
+const BOSS_ID := "%s_boss" # До босса дошли: погиб — начинаешь сразу с него
 const ECHO_WAVE := 2 # Столько врагов добавляет к волне каждая ступень Эха
 const SPAWN_CLEARANCE := 1.1 # Свободный радиус вокруг портала обычного врага
 const SPAWN_OBSTACLES := 8 | 64 | 128 | 256 # Окружение, стены, камни и деревья, препятствия
@@ -66,13 +67,26 @@ func start_battle():
 	_set_barriers_collision(true)
 	if dressing: dressing.set_active(true)
 
-	_start_wave(0)
+	_start_wave(waves.size() - 1 if _is_boss_reached() else 0)
 
 func _start_wave(index: int):
 	current_wave = index
 	enemies_spawned_total = 0
 	enemies_killed = 0
+	if _is_boss_wave(index) and not _is_boss_reached():
+		if SaveManager.complete_persistent_id(_boss_id()):
+			GameEvents.save_feedback_requested.emit(&"save_autosaved")
 	_try_spawn_next()
+
+# Последняя волна из одного врага — это босс
+func _is_boss_wave(index: int) -> bool:
+	return not persistent_id.is_empty() and waves.size() > 1 and index == waves.size() - 1 and waves[index] == 1
+
+func _boss_id() -> StringName:
+	return PlayerData.visit_id(StringName(BOSS_ID % persistent_id))
+
+func _is_boss_reached() -> bool:
+	return _is_boss_wave(waves.size() - 1) and SaveManager.is_persistent_id_complete(_boss_id())
 
 func _get_wave_size() -> int:
 	if waves.is_empty():

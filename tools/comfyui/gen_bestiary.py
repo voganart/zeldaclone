@@ -55,6 +55,33 @@ ITEMS = {
                          MONSTER + "A giant ancient golem guardian of brown clay and dark mossy stone plates, stone plates on the shoulders and head, small glowing yellow eyes under a heavy stone brow, a glowing golden crack in the middle of the chest, enormous fists hanging to the ground, short legs, full body. "),
 }
 
+# Чудовища уровней 2 и 3
+ITEMS |= {name: ("bestiary", size, 1, [REFS / f"{name}.jpg", REFS / f"{name}_front.jpg"], MONSTER + text) for name, size, text in (
+    ("armored_gogolaec", (1024, 1152), "A stocky terracotta orange clay golem wearing armor made of dark teal flower pots: a flower pot upside down on the head with a small red toothy flower growing on top, two pots as shoulder pads and arm guards, angry yellow eyes, sharp teeth, short legs, full body. "),
+    ("bubulaec", (1152, 1024), "A pink drop-shaped slime blob with a pointed red tip, sitting in its own dark red puddle, no arms and no legs, angry yellow eyes under red brows, a wide sly toothy grin, a lighter pink belly. "),
+    ("shmyakalaec", (1024, 1024), "A chubby brown mud creature with a round belly, two big yellowish tusks, angry yellow eyes under a thick dark brow, short arms and legs, an orange flower pot strapped on its back, full body. "),
+    ("vyukolaec", (1024, 1152), "An angry orange pumpkin with glowing eyes and green leaves on top, holding a brass horn trumpet as a mouth, sitting on top of a small stone column wrapped with green vines. "),
+    ("zhuzhulaec", (1024, 1024), "A small round flying bee creature with yellow and dark purple body, pale blue wings, wearing a square wooden mask with a scary painted face with sharp teeth and red marks, two small antennae. "),
+    ("acorn", (1024, 1024), "A living acorn warrior: orange nut body, a big green scaly acorn cap with a small leaf, angry yellow eyes, sharp toothy grin, thin arms holding two spiked brown chestnut fists, short legs, full body. "),
+    ("blower", (1024, 1024), "A silly round coral orange bird with a tuft of orange feathers, two big round surprised crossed eyes, a huge round tube beak like a trumpet mouth, tiny white wings, thin short legs. "),
+    ("flower_boss", (1152, 1088), "A giant monster flower boss: a closed dark indigo violet flower bud as a head with pointed petals, angry slanted eyes, a toothy grin, a pink crack on the forehead, dark thorny roots and vines spreading on the ground. "),
+    ("queen_boss", (1152, 1024), "A giant queen bee boss: a round yellow and teal body with jointed orange and dark blue legs, pale blue wings, wearing a white carved ritual mask with orange eyes and red stripes and a crown of yellow, green and blue feathers. "),
+)}
+
+# Боссы и враги уровней 4–10: с утверждённых концептов (docs/design/sketches/bosses), а не со снимков модели
+BOSSES = HERE.parents[1] / "docs/design/sketches/bosses"
+CONCEPT = ("The character from the concept picture in image 2, same shape, same proportions, same pose, same colors, same face, but fully redrawn as an ink and watercolor drawing. "
+           "Ignore the background of image 2 and do not draw the white sticker outline around the character. ")
+ITEMS |= {name: ("bestiary", size, {"titan": 4, "frozen_keeper": 2, "old_mushroom": 2}.get(name, 1), [ref], CONCEPT + text) for name, size, ref, text in (
+    ("titan", (1024, 1152), BOSSES / "titan_B.png", "A walking round iron furnace: a dark red ball-shaped riveted body with a big round grate door in the belly, bright orange and yellow fire behind the bars, a short chimney on top with one very small puff of grey smoke right above it, the whole puff fits in the picture with empty space above, angry orange eyes, heavy arms and fists of black cracked rock with glowing lava cracks, short legs, full body. "),
+    ("frozen_keeper", (1024, 1152), BOSSES / "frozen_keeper_C.png", "An old hermit wrapped in pale teal and grey plaid blankets with a deep hood, a dark face with two pale glowing blue eyes, icicles hanging from the hood and the hem, holding a tall staff with a frosted lantern in one hand and a round shield made of an old wooden door with iron bands and ice in the other, full body. "),
+    ("old_mushroom", (1024, 1152), BOSSES / "old_mushroom_A.png", "A giant sleepy old mushroom: a wide purple cap with cream spots and a few tiny red mushrooms growing on it, a thick cream stem as a face with a big nose, bushy brown eyebrows, a long brown root moustache, one eye closed and the other one half open and yellow, stubby root feet, full body. "),
+    ("shadow_tiko", (1024, 1152), BOSSES / "shadow_tiko_C.png", "A boy made of faceted black crystal with thin violet edges and violet highlights on the facets, spiky black hair, two angry white eyes with dark pupils, no mouth, a bright scarlet red cape on the shoulders with its edge turning into orange flame, several sharp black crystal shards floating around him, ready to fight, full body. "),
+    ("clockwork_golem", (1024, 1152), BOSSES / "golem_A.png", "A clumsy barrel-shaped clockwork robot of teal painted plates with brown rust spots and rivets, a square head with two round glowing orange eyes and a small grille mouth, big blocky fists, short legs, a big golden wind-up key sticking out of its back, full body. "),
+    ("void_echo", (1024, 1024), BOSSES / "void_echo_2_B2.png", "A calm big round ball of turquoise and violet mist with one small warm golden light deep in the middle, surrounded by several thin broken grey stone rings crossing at different angles. No face, no eyes, not a planet. "),
+    ("echo_shade", (1024, 1152), REFS / "echo_shade.jpg", "Only the big translucent pink boy in the middle, nothing else from the screenshot, no icons, no text. A stocky cartoon boy with a very big round head and short hair, a short shoulder cape, a belt, big mitten-like hands raised, a heavy hammer at his hip, everything painted only in translucent pale pink, magenta and lilac watercolor, dark plum ink contour, simple angry slanted eyes, full body with wide empty margins, both legs dissolve below the knees into soft pink mist. "),
+)}
+
 # Находки (common/data/finds.gd): вещи людей и Вабиты, рисунок без референса
 THING = "One single object alone, large, centered, nothing else in the picture: "
 ITEMS |= {name: ("finds", (1024, 1024), seed, [], THING + text) for name, seed, text in (
@@ -64,6 +91,73 @@ ITEMS |= {name: ("finds", (1024, 1024), seed, [], THING + text) for name, seed, 
     ("find_hairpin", 1, "one long thin wooden hairpin, a pointed stick carved from light wood with a small round scarlet bead on its blunt end, lying diagonally. "),
     ("find_rolling_pin", 1, "one wooden kitchen rolling pin with two round handles, dusted with white flour, a small burnt mark on the side, lying diagonally. "),
     ("find_yarn", 1, "one round ball of scarlet red wool yarn with a loose thread curling away from it. "),
+)}
+
+# Уровни 2–9: тон по docs/design/STORY.md «Лор: находки»
+ITEMS |= {name: ("finds", (1024, 1024), 1, [], THING + text) for name, text in (
+    ("find_bottle_letter", "a corked green-blue glass bottle lying diagonally with a rolled paper letter inside, tied with a red thread. "),
+    ("find_watering_can", "an old dented teal tin watering can with a long spout, a brass sprinkler rose and a curved handle. "),
+    ("find_rubber_boot", "one single yellow rubber rain boot, standing, with a dark green sole and a little mud and water weed on it. "),
+    ("find_feather_pen", "a big white goose feather quill pen with a blue tip and a sharpened nib stained with dark ink, lying diagonally. "),
+    ("find_whistle", "a small brass pea whistle with a round chamber and a flat mouthpiece, on a short scarlet string with a ring. "),
+    ("find_egg_cup", "a small blue ceramic egg cup on a foot with a white stripe, holding one speckled cream egg. "),
+    ("find_broken_tongs", "old black iron blacksmith tongs with red wrapped handles, one jaw snapped off and lying next to them. "),
+    ("find_amulet_mold", "a thick square clay casting mould block with a round hollow in the shape of an amulet with a diamond in the middle, a few drops of cold metal. "),
+    ("find_burnt_glove", "one thick brown leather blacksmith glove with black scorched fingertips and a burn hole in the palm. "),
+    ("find_mitten", "one single knitted scarlet red mitten with a white ribbed cuff and a blue stripe, a little snow on it. "),
+    ("find_neighbour_book", "a worn closed dark green ledger notebook with a blank label, four tally marks crossed by one line drawn on the cover, a red bookmark ribbon. "),
+    ("find_frozen_teapot", "a round blue enamel teapot covered with frost, a cap of ice on the lid and icicles hanging from the spout and the handle. "),
+    ("find_mushroom_basket", "a small round wicker basket with a handle, holding three funny mushrooms with red, orange and purple spotted caps. "),
+    ("find_firefly_jar", "a glass jar with a brass lid lying upright, several glowing yellow-green fireflies inside, soft warm glow. "),
+    ("find_slipper", "one single soft pink house slipper with a white fluffy pompom, seen from the side. "),
+    ("find_child_drawing", "a slightly crumpled sheet of paper pinned with a piece of tape, on it a very clumsy drawing made by a five year old child with thick wax crayons: simple stick figures with round heads, dot eyes and line arms, a big one with a red triangle dress on the right, a tiny blue one on the left, between them a turquoise diamond shape, a spiral yellow sun with stick rays, scribbled green grass, wobbly lines going outside the shapes. Not a realistic illustration. "),
+    ("find_miner_lamp", "an old iron miner's lantern with a yellow glass, thin iron cage bars and a wire hanging handle, the flame is out. "),
+    ("find_miner_diary", "a worn brown leather diary closed with a strap and a brass buckle, a small turquoise crystal lying on top of it. "),
+    ("find_toy_horse", "a small wooden toy horse on a green board with four red wheels, red mane and tail, the paint is worn. "),
+    ("find_newspaper", "a folded fresh newspaper with a black headline bar, a small blank picture square and columns of wavy ink scribbles instead of words. "),
+    ("find_wall_clock", "an old round wooden wall clock with a white face, two black hands, hour dots instead of numbers and a small brass pendulum below. "),
+    ("find_music_box", "a small open dark red wooden music box with a brass crank on the side, a tiny pink dancer figure and a brass cylinder inside. "),
+    ("find_spring_key", "a big brass wind-up key with two round wing loops and a square socket at the end of the shaft, lying diagonally. "),
+    ("find_glasses", "a pair of round brass spectacles with wooden temple arms, one lens has a tiny crack. "),
+)}
+
+# Устройство прищепки модель без образца путает: src/bestiary/find_clothespin.png — снимок нашей 3D-модели
+ITEMS["find_clothespin"] = ("finds", (1024, 1024), 2, [REFS / "find_clothespin.png"], THING +
+                            "the spring clothespin from image 2, exactly the same shape, the same angle and the same construction: two flat wooden halves, jaws closed at the top right, handles spread apart at the bottom left, one round notch between the jaws, "
+                            "one small steel coil spring in the middle with a wire arm wrapped over each half. The wood is painted warm shiny gold with honey yellow and orange watercolor shades, the gold paint is worn to bare light wood at the corners and handle ends, the wire is dark steel grey. ")
+
+# Заводной ключ без образца выходит дверным: снимок нашей 3D-модели, как у прищепки
+ITEMS["find_spring_key"] = ("finds", (1024, 1024), 1, [REFS / "find_spring_key.png"], THING +
+                            "the wind-up key of a clockwork toy from image 2, exactly the same shape and the same angle: two big brass round loops side by side like butterfly wings, a short round brass shaft and a small dark iron square socket at the end. No teeth, not a door key. ")
+
+# Уровни (common/data/levels.gd): один островок-виньетка с самым узнаваемым местом
+PLACE = ("One small floating island as a storybook vignette, seen from the front and slightly above, compact clear silhouette, the whole island fits in the picture. "
+         "Colors and buildings as in the 3D game screenshot in image 2, but only one island and no interface, no characters. ")
+ITEMS |= {name: ("levels", (1152, 1024), seed, [HERE / f"src/levels/{name}.jpg"], PLACE + text) for name, seed, text in (
+    ("level_01", 2, "Ruins at dawn: a tall broken archway and low crumbling walls of big white stone blocks overgrown with ivy, lush round green trees, grass with small flowers, rough brown rock below. "),
+    ("level_02", 2, "Sunken gardens: a big round turquoise iron glass greenhouse dome with a pointed spire, one crimson round tree, one yellow bush, a stone pillar, teal water around the shore with pink lotus flowers and round lily pads. "),
+    ("level_03", 2, "Nest of winds: one gigantic pale white twisted tree on a small round green island, round woven nest platforms sit on its branches on several levels, bright red-orange leaves, a big nest on the very top, hanging rope ladders. "),
+)}
+
+# Уровни 4–10: снимков ещё нет, только описание (docs/design/BIOMES.md), без спойлеров
+FAR_PLACE = ("One small floating island as a storybook vignette, seen from the front and slightly above, compact clear silhouette, the whole island fits in the picture, "
+             "rough rock below. Only one island, no people, no characters. ")
+ITEMS |= {name: ("levels", (1152, 1024), 2, [], FAR_PLACE + text) for name, text in (
+    ("level_04", "Ash forge: a dark basalt island with a squat stone forge with a tall smoking chimney, a big anvil and hammer, glowing orange lava streams falling from the edge, grey ash. "),
+    ("level_05", "Frozen spires: a snowy island with tall sharp blue ice spires and a half buried little stone gate, long icicles hanging from the rock below, blowing snow. "),
+    ("level_06", "Mushroom forest: a damp mossy island covered with huge purple, orange and teal mushrooms with spotted caps, curly roots, tiny glowing fireflies. "),
+    ("level_07", "Crystal caves: a rocky island with a dark cave mouth, big turquoise and violet crystal clusters, an old wooden mine cart on short rails and a pickaxe. "),
+    ("level_08", "Ghost town: a pale grey-blue island with a few crooked empty houses with dark windows and open doors, an empty swing, a hanging shop sign, a thin mist. "),
+    ("level_09", "Clockwork graveyard: a rusty island piled with broken old machines, huge gears, coiled springs, detached mechanical arms and steam pipes. "),
+    ("level_10", "The core: a dark stone island holding one gigantic ancient heart-shaped machine of bronze rings and gears with a soft turquoise light inside, broken stone arches around. "),
+)}
+
+# Значки ударов с воздуха: по одному на оружие, из них же кружки на экране (tools/gen_air_icons.py)
+SIGN = "One bold simple game icon, very clear readable silhouette, few details, strictly vertical composition, strong movement straight down. "
+ITEMS |= {name: ("shop", (1024, 1024), seed, [], SIGN + text) for name, seed, text in (
+    ("air_fists", 2, "A big clenched brown fist punching straight down from above, knuckles at the bottom hitting the ground, the short wrist at the top; at the bottom the ground bursts into large sharp grey stone shards flying out to both sides, orange glowing cracks. "),
+    ("air_sword", 2, "An old short steel sword plunging straight down, the blade points down and its tip is stuck in the ground, the handle with a simple cross guard and one turquoise crystal in the pommel at the top; a sharp turquoise star-shaped flash and a few stone shards at the tip. "),
+    ("air_yarn", 2, "One big round ball of turquoise wool yarn hitting the ground, six thick loose turquoise threads shoot out from it to the left and right in wide arcs, each thread ends in a small loop, short speed lines above the ball. "),
 )}
 
 

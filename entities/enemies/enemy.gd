@@ -12,6 +12,7 @@ const ELITE_PER_ECHO := 0.15 ## В Эхе уровня элита встреча
 const LEADER_RANK := 3 ## На Эхе III у каждой группы есть вожак
 const LEADER_SPACING := 20.0
 const HEALTH_PER_ECHO := 0.4
+const SLAM_STUN := 1.2 ## Удар с неба мелочь сносит, а умного врага сбивает с ног: окно для серии
 
 @export_group("Debug")
 @export var show_debug_label: bool = true
@@ -27,8 +28,10 @@ const HEALTH_PER_ECHO := 0.4
 @export var fallback_patrol_radius: float = 5.0
 
 @export_group("Difficulty")
-## Здоровье растёт с Эхом и зависит от сложности. У Жакамч — нет: их всегда убивает один удар сверху
+## Здоровье растёт с Эхом и зависит от сложности
 @export var scales_health: bool = false
+## Жакамчи: сложность не трогает, а в Эхе одним ударом сверху их убивает только следующая его ступень
+@export var grows_with_echo: bool = false
 @export var break_free_hits: int = 0 ## После стольких обычных ударов подряд вырывается, 0 — никогда
 @export var break_free_delay: float = 0.3 ## Через столько после последнего из них
 @export_range(0.0, 1.0) var break_free_chance: float = 1.0
@@ -200,8 +203,9 @@ func _ready() -> void:
 	
 	state_machine.init(self)
 	
-	if scales_health:
-		health_component.max_health = roundf(health_component.max_health * GameSettings.enemy_health_factor() * (1.0 + HEALTH_PER_ECHO * PlayerData.echo_rank))
+	if scales_health or grows_with_echo:
+		var difficulty := GameSettings.enemy_health_factor() if scales_health else 1.0
+		health_component.max_health = roundf(health_component.max_health * difficulty * (1.0 + HEALTH_PER_ECHO * PlayerData.echo_rank))
 		health_component.current_health = health_component.max_health
 	if elite_chance > 0.0 and (_must_lead() or randf() < elite_chance + PlayerData.echo_rank * ELITE_PER_ECHO):
 		_make_elite()
@@ -550,7 +554,7 @@ func take_damage(amount: float, knockback_force: Vector3, is_heavy_attack: bool 
 				AIDirector.return_attack_token(self)
 				state_machine.change_state(GameConstants.STATE_CHASE)
 			trigger_knockdown_oneshot()
-			hurt_lock_timer = maxf(hurt_lock_timer, guard.break_stun if guard_broken else 0.5)
+			hurt_lock_timer = maxf(hurt_lock_timer, guard.break_stun if guard_broken else SLAM_STUN if player_slammed() else 0.5)
 			_plan_break_free(hurt_lock_timer)
 		else:
 			# --- ИСПРАВЛЕНИЕ ЗДЕСЬ ---
@@ -606,6 +610,9 @@ func take_damage(amount: float, knockback_force: Vector3, is_heavy_attack: bool 
 
 	if hurt_lock_timer > 0 or is_knocked_back:
 		_set_ai_locked(true)
+
+func player_slammed() -> bool:
+	return is_instance_valid(player) and player.ground_slam_ability.is_recovering
 
 # ----------------------------------------------------------------------------
 # Отпор: безответно врага не забить

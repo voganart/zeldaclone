@@ -7,7 +7,7 @@ radius = 0.9
 
 [sub_resource type="Gradient" id="glow"]
 offsets = PackedFloat32Array(0, 0.35, 1)
-colors = PackedColorArray(1, 0.86, 0.45, 0.9, 1, 0.8, 0.35, 0.32, 1, 0.8, 0.35, 0)
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0.32, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="glow_texture"]
 gradient = SubResource("glow")

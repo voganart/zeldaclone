@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/diary/tiko_plain.png" id="tiko"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/heart.png" id="heart"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/vabo.png" id="vabo"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -64,6 +65,7 @@ offset_top = 96.0
 offset_right = 880.0
 offset_bottom = 186.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 64
 horizontal_alignment = 1
 
@@ -97,6 +99,7 @@ stretch_mode = 5
 auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 50
 
 [node name="Gap" type="Control" parent="Root/Center/Stats"]
@@ -114,6 +117,7 @@ stretch_mode = 5
 auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 50
 
 [node name="Title" type="Label" parent="Root/Center"]
@@ -123,6 +127,7 @@ offset_top = 96.0
 offset_right = 1760.0
 offset_bottom = 200.0
 theme_type_variation = &"PaperLabel"
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 84
 text = "ui_pause"
 horizontal_alignment = 1

@@ -1,7 +1,7 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bxntu467dnif5"]
 
-[ext_resource type="Shader" path="res://assets/shaders/toonShader.gdshader" id="1_ayfws"]
-[ext_resource type="Texture2D" path="res://assets/_master/MasterTexture_v2.png" id="2_fm1g4"]
+[ext_resource type="Shader" uid="uid://cjpfd2tbkieq0" path="res://assets/shaders/toonShader.gdshader" id="1_ayfws"]
+[ext_resource type="Texture2D" uid="uid://d2nmp0qurf82i" path="res://assets/_master/MasterTexture_v2.png" id="2_fm1g4"]
 
 [sub_resource type="Gradient" id="Gradient_vx83k"]
 colors = PackedColorArray(0.045833137, 0, 0.57060206, 1, 1, 0.85260534, 0.5052612, 1)

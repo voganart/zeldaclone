@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/story_line/story_line.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/stroke_dark.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/diary/vabita_ghost.png" id="3"]
+[ext_resource type="FontVariation" path="res://assets/_master/heading_font.tres" id="heading"]
 
 [node name="StoryLine" type="CanvasLayer"]
 layer = 51
@@ -54,10 +55,11 @@ theme_override_constants/separation = -6
 [node name="Name" type="Label" parent="Panel/Texts"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.56, 0.86, 1, 1)
+theme_override_fonts/font = ExtResource("heading")
 theme_override_font_sizes/font_size = 34
 
 [node name="Line" type="Label" parent="Panel/Texts"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 46
 autowrap_mode = 2
 visible_characters_behavior = 1

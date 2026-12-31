@@ -1,8 +1,13 @@
 extends Node
 
 const LEVELS := preload("res://common/data/levels.gd")
+const FINDS := preload("res://common/data/finds.gd")
 const MAX_ECHO := 3 ## Обычный проход — 0, дальше Эхо I–III
 const ECHO_ID := "echo:" ## События одного захода: при новом заходе забываются
+
+## Что считается в книге: узлы с get_placed_vabo() и узлы с find_id
+const GROUP_PLACED_VABO := &"placed_vabo"
+const GROUP_FINDS := &"level_finds"
 
 const DEFAULT_MAX_HEALTH := 3.0
 const DEFAULT_ABILITIES: Dictionary = {
@@ -15,6 +20,8 @@ const DEFAULT_ABILITIES: Dictionary = {
 	"3_hit_combo": false,
 	"lantern": false, # Даёт Хранитель перед первой ночью
 	"sword": false, # Камень на Level_02
+	"yarn": false, # Клубок Вабиты, уровень 3. Пока только на полигоне
+	"hammer": false, # Молот каменного великана, зал печатей под уровнем 1
 }
 ## В каком порядке способности раздаёт путь игрока
 const ABILITY_ORDER: Array[StringName] = [&"roll_ability", &"double_jump", &"3_hit_combo", &"ground_slam", &"air_dash"]
@@ -27,7 +34,12 @@ const UPGRADES: Dictionary[StringName, Dictionary] = {
 	# Ступени удара о землю II и III: растёт всё сразу
 	&"slam": {"prices": [90, 180], "ability": &"ground_slam", "parts": {
 		&"slam_radius": [1.25, 1.5], &"slam_cooldown": [0.75, 0.5], &"slam_damage": [1.5, 2.0]}},
-	&"dash_distance": {"prices": [80], "factors": [1.3], "ability": &"air_dash"},
+	# Ступени рывка в воздухе II и III; на третьей — второй рывок до приземления
+	&"dash_distance": {"prices": [90, 180], "ability": &"air_dash", "parts": {
+		&"dash_distance": [1.5, 1.7], &"dash_cooldown": [0.75, 0.5], &"dash_charges": [1.0, 2.0]}},
+	# Удар мечом с воздуха: здесь и первую ступень покупают. Кого убивает каждая — plunge_ability.gd
+	&"plunge": {"prices": [60, 120, 200], "ability": &"sword", "parts": {
+		&"plunge_damage": [1.0, 1.5, 2.0], &"plunge_reach": [1.0, 1.25, 1.5], &"plunge_cooldown": [1.0, 0.8, 0.6]}},
 }
 # Из чего раньше состоял удар о землю: цены нужны, чтобы вернуть переплату старым сохранениям
 const OLD_SLAM_PRICES: Dictionary[String, Array] = {
@@ -36,11 +48,20 @@ const OLD_SLAM_PRICES: Dictionary[String, Array] = {
 # Каждую следующую ступень любого товара Хранитель открывает за новый пройденный уровень:
 # сколько ни повторяй первый, всю лавку на нём не выкупить
 
+## Оружие и умение, которое его открывает. Порядок — как листает кнопка swap_weapon
+const WEAPONS: Dictionary[StringName, StringName] = {
+	&"fists": &"punch", &"sword": &"sword", &"hammer": &"hammer", &"yarn": &"yarn"}
+
 var current_vabo: int = 0
 var max_health: float = DEFAULT_MAX_HEALTH
 var abilities: Dictionary = DEFAULT_ABILITIES.duplicate(true)
 var _lent_abilities: Array[String] = [] # Одолжены на заход: в игре работают, в сохранение не попадают
-var sword_equipped := false # Что в руках: меч или кулаки
+var weapon := &"fists" # Что в руках, см. WEAPONS
+var sword_equipped: bool:
+	get: return weapon == &"sword"
+	set(value): weapon = &"sword" if value else &"fists"
+var sword_skin := false # Скалка вместо меча: только вид
+var sword_skin_preview := false # Из чит-панели: облик без находок, в сохранение не попадает
 var upgrades: Dictionary[StringName, int] = {} # Купленный уровень, без записи — 0
 var completed_persistent_ids: Array[String] = []
 var collected_pickup_ids: Array[String] = []
@@ -48,10 +69,19 @@ var trial_times: Dictionary = {} # Лучшее время испытаний, �
 var seen_monsters: Array[String] = [] # Открытые страницы бестиария
 var current_level_path: String = ""
 var active_checkpoint_id: String = ""
+var sublevel_path := "" # Сейчас в подуровне (колодец); для книги, наград и сохранения это тот же уровень
+var left_sublevel := "" # Из какого подуровня только что вышли
 var echo_rank := 0 # Эхо текущего захода
 var level_clears: Dictionary[String, int] = {} # Путь уровня — сколько ступеней пройдено: 1 — обычная, 2 — Эхо I…
 
+# Счёт для книги. Путь уровня — {"finds": id находок уровня, "last": Вабо за последнее прохождение, "last_rank": его Эхо,
+# "ranks": {номер Эха: {"vabo": собрано, "total": всего}}}. Считаются Вабо, которые лежат на уровне и в сундуках
+var level_stats: Dictionary[String, Dictionary] = {}
+var visit_vabo := 0 # Добыто за этот заход, украденное вычитается
+var _placed_vabo: Dictionary[String, int] = {} # Что лежит на текущем уровне: id — сколько Вабо
+
 signal vabo_changed(new_amount: int)
+signal level_cleared(level_path: String) ## Пройден впервые
 signal upgrade_changed(id: StringName, level: int) ## Куплено или подарено
 signal ability_unlocked(ability_name: StringName)
 signal weapon_changed
@@ -73,6 +103,7 @@ func set_vabo(amount: int) -> bool:
 	var normalized_amount := maxi(amount, 0)
 	if normalized_amount == current_vabo:
 		return false
+	visit_vabo += normalized_amount - current_vabo
 	current_vabo = normalized_amount
 	vabo_changed.emit(current_vabo)
 	return true
@@ -84,6 +115,8 @@ func reset_progress() -> void:
 	abilities = DEFAULT_ABILITIES.duplicate(true)
 	_lent_abilities.clear()
 	sword_equipped = false
+	sword_skin = false
+	sword_skin_preview = false
 	upgrades.clear()
 	completed_persistent_ids.clear()
 	collected_pickup_ids.clear()
@@ -93,12 +126,58 @@ func reset_progress() -> void:
 	active_checkpoint_id = ""
 	echo_rank = 0
 	level_clears.clear()
+	level_stats.clear()
+	_placed_vabo.clear()
+	visit_vabo = 0
 	vabo_changed.emit(current_vabo)
 
 
 func set_sword_equipped(value: bool) -> void:
 	sword_equipped = value
 	weapon_changed.emit()
+
+
+func set_weapon(id: StringName) -> void:
+	weapon = id
+	weapon_changed.emit()
+
+
+## Чем герой бьёт сейчас: выбранное, если оно ещё открыто
+func held_weapon() -> StringName:
+	return weapon if is_ability_unlocked(WEAPONS[weapon]) else &"fists"
+
+
+func next_weapon() -> void:
+	var ids := WEAPONS.keys()
+	var from := ids.find(held_weapon())
+	for i in range(1, ids.size()):
+		var id: StringName = ids[(from + i) % ids.size()]
+		if is_ability_unlocked(WEAPONS[id]):
+			set_weapon(id)
+			return
+
+
+func set_sword_skin(value: bool) -> void:
+	sword_skin = value
+	weapon_changed.emit()
+
+
+func set_sword_skin_preview(value: bool) -> void:
+	sword_skin_preview = value
+	weapon_changed.emit()
+
+
+func is_sword_skin_open() -> bool:
+	return FINDS.SWORD_SKIN_SET.all(is_persistent_id_complete)
+
+
+func is_sword_skin_on() -> bool:
+	return sword_skin_preview or (sword_skin and is_sword_skin_open())
+
+
+## Вещь этой ступени уже лежит на уровне
+func is_find_out(id: StringName) -> bool:
+	return FINDS.rank_of(id) <= echo_rank
 
 
 func unlock_ability(ability_name: StringName) -> bool:
@@ -159,7 +238,7 @@ func is_upgrade_locked(id: StringName) -> bool:
 
 ## Сколько уровней надо пройти, чтобы Хранитель продал следующую ступень; 0 — уже продаёт
 func get_upgrade_needs(id: StringName) -> int:
-	if is_upgrade_maxed(id) or SaveManager.writes_blocked: # На полигоне открыто всё
+	if is_upgrade_maxed(id) or DebugTools.is_everything_open():
 		return 0
 	var needs := mini(get_upgrade_level(id) + 1, LEVELS.LEVELS.size())
 	return 0 if level_clears.size() >= needs else needs
@@ -181,7 +260,9 @@ func buy_upgrade(id: StringName) -> bool:
 	var price := get_upgrade_price(id)
 	if is_upgrade_maxed(id) or is_upgrade_locked(id) or get_upgrade_needs(id) > 0 or current_vabo < price:
 		return false
+	var earned := visit_vabo
 	set_vabo(current_vabo - price)
+	visit_vabo = earned # Покупка — не потеря
 	return grant_upgrade(id)
 
 
@@ -213,11 +294,25 @@ func is_persistent_id_complete(id: StringName) -> bool:
 ## Подобранные Вабо — нет, пока ступень не пройдена: иначе их можно собирать без конца, выходя из уровня.
 func start_visit(level_path: String, rank: int = 0) -> void:
 	echo_rank = clampi(rank, 0, get_open_rank(level_path))
+	visit_vabo = 0
 	completed_persistent_ids.assign(completed_persistent_ids.filter(
 		func(id: String) -> bool: return not id.begins_with(ECHO_ID)))
 
 
-## Самое сильное Эхо, в которое уже можно войти
+## Каких ступеней не хватает для этого Эха: id улучшения — сколько нужно
+func get_missing_upgrades(level_path: String, rank: int) -> Dictionary:
+	var missing := {}
+	# Пройденная ступень больше ничего не просит
+	if DebugTools.is_everything_open() or level_clears.get(level_path, 0) > rank:
+		return missing
+	var needs: Dictionary = LEVELS.LEVELS[LEVELS.index_of(level_path)]["needs"][rank]
+	for id: StringName in needs:
+		if get_upgrade_level(id) < needs[id]:
+			missing[id] = needs[id]
+	return missing
+
+
+## Самое сильное Эхо, до которого дошла очередь. Ступени способностей — отдельно, get_missing_upgrades()
 func get_open_rank(level_path: String) -> int:
 	return clampi(level_clears.get(level_path, 0), 0, MAX_ECHO)
 
@@ -235,13 +330,55 @@ func is_visit_spent() -> bool:
 ## Уровень пройден. Возвращает награду, 0 — за эту ступень уже платили
 func finish_level() -> int:
 	var index := LEVELS.index_of(current_level_path)
-	if index < 0 or is_visit_spent():
+	if index < 0:
+		return 0
+	var stats := _stats_of(current_level_path)
+	stats["last"] = maxi(visit_vabo, 0)
+	stats["last_rank"] = echo_rank
+	if is_visit_spent():
 		return 0
 	level_clears[current_level_path] = echo_rank + 1
+	if echo_rank == 0:
+		level_cleared.emit(current_level_path)
 	collected_pickup_ids.clear() # На следующей ступени расставленное снова на месте
 	var prize: int = LEVELS.LEVELS[index]["prizes"][echo_rank]
 	add_vabo(prize)
 	return prize
+
+
+## Уровень загружен: запомнить, сколько на нём Вабо и какие находки
+func count_level(level: Node) -> void:
+	_placed_vabo.clear()
+	if LEVELS.index_of(current_level_path) < 0:
+		return
+	var stats := _stats_of(current_level_path)
+	for node in level.get_tree().get_nodes_in_group(GROUP_FINDS):
+		if level.is_ancestor_of(node) and not node.find_id.is_empty() and not stats["finds"].has(String(node.find_id)):
+			stats["finds"].append(String(node.find_id))
+	for node in level.get_tree().get_nodes_in_group(GROUP_PLACED_VABO):
+		if level.is_ancestor_of(node):
+			_placed_vabo[str(node.get_path())] = node.get_placed_vabo()
+	# Счёт пройденной ступени уже не меняется; в старых сохранениях есть только «всего»
+	if not is_visit_spent() or not stats["ranks"].has(str(echo_rank)):
+		var total := 0
+		for id in _placed_vabo:
+			total += _placed_vabo[id]
+		stats["ranks"].get_or_add(str(echo_rank), {})["total"] = total
+	_recount_vabo()
+
+
+func _recount_vabo() -> void:
+	if _placed_vabo.is_empty() or is_visit_spent():
+		return
+	var found := 0
+	for id in _placed_vabo:
+		if is_pickup_collected(id):
+			found += _placed_vabo[id]
+	_stats_of(current_level_path)["ranks"][str(echo_rank)]["vabo"] = found
+
+
+func _stats_of(level_path: String) -> Dictionary:
+	return level_stats.get_or_add(level_path, {"finds": [], "ranks": {}})
 
 
 ## Арены, печати и алтари в Эхе проходятся заново: у захода свой счёт
@@ -252,6 +389,7 @@ func visit_id(id: StringName) -> StringName:
 func mark_pickup_collected(id: String) -> void:
 	if not id.is_empty() and not collected_pickup_ids.has(id):
 		collected_pickup_ids.append(id)
+		_recount_vabo()
 
 
 func is_pickup_collected(id: String) -> bool:
@@ -277,6 +415,8 @@ func create_snapshot() -> Dictionary:
 		"max_health": max_health,
 		"abilities": own_abilities,
 		"sword_equipped": sword_equipped,
+		"weapon": String(weapon),
+		"sword_skin": sword_skin,
 		"upgrades": upgrades.duplicate(),
 		"completed_persistent_ids": completed_persistent_ids.duplicate(),
 		"collected_pickup_ids": collected_pickup_ids.duplicate(),
@@ -286,6 +426,8 @@ func create_snapshot() -> Dictionary:
 		"active_checkpoint_id": active_checkpoint_id,
 		"echo_rank": echo_rank,
 		"level_clears": level_clears.duplicate(),
+		"level_stats": level_stats.duplicate(true),
+		"visit_vabo": visit_vabo,
 	}
 
 
@@ -307,6 +449,10 @@ func apply_snapshot(snapshot: Dictionary) -> void:
 				abilities[key] = true # Сохранение из времён, когда Тико бил с рождения
 
 	sword_equipped = bool(snapshot.get("sword_equipped", false))
+	var saved_weapon := StringName(str(snapshot.get("weapon", weapon)))
+	if saved_weapon in WEAPONS:
+		weapon = saved_weapon
+	sword_skin = bool(snapshot.get("sword_skin", false))
 
 	upgrades.clear()
 	var saved_upgrades: Variant = snapshot.get("upgrades", {})
@@ -355,7 +501,36 @@ func apply_snapshot(snapshot: Dictionary) -> void:
 			clears = 1 # Сохранение из времён до Эха
 		if clears > 0:
 			level_clears[level["path"]] = clampi(clears, 1, MAX_ECHO + 1)
+	_apply_level_stats(snapshot.get("level_stats", {}))
+	visit_vabo = int(snapshot.get("visit_vabo", 0))
 	vabo_changed.emit(current_vabo)
+
+
+# В старых сохранениях счёта нет, а JSON превращает целые в дробные
+func _apply_level_stats(saved: Variant) -> void:
+	level_stats.clear()
+	_placed_vabo.clear()
+	if not saved is Dictionary:
+		return
+	for path: String in saved:
+		if LEVELS.index_of(path) < 0 or not saved[path] is Dictionary:
+			continue
+		var stats := _stats_of(path)
+		for key in ["last", "last_rank"]:
+			if saved[path].has(key):
+				stats[key] = maxi(int(saved[path][key]), 0)
+		var finds: Variant = saved[path].get("finds")
+		if finds is Array:
+			for id: Variant in finds:
+				stats["finds"].append(String(id))
+		var ranks: Variant = saved[path].get("ranks")
+		if ranks is Dictionary:
+			for rank: String in ranks:
+				if ranks[rank] is Dictionary:
+					stats["ranks"][rank] = {}
+					for key in ["vabo", "total"]:
+						if ranks[rank].has(key):
+							stats["ranks"][rank][key] = maxi(int(ranks[rank][key]), 0)
 
 
 # Три прежних улучшения удара стали одним: уровень — лучший из трёх, переплата возвращается.

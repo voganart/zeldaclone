@@ -27,6 +27,9 @@ extends CanvasLayer
 @onready var sections: VBoxContainer = $Panel/Margin/Scroll/Sections
 
 const STATS_UPDATE_MSEC := 250
+const PLACES := preload("res://common/data/test_places.gd")
+const ROMAN: Array[String] = ["", "I", "II", "III", "IV"]
+const PLACE_GROUPS: Array[String] = ["debug_places_saves", "debug_places_boss", "debug_places_other"]
 const MENU_SECTIONS: Array[StringName] = [&"debug_category_levels", &"debug_category_cheats"]
 const SPAWN_COUNTS: Array[int] = [1, 3, 5]
 const TIME_SCALE_PRESETS: Array[float] = [0.1, 0.25, 0.5, 1.0, 2.0]
@@ -37,6 +40,7 @@ var _checkpoint_list: VBoxContainer
 var _god_mode_toggle: CheckBox
 var _infinite_health_toggle: CheckBox
 var _no_cooldowns_toggle: CheckBox
+var _sword_skin_toggle: CheckBox
 var _flight_speed_slider: HSlider
 var _flight_speed_label: Label
 var _time_scale_slider: HSlider
@@ -48,6 +52,12 @@ var _enemy_labels_toggle: CheckBox
 var _vision_toggle: CheckBox
 var _navigation_toggle: CheckBox
 var _collision_toggle: CheckBox
+var _level_option: OptionButton
+var _echo_option: OptionButton
+var _place_option: OptionButton
+var _hero_option: OptionButton
+var _hero_label: Label
+var _return_button: Button
 var _sections: Array[Array] = [] ## [ключ, заголовок, содержимое]
 var _next_stats_update_msec := 0
 
@@ -61,7 +71,7 @@ func _ready() -> void:
 		save_header,
 		save_content,
 		&"debug_category_save",
-		true
+		false
 	)
 	_connect_section(
 		player_header,
@@ -118,6 +128,7 @@ func set_open(value: bool) -> void:
 		vabo_spin_box.value = PlayerData.current_vabo
 		status_label.text = ""
 		_rebuild_checkpoint_list()
+		_fill_travel()
 		_sync_state()
 		_update_stats()
 		_fit_to_place(DebugTools.is_in_menu())
@@ -125,7 +136,7 @@ func set_open(value: bool) -> void:
 		_hide_reset_confirmation()
 
 
-# Из меню открывают ради переходов: лишнее прячем, список уровней сразу раскрыт
+# Из меню открывают ради переходов: лишнее прячем
 func _fit_to_place(in_menu: bool) -> void:
 	_stats_label.visible = not in_menu
 	_hotkeys_label.visible = not in_menu
@@ -284,6 +295,7 @@ func _build_extra_controls() -> void:
 		&"debug_no_cooldowns",
 		DebugTools.set_no_cooldowns
 	)
+	_sword_skin_toggle = _add_toggle(cheats, &"debug_sword_skin", PlayerData.set_sword_skin_preview)
 	_add_button(cheats, &"debug_flight_toggle", _on_flight_toggle_pressed)
 	var flight_row := _add_row(cheats)
 	_flight_speed_label = _add_value_label(flight_row, &"debug_flight_speed")
@@ -355,26 +367,131 @@ func _build_extra_controls() -> void:
 		DebugTools.set_collision_debug
 	)
 
-	var levels := _add_section(&"debug_category_levels")
-	var travel_hint := Label.new()
-	travel_hint.text = "debug_travel_hint"
-	travel_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	travel_hint.modulate = Color(1.0, 1.0, 1.0, 0.6)
-	levels.add_child(travel_hint)
-	for point: Array in DebugTools.TRAVEL_POINTS:
-		_add_button(levels, StringName(point[0]), DebugTools.visit_level.bind(point[1], point[2], point[3]))
-	_add_button(levels, &"playground_switch_time", DebugTools.toggle_day_night)
-	_add_button(levels, &"debug_open_sword_trial", DebugTools.open_sword_trial)
-	_add_button(levels, &"debug_open_ai_arena", DebugTools.open_ai_test_arena)
-	_add_button(
-		levels,
-		&"debug_back_to_level_01",
-		DebugTools.return_to_level_01
-	)
-	_add_button(levels, &"debug_open_hub", DebugTools.open_hub)
+	_build_travel()
 
 
-func _add_section(title_key: StringName) -> VBoxContainer:
+# «Куда перейти»: уровень, Эхо, место и прокачка выбираются отдельно, список мест — common/data/test_places.gd
+func _build_travel() -> void:
+	var travel := _add_section(&"debug_category_levels", true)
+	sections.move_child(travel, 1) # Выше всего: ради этого панель и открывают
+	sections.move_child(_sections.back()[1], 1)
+	_level_option = _add_option(travel, &"debug_travel_level")
+	_echo_option = _add_option(travel, &"debug_travel_echo")
+	_place_option = _add_option(travel, &"debug_travel_place")
+	_hero_option = _add_option(travel, &"debug_travel_hero")
+	_hero_label = Label.new()
+	_hero_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_hero_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hero_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
+	travel.add_child(_hero_label)
+	_add_button(travel, &"debug_travel_go", _on_travel_pressed)
+	_return_button = _add_button(travel, &"debug_return_to_game", DebugTools.return_to_my_game)
+	_add_button(travel, &"playground_switch_time", DebugTools.toggle_day_night)
+	_level_option.item_selected.connect(func(_index: int) -> void: _fill_places(0))
+	_echo_option.item_selected.connect(func(_index: int) -> void: _fill_places(_place_option.get_selected_id()))
+	for option: OptionButton in [_place_option, _hero_option]:
+		option.item_selected.connect(func(_index: int) -> void: _show_hero())
+
+
+func _add_option(parent: Control, text_key: StringName) -> OptionButton:
+	var row := _add_row(parent)
+	var label := Label.new()
+	label.text = String(text_key)
+	label.custom_minimum_size = Vector2(72, 0)
+	row.add_child(label)
+	var option := OptionButton.new()
+	option.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	option.custom_minimum_size = Vector2(0, 30)
+	option.fit_to_longest_item = false
+	option.clip_text = true
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(option)
+	return option
+
+
+# Заново при каждом открытии: язык мог смениться. Выбор остаётся прежним, в первый раз — уровень, где стоим
+func _fill_travel() -> void:
+	var level := _level_option.selected
+	if level < 0:
+		level = maxi(PLACES.LEVELS.find_custom(
+			func(item: Dictionary) -> bool: return item["path"] == get_tree().current_scene.scene_file_path), 0)
+	var echo := maxi(_echo_option.selected, 0)
+	var hero := maxi(_hero_option.selected, 0)
+	_level_option.clear()
+	for i in PLACES.LEVELS.size():
+		var title := tr(PLACES.LEVELS[i]["name"])
+		_level_option.add_item("%d. %s" % [i + 1, title] if String(PLACES.LEVELS[i]["path"]).contains("/Level_") else title)
+	_level_option.select(level)
+	_echo_option.clear()
+	for rank in PlayerData.MAX_ECHO + 1:
+		_echo_option.add_item(tr("echo_title") % ROMAN[rank] if rank > 0 else tr("debug_echo_none"))
+	_echo_option.select(echo)
+	_hero_option.clear()
+	for key: String in ["debug_hero_planned", "debug_hero_everything", "debug_hero_mine"]:
+		_hero_option.add_item(tr(key))
+	_hero_option.select(hero)
+	_return_button.visible = DebugTools.has_real_progress_aside()
+	_fill_places(_place_option.get_selected_id())
+
+
+func _fill_places(selected_id: int) -> void:
+	var level: Dictionary = PLACES.LEVELS[_level_option.selected]
+	_echo_option.disabled = not level["echo"]
+	_place_option.clear()
+	var group := -1
+	for i in level["places"].size():
+		var place: Dictionary = level["places"][i]
+		if level["echo"] and place.get("group", 0) != group:
+			group = place.get("group", 0)
+			_place_option.add_separator(tr(PLACE_GROUPS[group]))
+		var title := tr(place["name"])
+		if place.has("phase"):
+			title = tr("debug_boss_phase") % [title, place["phase"]]
+		elif group == 0:
+			title = "%d. %s" % [i + 1, title]
+		_place_option.add_item(title, i)
+		if _get_rank() < place.get("min_rank", 0):
+			_place_option.set_item_disabled(_place_option.item_count - 1, true)
+			if selected_id == i:
+				selected_id = 0
+	_place_option.select(_place_option.get_item_index(clampi(selected_id, 0, level["places"].size() - 1)))
+	_show_hero()
+
+
+func _get_rank() -> int:
+	return _echo_option.selected if PLACES.LEVELS[_level_option.selected]["echo"] else 0
+
+
+func _get_place() -> Dictionary:
+	return PLACES.LEVELS[_level_option.selected]["places"][_place_option.get_selected_id()]
+
+
+# С чем Тико там окажется
+func _show_hero() -> void:
+	var hero := _hero_option.selected as DebugTools.Hero
+	if hero == DebugTools.Hero.MINE:
+		_hero_label.text = tr("debug_hero_mine_about")
+		return
+	var level: Dictionary = PLACES.LEVELS[_level_option.selected]
+	var abilities := DebugTools.get_place_abilities(level, _get_place(), _get_rank(), hero)
+	var upgrades := DebugTools.get_place_upgrades(level, _get_place(), _get_rank(), hero)
+	var names: Array[String] = [tr("debug_hero_hearts") % (PlayerData.DEFAULT_MAX_HEALTH + upgrades.get(&"heart", 0))]
+	for ability: String in PlayerData.DEFAULT_ABILITIES:
+		if not StringName(ability) in abilities:
+			continue
+		var title := tr("debug_ability_%s" % ability)
+		for id: StringName in upgrades:
+			if String(PlayerData.UPGRADES[id].get("ability", "")) == ability:
+				title += " " + ROMAN[upgrades[id] + 1]
+		names.append(title)
+	_hero_label.text = ", ".join(names)
+
+
+func _on_travel_pressed() -> void:
+	DebugTools.go_to_place(PLACES.LEVELS[_level_option.selected], _get_place(), _get_rank(), _hero_option.selected as DebugTools.Hero)
+
+
+func _add_section(title_key: StringName, expanded := false) -> VBoxContainer:
 	var header := Button.new()
 	header.custom_minimum_size = Vector2(0, 30)
 	header.toggle_mode = true
@@ -384,7 +501,7 @@ func _add_section(title_key: StringName) -> VBoxContainer:
 	for node: Control in [header, content]:
 		sections.add_child(node)
 		sections.move_child(node, status_label.get_index())
-	_connect_section(header, content, title_key, false)
+	_connect_section(header, content, title_key, expanded)
 	return content
 
 
@@ -458,6 +575,7 @@ func _sync_state() -> void:
 	_god_mode_toggle.set_pressed_no_signal(DebugTools.god_mode)
 	_infinite_health_toggle.set_pressed_no_signal(DebugTools.infinite_health)
 	_no_cooldowns_toggle.set_pressed_no_signal(DebugTools.no_cooldowns)
+	_sword_skin_toggle.set_pressed_no_signal(PlayerData.sword_skin_preview)
 	_freeze_ai_toggle.set_pressed_no_signal(DebugTools.enemy_ai_frozen)
 	_enemy_labels_toggle.set_pressed_no_signal(DebugTools.enemy_debug_labels)
 	_vision_toggle.set_pressed_no_signal(DebugTools.enemy_vision_debug)
@@ -493,7 +611,8 @@ func _rebuild_checkpoint_list() -> void:
 			_on_teleport_to_node_pressed.bind(checkpoint)
 		)
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		button.text = tr("debug_teleport_to") % checkpoint_id
+		var place := PLACES.find_checkpoint(get_tree().current_scene.scene_file_path, checkpoint_id)
+		button.text = tr("debug_teleport_to") % checkpoint_id if place.is_empty() else "%d. %s" % [place[0], tr(place[1])]
 
 
 func _on_save_now_pressed() -> void:

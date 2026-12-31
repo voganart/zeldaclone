@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/boss/titan/titan.gd" id="1"]
+[ext_resource type="Script" path="res://entities/enemies/boss/titan/titan_view.gd" id="2"]
+[ext_resource type="Script" path="res://entities/enemies/boss/titan/titan_part.gd" id="3"]
+[ext_resource type="Resource" path="res://entities/enemies/boss/titan/titan_phases/phase_1.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/enemies/boss/titan/titan_phases/phase_2.tres" id="p2"]
+[ext_resource type="Resource" path="res://entities/enemies/boss/titan/titan_phases/phase_3.tres" id="p3"]
+[ext_resource type="PackedScene" path="res://ui/health_component/HealthComponent.tscn" id="hp"]
+[ext_resource type="PackedScene" path="res://entities/enemies/boss/boss_health_bar.tscn" id="bar"]
+[ext_resource type="Shader" path="res://entities/enemies/windhive/queen_marker.gdshader" id="marker"]
+
+[sub_resource type="CylinderShape3D" id="Wide"]
+height = 6.0
+radius = 3.4
+
+[sub_resource type="CylinderShape3D" id="Narrow"]
+height = 6.0
+radius = 1.8
+
+[sub_resource type="SphereShape3D" id="Chest"]
+radius = 1.5
+
+[sub_resource type="BoxShape3D" id="Fist"]
+size = Vector3(2.1, 1.8, 2.1)
+
+[sub_resource type="ShaderMaterial" id="MarkerMat"]
+render_priority = 5
+shader = ExtResource("marker")
+
+[sub_resource type="PlaneMesh" id="MarkerMesh"]
+size = Vector2(1, 1)
+
+[node name="Titan" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1")
+phases = Array[Resource]([ExtResource("p1"), ExtResource("p2"), ExtResource("p3")])
+
+[node name="Components" type="Node" parent="."]
+
+[node name="HealthComponent" parent="Components" instance=ExtResource("hp")]
+
+[node name="View" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Wide" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("Wide")
+
+[node name="Narrow" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("Narrow")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3.2)
+shape = SubResource("Chest")
+disabled = true
+
+[node name="Fist" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3")
+
+[node name="Shape" type="CollisionShape3D" parent="Fist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Fist")
+disabled = true
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("MarkerMat")
+cast_shadow = 0
+mesh = SubResource("MarkerMesh")
+
+[node name="BossHealthBar" parent="." instance=ExtResource("bar")]
+name_key = &"boss_titan"
+fallback_name = "Расплавленный Титан"

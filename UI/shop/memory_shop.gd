@@ -17,17 +17,43 @@ const GOODS: Dictionary[StringName, Dictionary] = {
 	&"roll": {"icon": preload("res://assets/ui/shop/roll.png"), "unit": ""},
 	&"slam": {"icon": preload("res://assets/ui/shop/slam_damage.png"), "unit": ""},
 	&"dash_distance": {"icon": preload("res://assets/ui/shop/dash_distance.png"), "unit": "shop_unit_meters"},
+	&"plunge": {"icon": preload("res://assets/ui/shop/air_sword.png"), "unit": ""},
 }
-## Удар о землю растёт ступенями: вид каждой и что меняется
-const SLAM_STAGES: Array[Texture2D] = [
-	preload("res://assets/ui/shop/slam_stage_1.png"),
-	preload("res://assets/ui/shop/slam_stage_2.png"),
-	preload("res://assets/ui/shop/slam_stage_3.png"),
-]
-const SLAM_PARTS: Dictionary[StringName, Dictionary] = {
-	&"slam_radius": {"icon": preload("res://assets/ui/shop/slam_radius.png"), "unit": "shop_unit_meters"},
-	&"slam_damage": {"icon": preload("res://assets/ui/shop/slam_damage.png"), "unit": ""},
-	&"slam_cooldown": {"icon": preload("res://assets/ui/shop/slam_cooldown.png"), "unit": "shop_unit_seconds"},
+## Способности растут ступенями: вид каждой и что меняется
+const STAGES: Dictionary[StringName, Array] = {
+	&"slam": [
+		preload("res://assets/ui/shop/slam_stage_1.png"),
+		preload("res://assets/ui/shop/slam_stage_2.png"),
+		preload("res://assets/ui/shop/slam_stage_3.png"),
+	],
+	&"dash_distance": [
+		preload("res://assets/ui/shop/dash_stage_1.png"),
+		preload("res://assets/ui/shop/dash_stage_2.png"),
+		preload("res://assets/ui/shop/dash_stage_3.png"),
+	],
+	&"plunge": [
+		preload("res://assets/ui/shop/plunge_stage_1.png"),
+		preload("res://assets/ui/shop/plunge_stage_2.png"),
+		preload("res://assets/ui/shop/plunge_stage_3.png"),
+	],
+}
+const BOUGHT_WHOLE: Array[StringName] = [&"plunge"] ## Первую ступень тоже покупают, остальным её даёт само умение
+const PARTS: Dictionary[StringName, Dictionary] = {
+	&"slam": {
+		&"slam_radius": {"icon": preload("res://assets/ui/shop/slam_radius.png"), "unit": "shop_unit_meters"},
+		&"slam_damage": {"icon": preload("res://assets/ui/shop/slam_damage.png"), "unit": ""},
+		&"slam_cooldown": {"icon": preload("res://assets/ui/shop/slam_cooldown.png"), "unit": "shop_unit_seconds"},
+	},
+	&"dash_distance": {
+		&"dash_distance": {"icon": preload("res://assets/ui/shop/dash_distance.png"), "unit": "shop_unit_meters"},
+		&"dash_charges": {"icon": preload("res://assets/ui/diary/air_dash.png"), "unit": "shop_unit_times"},
+		&"dash_cooldown": {"icon": preload("res://assets/ui/shop/slam_cooldown.png"), "unit": "shop_unit_seconds"},
+	},
+	&"plunge": {
+		&"plunge_damage": {"icon": preload("res://assets/ui/shop/air_sword.png"), "unit": ""},
+		&"plunge_reach": {"icon": preload("res://assets/ui/shop/slam_radius.png"), "unit": "shop_unit_meters"},
+		&"plunge_cooldown": {"icon": preload("res://assets/ui/shop/slam_cooldown.png"), "unit": "shop_unit_seconds"},
+	},
 }
 const DOT := preload("res://assets/ui/shop/dot.png")
 const DOT_EMPTY := preload("res://assets/ui/shop/dot_empty.png")
@@ -47,8 +73,9 @@ var _bought := false
 var _closing := false
 var _icon_tween: Tween
 var _speech_tween: Tween
-var _stages: HBoxContainer
-var _parts: HBoxContainer
+var _opens: Label
+var _stages: Dictionary[StringName, HBoxContainer] = {}
+var _parts: Dictionary[StringName, HBoxContainer] = {}
 
 @onready var _root: Control = $Root
 @onready var _center: Control = $Root/Center
@@ -67,7 +94,14 @@ var _parts: HBoxContainer
 func _ready() -> void:
 	visible = false
 	_build_list()
-	_build_slam_page()
+	for id in STAGES:
+		_build_stage_page(id)
+	_opens = _make_label("", 30)
+	_opens.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_opens.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_opens.position = Vector2(1020, 686)
+	_opens.size = Vector2(740, 44)
+	_center.add_child(_opens)
 	for button: Button in [_btn_buy, _btn_close]:
 		button.add_to_group(AudioManager.GROUP_OWN_SOUND)
 	_btn_buy.pressed.connect(_buy)
@@ -188,8 +222,8 @@ func _pop_icon() -> void:
 	if _icon_tween:
 		_icon_tween.kill()
 	var picture: TextureRect = _icon
-	if _selected == &"slam":
-		picture = _stages.get_child(PlayerData.get_upgrade_level(&"slam")).get_child(0)
+	if STAGES.has(_selected):
+		picture = _stages[_selected].get_child(_get_stage(_selected)).get_child(0)
 		picture.pivot_offset = picture.size * 0.5
 	picture.scale = Vector2.ONE * 1.25
 	_icon_tween = create_tween()
@@ -224,7 +258,7 @@ func _build_list() -> void:
 		texts.add_theme_constant_override("separation", -8)
 		line.add_child(texts)
 		texts.add_child(_make_label("shop_%s" % id, 42))
-		var hint := _make_label("shop_%s_short" % id, 29)
+		var hint := _make_label("shop_%s_short" % id, 27)
 		hint.modulate.a = 0.75
 		texts.add_child(hint)
 
@@ -257,33 +291,35 @@ func _build_list() -> void:
 
 
 # Вместо большой картинки — три ступени, вместо одного «сейчас → станет» — три значения
-func _build_slam_page() -> void:
-	_stages = HBoxContainer.new()
-	_stages.alignment = BoxContainer.ALIGNMENT_CENTER
-	_stages.add_theme_constant_override("separation", 30)
-	_stages.position = Vector2(1020, 160)
-	_stages.size = Vector2(740, 216)
-	_center.add_child(_stages)
-	for i in SLAM_STAGES.size():
+func _build_stage_page(id: StringName) -> void:
+	var stages := HBoxContainer.new()
+	stages.alignment = BoxContainer.ALIGNMENT_CENTER
+	stages.add_theme_constant_override("separation", 30)
+	stages.position = Vector2(1020, 160)
+	stages.size = Vector2(740, 216)
+	_center.add_child(stages)
+	_stages[id] = stages
+	for i in STAGES[id].size():
 		var stage := VBoxContainer.new()
 		stage.add_theme_constant_override("separation", -14)
-		stage.add_child(_make_picture(SLAM_STAGES[i], Vector2(170, 170)))
+		stage.add_child(_make_picture(STAGES[id][i], Vector2(170, 170)))
 		var number := _make_label("I".repeat(i + 1), 42)
 		number.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stage.add_child(number)
-		_stages.add_child(stage)
+		stages.add_child(stage)
 
-	_parts = HBoxContainer.new()
-	_parts.alignment = BoxContainer.ALIGNMENT_CENTER
-	_parts.add_theme_constant_override("separation", 26)
-	_parts.position = _change.position
-	_parts.size = _change.size
-	_center.add_child(_parts)
-	for part in SLAM_PARTS:
+	var parts := HBoxContainer.new()
+	parts.alignment = BoxContainer.ALIGNMENT_CENTER
+	parts.add_theme_constant_override("separation", 26)
+	parts.position = _change.position
+	parts.size = _change.size
+	_center.add_child(parts)
+	_parts[id] = parts
+	for part in PARTS[id]:
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 8)
-		cell.add_child(_make_picture(SLAM_PARTS[part]["icon"], Vector2(60, 60)))
+		cell.add_child(_make_picture(PARTS[id][part]["icon"], Vector2(60, 60)))
 		var texts := VBoxContainer.new()
 		texts.alignment = BoxContainer.ALIGNMENT_CENTER
 		texts.add_theme_constant_override("separation", -10)
@@ -293,23 +329,29 @@ func _build_slam_page() -> void:
 			label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			texts.add_child(label)
 		texts.get_child(0).modulate.a = 0.75
-		_parts.add_child(cell)
+		parts.add_child(cell)
+
+
+# Номер ступени, которая уже есть; -1 — ни одной
+func _get_stage(id: StringName) -> int:
+	return PlayerData.get_upgrade_level(id) - int(id in BOUGHT_WHOLE)
 
 
 # Имеющиеся ступени подписаны чернилами, следующая красным, дальняя бледная
-func _refresh_slam_page(level: int, maxed: bool) -> void:
-	for i in _stages.get_child_count():
-		var stage := _stages.get_child(i)
-		stage.modulate.a = 1.0 if i <= level + 1 else FADED
-		stage.get_child(1).add_theme_color_override("font_color", COLOR_RED if i == level + 1 else COLOR_INK)
-	for i in SLAM_PARTS.size():
-		var part: StringName = SLAM_PARTS.keys()[i]
-		var texts := _parts.get_child(i).get_child(1)
-		var unit: String = SLAM_PARTS[part]["unit"]
-		texts.get_child(0).visible = not maxed
-		texts.get_child(0).text = _format(_player.get_upgrade_value(&"slam", level, part), unit) + " →"
+func _refresh_stage_page(id: StringName, level: int, maxed: bool) -> void:
+	var own := _get_stage(id)
+	for i in _stages[id].get_child_count():
+		var stage := _stages[id].get_child(i)
+		stage.modulate.a = 1.0 if i <= own + 1 else FADED
+		stage.get_child(1).add_theme_color_override("font_color", COLOR_RED if i == own + 1 else COLOR_INK)
+	for i in PARTS[id].size():
+		var part: StringName = PARTS[id].keys()[i]
+		var texts := _parts[id].get_child(i).get_child(1)
+		var unit: String = PARTS[id][part]["unit"]
+		texts.get_child(0).visible = not maxed and own >= 0
+		texts.get_child(0).text = _format(_player.get_upgrade_value(id, level, part), unit) + " →"
 		var next: Label = texts.get_child(1)
-		next.text = _format(_player.get_upgrade_value(&"slam", level if maxed else level + 1, part), unit)
+		next.text = _format(_player.get_upgrade_value(id, level if maxed else level + 1, part), unit)
 		next.add_theme_color_override("font_color", COLOR_INK if maxed else COLOR_RED)
 
 
@@ -328,6 +370,8 @@ func _make_label(text: String, font_size: int) -> Label:
 	label.theme_type_variation = &"PaperLabel"
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
+	if font_size >= 38: # Крупное — заголовок
+		label.add_theme_font_override("font", preload("res://assets/_master/heading_font.tres"))
 	return label
 
 
@@ -367,13 +411,14 @@ func _refresh_item() -> void:
 	_icon.modulate.a = FADED if locked else 1.0
 	_name.text = "shop_%s" % id
 	_about.text = "shop_%s_about" % id
-	var is_slam := id == &"slam"
-	_icon.visible = not is_slam
-	_change.visible = not is_slam
-	_stages.visible = is_slam
-	_parts.visible = is_slam
-	if is_slam:
-		_refresh_slam_page(level, maxed)
+	var staged := STAGES.has(id)
+	_icon.visible = not staged
+	_change.visible = not staged
+	for page in STAGES:
+		_stages[page].visible = page == id
+		_parts[page].visible = page == id
+	if staged:
+		_refresh_stage_page(id, level, maxed)
 	else:
 		var unit: String = GOODS[id]["unit"]
 		_change.get_node("Now/Value").text = _format(_player.get_upgrade_value(id, level), unit)
@@ -381,6 +426,8 @@ func _refresh_item() -> void:
 		_change.get_node("Next").visible = not maxed
 		if not maxed:
 			_change.get_node("Next/Value").text = _format(_player.get_upgrade_value(id, level + 1), unit)
+
+	_opens.text = "" if maxed or locked else _get_opened_place(id, level + 1)
 
 	var needs := PlayerData.get_upgrade_needs(id)
 	_status.visible = maxed or locked or needs > 0 or not affordable
@@ -394,6 +441,15 @@ func _refresh_item() -> void:
 	else:
 		_status.text = tr("shop_missing") % (PlayerData.get_upgrade_price(id) - PlayerData.current_vabo)
 	_btn_buy.modulate.a = FADED if _status.visible else 1.0
+
+
+# Какое место просит эту ступень первым
+func _get_opened_place(id: StringName, level: int) -> String:
+	for rank in range(1, PlayerData.MAX_ECHO + 1):
+		for place: Dictionary in PlayerData.LEVELS.LEVELS:
+			if place["needs"][rank].get(id, 0) == level:
+				return tr("shop_opens") % [tr(place["name"]), tr("echo_title") % "I".repeat(rank)]
+	return ""
 
 
 func _format(value: float, unit: String) -> String:

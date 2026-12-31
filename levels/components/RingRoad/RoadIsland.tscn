@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/components/RingRoad/road_island.gd" id="s"]
+[ext_resource type="ArrayMesh" path="res://levels/components/RingRoad/road_island.obj" id="m"]
+[ext_resource type="Material" path="res://levels/components/RingRoad/Mat_road_stone.tres" id="stone"]
+
+[node name="RoadIsland" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("s")
+mesh = ExtResource("m")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("stone")
+mesh = ExtResource("m")
+
+[node name="Shape" type="CollisionShape3D" parent="."]

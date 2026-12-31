@@ -33,6 +33,10 @@ const ABILITIES: Dictionary[StringName, Dictionary] = {
 		"icon": preload("res://assets/ui/diary/air_dash.png"),
 		"keys": ["jump", "jump", "run"],
 	},
+	&"glide": {
+		"icon": preload("res://assets/ui/diary/glide.png"),
+		"keys": ["jump"],
+	},
 	&"3_hit_combo": {
 		"icon": preload("res://assets/ui/diary/fists.png"),
 		"keys": ["first_attack", "first_attack", "first_attack"],
@@ -43,6 +47,14 @@ const ABILITIES: Dictionary[StringName, Dictionary] = {
 	},
 	&"sword": {
 		"icon": preload("res://assets/ui/diary/sword.png"),
+		"keys": ["swap_weapon", "first_attack"],
+	},
+	&"hammer": {
+		"icon": preload("res://assets/ui/diary/hammer.png"),
+		"keys": ["swap_weapon", "first_attack"],
+	},
+	&"yarn": {
+		"icon": preload("res://assets/ui/diary/yarn.png"),
 		"keys": ["swap_weapon", "first_attack"],
 	},
 }
@@ -150,12 +162,18 @@ func _is_used(ability: StringName) -> bool:
 			return player.ground_slam_ability.is_slamming
 		&"air_dash":
 			return player.air_dash_ability.is_dashing
+		&"glide":
+			return player.glide_ability.is_gliding
 		&"3_hit_combo":
 			return player.combat_component.combo_count >= 3
 		&"lantern":
 			return player.lantern.is_lit
 		&"sword":
 			return player.is_attacking and player.sword.is_equipped()
+		&"hammer":
+			return player.is_attacking and player.hammer.is_equipped()
+		&"yarn":
+			return PlayerData.held_weapon() == &"yarn" and Input.is_action_just_pressed("first_attack")
 	return false
 
 

@@ -112,7 +112,7 @@ func _ready() -> void:
 	body.setup(self)
 	body.foot_landed.connect(_on_foot_landed)
 	shield.setup(body_mesh)
-	phase = start_phase
+	phase = maxi(start_phase, DebugTools.boss_phase)
 	health_component.max_health = _health_after(0) * GameSettings.enemy_health_factor() * (1.0 + PlayerData.echo_rank * health_per_echo)
 	health_component.current_health = health_component.max_health * health_share_after(phase - 1)
 	_fill_effect_pool()

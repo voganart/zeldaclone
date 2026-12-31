@@ -1,0 +1,2093 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_01.gd" id="level"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay/DebugOverlay.tscn" id="67_h2kpe"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="68_v7o4x"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="74_wbh4p"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="75_s6shr"]
+[ext_resource type="Script" path="res://vfx/camera_shaker/camera_shaker.gd" id="78_qpll7"]
+[ext_resource type="Script" path="res://common/components/camera_input.gd" id="79_b8b25"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="r35"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="76_c05ka"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="77_1fyrp"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_04/sea.gd" id="k0"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/arc.gd" id="k1"]
+[ext_resource type="PackedScene" path="res://entities/interactive/AutosaveZone/AutosaveZone.tscn" id="k2"]
+[ext_resource type="PackedScene" path="res://levels/components/Blockout/Block.tscn" id="k3"]
+[ext_resource type="PackedScene" path="res://entities/PickupItems/VaboPickup/VaboPickup.tscn" id="k4"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/bush.gd" id="k5"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/gaze_zone.gd" id="k6"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Find/Find.tscn" id="k7"]
+[ext_resource type="PackedScene" path="res://entities/traps/NoiseShroom/NoiseShroom.tscn" id="k8"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_gogo_runt.tscn" id="k9"]
+[ext_resource type="PackedScene" path="res://entities/interactive/Chest_1/Chest_1.tscn" id="k10"]
+[ext_resource type="PackedScene" path="res://entities/interactive/MemoryNode/MemoryNode.tscn" id="k11"]
+[ext_resource type="PackedScene" path="res://entities/interactive/WoodenCrate/WoodenCrate.tscn" id="k12"]
+[ext_resource type="PackedScene" path="res://entities/traps/HazardPool/HazardPool.tscn" id="k13"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/trial.gd" id="k14"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy.tscn" id="k15"]
+[ext_resource type="PackedScene" path="res://entities/enemies/windhive/enemy_acorn.tscn" id="k16"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/bell.gd" id="k17"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_shmyakalaec.tscn" id="k18"]
+[ext_resource type="PackedScene" path="res://entities/enemies/garden/enemy_armored_gogolaec.tscn" id="k19"]
+[ext_resource type="PackedScene" path="res://entities/traps/SpikePlate/SpikePlate.tscn" id="k20"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/old_mushroom.gd" id="k21"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/gaze.gd" id="k22"]
+[ext_resource type="PackedScene" path="res://entities/interactive/LevelExit/LevelExit.tscn" id="k23"]
+[ext_resource type="Script" path="res://levels/components/Blockout/common710/mover.gd" id="k24"]
+[ext_resource type="Script" path="res://levels/components/Blockout/level_06/sleepers.gd" id="k25"]
+[ext_resource type="Script" path="res://levels/components/Windhive/occlusion_cut.gd" id="k26"]
+
+[sub_resource type="Resource" id="Resource_wnpoo"]
+script = ExtResource("76_c05ka")
+
+[sub_resource type="Resource" id="Resource_amyr0"]
+script = ExtResource("77_1fyrp")
+amplitude = 0.0
+frequency = 5.0
+randomize_noise_seed = 1
+positional_noise = true
+metadata/_custom_type_script = "uid://cuffvge5ad4aa"
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.1137, 0.1373, 0.3137, 1)
+sky_horizon_color = Color(0.498, 0.5255, 0.7843, 1)
+ground_bottom_color = Color(0.1137, 0.1373, 0.3137, 1)
+ground_horizon_color = Color(0.498, 0.5255, 0.7843, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="look"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.6392, 0.6588, 0.8627, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.4275, 0.4706, 0.7216, 1)
+fog_density = 0.0025
+fog_sky_affect = 0.0
+
+[node name="Level_06_MushroomForest" type="Node3D" node_paths=PackedStringArray("player_start", "phantom_camera", "hud")]
+script = ExtResource("level")
+player_scene = ExtResource("r35")
+player_start = NodePath("PlayerStart")
+phantom_camera = NodePath("PhantomCamera3D")
+hud = NodePath("PlayerHUD")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0.1, 1)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("look")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368687, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 20, 0)
+light_color = Color(0.7843, 0.8157, 1, 1)
+light_energy = 0.6
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="OcclusionCut" type="Node" parent="."]
+script = ExtResource("k26")
+whole_level = true
+
+[node name="Road" type="Node3D" parent="."]
+
+[node name="Saves" type="Node3D" parent="."]
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Vabo" type="Node3D" parent="."]
+
+[node name="Cover" type="Node3D" parent="."]
+
+[node name="Finds" type="Node3D" parent="."]
+
+[node name="Shrooms" type="Node3D" parent="."]
+
+[node name="Side1_Stump" type="Node3D" parent="."]
+
+[node name="Caps" type="Node3D" parent="."]
+
+[node name="LogPlace" type="Node3D" parent="."]
+
+[node name="Side2_Pond" type="Node3D" parent="."]
+
+[node name="Trial" type="Node3D" parent="."]
+
+[node name="BellPass" type="Node3D" parent="."]
+
+[node name="Traps" type="Node3D" parent="."]
+
+[node name="Summit" type="Node3D" parent="."]
+
+[node name="Phase1" type="Node3D" parent="."]
+
+[node name="Phase2" type="Node3D" parent="."]
+
+[node name="Phase3" type="Node3D" parent="."]
+
+[node name="WayOut" type="Node3D" parent="."]
+
+[node name="Sleepers" type="Node3D" parent="."]
+script = ExtResource("k25")
+
+[node name="Mist" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -30, -68)
+script = ExtResource("k0")
+size = Vector2(420, 420)
+color = Color(0.3098, 0.3529, 0.6118, 1)
+glow = 0.3
+
+[node name="Edge" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, 0, 0, -68)
+script = ExtResource("k1")
+inner = 62.5
+outer = 73.5
+sweep = 37.0
+rise = 0
+color = Color(0.4353, 0.6824, 0.5882, 1)
+thick = 2.0
+
+[node name="EdgeRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 0, -2, -68)
+script = ExtResource("k1")
+inner = 64.7
+outer = 71.3
+sweep = 33.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Glade" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 0, 0.8, -68)
+script = ExtResource("k1")
+inner = 62.5
+outer = 73.5
+sweep = 48.0
+rise = 0.0
+color = Color(0.498, 0.5608, 0.7529, 1)
+thick = 2.0
+
+[node name="GladeRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.898794, 0, 0.438371, 0, 1, 0, -0.438371, 0, 0.898794, 0, -1.2, -68)
+script = ExtResource("k1")
+inner = 64.7
+outer = 71.3
+sweep = 44.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Sleepers" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.233445, 0, 0.97237, 0, 1, 0, -0.97237, 0, 0.233445, 0, 1.8, -68)
+script = ExtResource("k1")
+inner = 62.5
+outer = 73.5
+sweep = 41.5
+rise = 0.0
+color = Color(0.4353, 0.6824, 0.5882, 1)
+thick = 2.0
+
+[node name="SleepersRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.199368, 0, 0.979925, 0, 1, 0, -0.979925, 0, 0.199368, 0, -0.2, -68)
+script = ExtResource("k1")
+inner = 64.7
+outer = 71.3
+sweep = 37.5
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Log" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.891007, 0, 0.45399, 0, 1, 0, -0.45399, 0, -0.891007, 0, 5, -68)
+script = ExtResource("k1")
+inner = 62.5
+outer = 73.5
+sweep = 37.0
+rise = 0.0
+color = Color(0.4353, 0.6824, 0.5882, 1)
+thick = 2.0
+
+[node name="LogRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, -0.906308, 0, 3, -68)
+script = ExtResource("k1")
+inner = 64.7
+outer = 71.3
+sweep = 33.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Thicket" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.97437, 0, -0.224951, 0, 1, 0, 0.224951, 0, -0.97437, 0, 5.6, -68)
+script = ExtResource("k1")
+inner = 62.5
+outer = 73.5
+sweep = 53.0
+rise = 0.0
+color = Color(0.498, 0.5608, 0.7529, 1)
+thick = 2.0
+
+[node name="ThicketRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, -0.965926, 0, 3.6, -68)
+script = ExtResource("k1")
+inner = 64.7
+outer = 71.3
+sweep = 49.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Bell" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, -0.34202, 0, 6.4, -68)
+script = ExtResource("k1")
+inner = 62.5
+outer = 73.5
+sweep = 46.0
+rise = 0.0
+color = Color(0.498, 0.5608, 0.7529, 1)
+thick = 2.0
+
+[node name="BellRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, -0.309017, 0, 4.4, -68)
+script = ExtResource("k1")
+inner = 64.7
+outer = 71.3
+sweep = 42.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Bend" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.48481, 0, -0.87462, 0, 1, 0, 0.87462, 0, 0.48481, 0, 6.8, -68)
+script = ExtResource("k1")
+inner = 62.5
+outer = 73.5
+sweep = 25.0
+rise = 0.0
+color = Color(0.4353, 0.6824, 0.5882, 1)
+thick = 2.0
+
+[node name="BendRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.515038, 0, -0.857167, 0, 1, 0, 0.857167, 0, 0.515038, 0, 4.8, -68)
+script = ExtResource("k1")
+inner = 64.7
+outer = 71.3
+sweep = 21.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Doze" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 0, 8.6, -68)
+script = ExtResource("k1")
+inner = 35.5
+outer = 44.5
+sweep = 37.0
+rise = 0.0
+color = Color(0.4353, 0.6824, 0.5882, 1)
+thick = 2.0
+
+[node name="DozeRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.920505, 0, -0.390731, 0, 1, 0, 0.390731, 0, 0.920505, 0, 6.6, -68)
+script = ExtResource("k1")
+inner = 37.3
+outer = 42.7
+sweep = 33.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="RunUp" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 0, 8.6, -68)
+script = ExtResource("k1")
+inner = 35.5
+outer = 44.5
+sweep = 10.0
+rise = 1.0
+color = Color(0.4353, 0.6824, 0.5882, 1)
+thick = 2.0
+
+[node name="RunUpRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, 0, 6.6, -68)
+script = ExtResource("k1")
+inner = 37.3
+outer = 42.7
+sweep = 6.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Run" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, 0, 9.6, -68)
+script = ExtResource("k1")
+inner = 35.5
+outer = 44.5
+sweep = 64.0
+rise = 0.0
+color = Color(0.498, 0.5608, 0.7529, 1)
+thick = 2.0
+
+[node name="RunRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 0, 7.6, -68)
+script = ExtResource("k1")
+inner = 37.3
+outer = 42.7
+sweep = 60.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Mix" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.241922, 0, 0.970296, 0, 1, 0, -0.970296, 0, -0.241922, 0, 11.4, -68)
+script = ExtResource("k1")
+inner = 35.5
+outer = 44.5
+sweep = 52.0
+rise = 0.0
+color = Color(0.498, 0.5608, 0.7529, 1)
+thick = 2.0
+
+[node name="MixRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.275637, 0, 0.961262, 0, 1, 0, -0.961262, 0, -0.275637, 0, 9.4, -68)
+script = ExtResource("k1")
+inner = 37.3
+outer = 42.7
+sweep = 48.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="MixUp" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, -0.913545, 0, 11.4, -68)
+script = ExtResource("k1")
+inner = 35.5
+outer = 44.5
+sweep = 12.0
+rise = 1.0
+color = Color(0.498, 0.5608, 0.7529, 1)
+thick = 2.0
+
+[node name="MixUpRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, -0.927184, 0, 9.4, -68)
+script = ExtResource("k1")
+inner = 37.3
+outer = 42.7
+sweep = 8.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Last" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, -0.978148, 0, 12.4, -68)
+script = ExtResource("k1")
+inner = 35.5
+outer = 44.5
+sweep = 68.0
+rise = 0.0
+color = Color(0.4353, 0.6824, 0.5882, 1)
+thick = 2.0
+
+[node name="LastRoot" type="StaticBody3D" parent="Road"]
+transform = Transform3D(-0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, -0.984808, 0, 10.4, -68)
+script = ExtResource("k1")
+inner = 37.3
+outer = 42.7
+sweep = 64.0
+color = Color(0.302, 0.3216, 0.502, 1)
+thick = 5.0
+walk = false
+
+[node name="Note1" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.168, 4.5, -3.8)
+billboard = 1
+modulate = Color(1, 0.8784, 0.4784, 1)
+text = "Здесь: ролик. Гриб спит посреди леса,\nсвет ползёт там, куда он смотрит"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="SaveEdge" parent="Saves" instance=ExtResource("k2")]
+transform = Transform3D(-0.139173, 0, 0.990268, 0, 1, 0, -0.990268, 0, -0.139173, 9.464, 0, -0.662)
+checkpoint_id = &"level_06_edge"
+
+[node name="Mushroom1Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.242, 6, 1.429)
+size = Vector3(2.04, 6, 2.04)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom1Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.242, 6.9, 1.429)
+size = Vector3(6, 0.9, 6)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Mushroom2Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.622, 3.5, -4.666)
+size = Vector3(1.36, 3.5, 1.36)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom2Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.622, 4.4, -4.666)
+size = Vector3(4, 0.9, 4)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Mushroom3Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.531, 5, 1.16)
+size = Vector3(1.564, 5, 1.564)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom3Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.531, 5.9, 1.16)
+size = Vector3(4.6, 0.9, 4.6)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Vabo1" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.927, 0.6, -0.259)
+
+[node name="Vabo2" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.138, 0.6, -1.486)
+
+[node name="Vabo3" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.139, 0.6, -3.705)
+
+[node name="Rock1" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 34.25, 3.2, -8.677)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock2" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.777146, 0, 0.62932, 0, 1, 0, -0.62932, 0, 0.777146, 41.535, 3.2, -16.708)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock3" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.67559, 0, 0.737277, 0, 1, 0, -0.737277, 0, 0.67559, 51.609, 3.2, -20.709)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock4" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.559193, 0, 0.829038, 0, 1, 0, -0.829038, 0, 0.559193, 55.131, 3.2, -30.814)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock5" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, 62.535, 3.2, -38.839)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Bush1" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40.441, 0.8, -9.157)
+script = ExtResource("k5")
+
+[node name="Bush2" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 51.221, 0.8, -27.982)
+script = ExtResource("k5")
+
+[node name="Bush3" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 62.098, 0.8, -33.579)
+script = ExtResource("k5")
+
+[node name="Zone1" type="Node3D" parent="."]
+transform = Transform3D(0.669131, 0, 0.743145, 0, 1, 0, -0.743145, 0, 0.669131, 50.534, 0.8, -22.499)
+script = ExtResource("k6")
+size = Vector3(57.3162, 18, 15)
+
+[node name="Stop0" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.722, 0, -3.4424)
+
+[node name="Stop1" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6579, 0, 0.959519)
+
+[node name="Stop2" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.88318, 0, 1.82937)
+
+[node name="Stop3" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.60385, 0, -2.16052)
+
+[node name="Stop4" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.554, 0, 0.470305)
+
+[node name="Stop5" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.9149, 0, -5.04078)
+
+[node name="Stop6" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.7224, 0, -3.44221)
+
+[node name="Stop7" type="Marker3D" parent="Zone1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Vabo4" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 35.25, 1.4, -6.945)
+
+[node name="Vabo5" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42.794, 1.4, -15.154)
+
+[node name="Vabo6" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 53.084, 1.4, -19.358)
+
+[node name="Vabo7" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 56.789, 1.4, -29.695)
+
+[node name="Vabo8" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 64.348, 1.4, -37.994)
+
+[node name="FindBasket" parent="Finds" instance=ExtResource("k7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67.44, 1.2, -42.785)
+find_id = &"find_mushroom_basket"
+
+[node name="SaveSleepers" parent="Saves" instance=ExtResource("k2")]
+transform = Transform3D(-0.981627, 0, 0.190809, 0, 1, 0, -0.190809, 0, -0.981627, 66.751, 1.8, -55.025)
+checkpoint_id = &"level_06_sleepers"
+
+[node name="Shroom1" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 64.644, 1.8, -61.206)
+radius = 11.0
+
+[node name="Shroom2" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 68.821, 1.8, -60.767)
+radius = 11.0
+
+[node name="Shroom3" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 71.556, 1.8, -65.501)
+radius = 11.0
+
+[node name="Shroom4" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 66.99, 1.8, -66.831)
+radius = 11.0
+
+[node name="Shroom5" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 69.505, 1.8, -71.643)
+radius = 11.0
+
+[node name="Shroom6" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 64.243, 1.8, -72.492)
+radius = 11.0
+
+[node name="Shroom7" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 66.744, 1.8, -77.38)
+radius = 11.0
+
+[node name="Shroom8" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 70.521, 1.8, -79.169)
+radius = 11.0
+
+[node name="Shroom9" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 63.334, 1.8, -82.622)
+radius = 11.0
+
+[node name="Shroom10" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67.339, 1.8, -84.789)
+radius = 11.0
+
+[node name="Shroom11" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 63.911, 1.8, -88.766)
+radius = 11.0
+
+[node name="Shroom12" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67.888, 1.8, -91.376)
+radius = 11.0
+
+[node name="Shroom13" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 59.649, 1.8, -93.319)
+radius = 11.0
+
+[node name="Shroom14" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 63.883, 1.8, -95.117)
+radius = 11.0
+
+[node name="Runt1" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(0.121869, 0, -0.992546, 0, 1, 0, 0.992546, 0, 0.121869, 63.79, 1.9, -69.113)
+
+[node name="Runt2" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(0.669131, 0, -0.743145, 0, 1, 0, 0.743145, 0, 0.669131, 68.821, 1.9, -75.233)
+
+[node name="Runt3" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(0.97437, 0, -0.224951, 0, 1, 0, 0.224951, 0, 0.97437, 62.824, 1.9, -80.212)
+
+[node name="Runt4" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(0.87462, 0, 0.48481, 0, 1, 0, -0.48481, 0, 0.87462, 66.941, 1.9, -88.466)
+
+[node name="Mushroom4Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 63.645, 6.2, -63.55)
+size = Vector3(1.36, 4.4, 1.36)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom4Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 63.645, 7.1, -63.55)
+size = Vector3(4, 0.9, 4)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Mushroom5Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 64.533, 7.2, -99.475)
+size = Vector3(1.564, 5.4, 1.564)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom5Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 64.533, 8.1, -99.475)
+size = Vector3(4.6, 0.9, 4.6)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Note2" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 67.338, 5.8, -58.536)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Спят. Бег и удары их разбудят,\nшаг вприсядку — нет"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Vabo9" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 66.875, 2.4, -63.91)
+
+[node name="Vabo10" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 65.638, 2.4, -74.899)
+
+[node name="Vabo11" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 65.366, 2.4, -86.743)
+
+[node name="Vabo12" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60.723, 2.4, -96.315)
+
+[node name="Floor" parent="Side1_Stump" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 81.885, 3, -78.054)
+size = Vector3(9, 2, 9)
+color = Color(0.6471, 0.502, 0.4157, 1)
+form = "cylinder"
+walk = true
+
+[node name="Root" parent="Side1_Stump" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 81.885, 1, -78.054)
+size = Vector3(5.58, 5, 5.58)
+color = Color(0.302, 0.3216, 0.502, 1)
+form = "cylinder"
+
+[node name="Chest" parent="Side1_Stump" instance=ExtResource("k10")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 82.885, 3, -78.054)
+persistent_id = &"level_06_stump_chest"
+
+[node name="Shroom15" parent="Side1_Stump" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 80.285, 3, -76.454)
+
+[node name="Cap1" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55.131, 2.8, -105.186)
+size = Vector3(5, 1, 5)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Cap1Leg" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55.131, 1.8, -105.186)
+size = Vector3(2, 14, 2)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Vabo13" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55.131, 3.4, -105.186)
+
+[node name="Cap2" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 52.83, 3.4, -113.924)
+size = Vector3(5, 1, 5)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Cap2Leg" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 52.83, 2.4, -113.924)
+size = Vector3(2, 14, 2)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Cap2Shield" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(-0.656059, 0, 0.75471, 0, 1, 0, -0.75471, 0, -0.656059, 51.622, 5.8, -112.874)
+size = Vector3(3.4, 2.6, 0.9)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Vabo14" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 52.83, 4, -113.924)
+
+[node name="Cap3" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43.733, 4, -117.431)
+size = Vector3(5, 1, 5)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Cap3Leg" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43.733, 3, -117.431)
+size = Vector3(2, 14, 2)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Vabo15" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43.733, 4.6, -117.431)
+
+[node name="Cap4" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.864, 4.6, -125.618)
+size = Vector3(5, 1, 5)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Cap4Leg" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.864, 3.6, -125.618)
+size = Vector3(2, 14, 2)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Cap4Shield" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(-0.829038, 0, 0.559193, 0, 1, 0, -0.559193, 0, -0.829038, 37.969, 7, -124.292)
+size = Vector3(3.4, 2.6, 0.9)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Vabo16" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.864, 5.2, -125.618)
+
+[node name="Cap5" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39.848, 10.5, -71.486)
+size = Vector3(5, 1, 5)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Cap5Leg" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39.848, 9.5, -71.486)
+size = Vector3(2, 14, 2)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Vabo17" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39.848, 11.1, -71.486)
+
+[node name="Zone2" type="Node3D" parent="."]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 48.083, 3.6, -116.083)
+script = ExtResource("k6")
+size = Vector3(40, 16, 16)
+look_time = 1.0
+doze_time = 4.5
+
+[node name="Stop0" type="Marker3D" parent="Zone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2611, 1, 0.223446)
+
+[node name="Stop1" type="Marker3D" parent="Zone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02909, 0.4, -2.12273)
+
+[node name="Stop2" type="Marker3D" parent="Zone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.88328, -0.2, 1.82999)
+
+[node name="Stop3" type="Marker3D" parent="Zone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.689, -0.8, -2.72165)
+
+[node name="Stop4" type="Marker3D" parent="Zone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.88328, -0.2, 1.82999)
+
+[node name="Stop5" type="Marker3D" parent="Zone2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02909, 0.4, -2.12273)
+
+[node name="Log" parent="LogPlace" instance=ExtResource("k3")]
+transform = Transform3D(-0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, -0.970296, 16.814, 5.8, -135.436)
+size = Vector3(5.4, 0.8, 1.1)
+color = Color(0.6471, 0.502, 0.4157, 1)
+
+[node name="Note3" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.814, 8, -135.436)
+billboard = 1
+modulate = Color(0.6235, 0.8471, 1, 1)
+text = "Здесь: Вабита сидит на бревне, можно сесть рядом.\n«Дальше я не ходила, мальчик. Дальше ты лучше меня»"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="AltarLog" parent="Saves" instance=ExtResource("k11")]
+transform = Transform3D(-0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, -0.927184, 24.537, 5, -128.731)
+checkpoint_id = &"level_06_log"
+
+[node name="Mushroom6Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.829, 12, -129.586)
+size = Vector3(2.72, 7, 2.72)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom6Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.829, 12.9, -129.586)
+size = Vector3(8, 0.9, 8)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Mushroom7Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.499, 9, -139.556)
+size = Vector3(1.36, 4, 1.36)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom7Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.499, 9.9, -139.556)
+size = Vector3(4, 0.9, 4)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Crate1" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 10.012, 5, -131.212)
+
+[node name="Crate2" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, 8.517, 5, -131.834)
+
+[node name="Crate3" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, 9.268, 6.05, -131.528)
+
+[node name="FindJar" parent="Finds" instance=ExtResource("k7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31.169, 5.4, -133.347)
+find_id = &"find_firefly_jar"
+
+[node name="Floor" parent="Side2_Pond" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.52, 6.2, -121.101)
+size = Vector3(9, 2, 9)
+color = Color(0.498, 0.5608, 0.7529, 1)
+form = "cylinder"
+walk = true
+
+[node name="Root" parent="Side2_Pond" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.52, 4.2, -121.101)
+size = Vector3(5.58, 5, 5.58)
+color = Color(0.302, 0.3216, 0.502, 1)
+form = "cylinder"
+
+[node name="Chest" parent="Side2_Pond" instance=ExtResource("k10")]
+transform = Transform3D(-0.992546, 0, -0.121869, 0, 1, 0, 0.121869, 0, -0.992546, -6.52, 6.2, -119.101)
+persistent_id = &"level_06_pond_chest"
+
+[node name="Pool1" parent="Side2_Pond" instance=ExtResource("k13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.92, 6.2, -122.501)
+size = Vector2(3, 3)
+kind = "acid"
+
+[node name="Lane" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 7.237, 5, -171.497)
+size = Vector3(11, 2, 53.5)
+color = Color(0.498, 0.5608, 0.7529, 1)
+walk = true
+
+[node name="LaneRoot" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 7.237, 3, -171.497)
+size = Vector3(6, 5, 47.5)
+color = Color(0.302, 0.3216, 0.502, 1)
+
+[node name="Stone1" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 9.062, 7.4, -154.579)
+size = Vector3(4.4, 2.7, 1.4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone2" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 3.704, 7.4, -163.975)
+size = Vector3(4.4, 2.7, 1.4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone3" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 9.818, 7.4, -172.57)
+size = Vector3(4.4, 2.7, 1.4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone4" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 4.96, 7.4, -181.932)
+size = Vector3(4.4, 2.7, 1.4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone5" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 10.505, 7.4, -189.563)
+size = Vector3(4.4, 2.7, 1.4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Goal" parent="Trial" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.417, 5.02, -202.671)
+size = Vector3(12, 2, 12)
+color = Color(0.4353, 0.6824, 0.5882, 1)
+form = "cylinder"
+walk = true
+
+[node name="Chest" parent="Trial" instance=ExtResource("k10")]
+transform = Transform3D(0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.997564, 9.522, 5, -204.167)
+persistent_id = &"level_06_trial_chest"
+
+[node name="Vabo18" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.375, 5.6, -201.963)
+
+[node name="Vabo19" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.377, 5.6, -202.033)
+
+[node name="Vabo20" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.387, 5.6, -202.312)
+
+[node name="Vabo21" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.39, 5.6, -202.382)
+
+[node name="Vabo22" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.201, 5.6, -156.574)
+
+[node name="Vabo23" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.843, 5.6, -165.971)
+
+[node name="Vabo24" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.958, 5.6, -174.565)
+
+[node name="Vabo25" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.099, 5.6, -183.927)
+
+[node name="Vabo26" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.645, 5.6, -191.558)
+
+[node name="Note4" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.441, 9, -145.81)
+billboard = 1
+modulate = Color(1, 0.8784, 0.4784, 1)
+text = "Испытание: пробежка меж двух лучей"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="TrialZoneA" type="Node3D" parent="."]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 7.377, 5, -173.492)
+script = ExtResource("k6")
+size = Vector3(12, 14, 46.5)
+look_time = 0.4
+doze_time = 0.0
+speed = 5.5
+back = Vector3(5.511, 5.3, -146.808)
+
+[node name="Stop0" type="Marker3D" parent="TrialZoneA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.49948, 0, -20.7492)
+
+[node name="Stop1" type="Marker3D" parent="TrialZoneA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.49965, 0, 20.7499)
+
+[node name="TrialZoneB" type="Node3D" parent="."]
+transform = Transform3D(-0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, -0.997564, 7.377, 5, -173.492)
+script = ExtResource("k6")
+size = Vector3(12, 14, 46.5)
+zone_group = &"gaze_zones_b"
+look_time = 0.4
+doze_time = 0.0
+speed = 5.5
+back = Vector3(5.511, 5.3, -146.808)
+
+[node name="Stop0" type="Marker3D" parent="TrialZoneB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.50055, 0, 20.7501)
+
+[node name="Stop1" type="Marker3D" parent="TrialZoneB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.50065, 0, -20.75)
+
+[node name="TrialEnd" type="Node3D" parent="." node_paths=PackedStringArray("zones")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.417, 5, -202.671)
+script = ExtResource("k14")
+zones = [NodePath("../TrialZoneA"), NodePath("../TrialZoneB")]
+
+[node name="Rock6" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, -0.951057, -20.704, 8, -131.721)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock7" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.891007, 0, -0.45399, 0, 1, 0, 0.45399, 0, -0.891007, -31.779, 8, -130.37)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock8" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.809017, 0, -0.587785, 0, 1, 0, 0.587785, 0, -0.809017, -38.794, 8, -121.395)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock9" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.694658, 0, -0.71934, 0, 1, 0, 0.71934, 0, -0.694658, -49.994, 8, -116.279)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock10" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.544639, 0, -0.838671, 0, 1, 0, 0.838671, 0, -0.544639, -56.191, 8, -104.491)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Bush4" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.247, 5.6, -133.78)
+script = ExtResource("k5")
+
+[node name="Bush5" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34.339, 5.6, -122.954)
+script = ExtResource("k5")
+
+[node name="Bush6" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -51.183, 5.6, -108.712)
+script = ExtResource("k5")
+
+[node name="Bush7" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -62.336, 5.6, -101.145)
+script = ExtResource("k5")
+
+[node name="Shroom16" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.601, 5.6, -127.746)
+radius = 11.0
+
+[node name="Shroom17" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34.5, 5.6, -127.756)
+radius = 11.0
+
+[node name="Shroom18" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44.43, 5.6, -122.867)
+radius = 11.0
+
+[node name="Shroom19" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44.497, 5.6, -117.419)
+radius = 11.0
+
+[node name="Shroom20" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -53.282, 5.6, -114.318)
+radius = 11.0
+
+[node name="Shroom21" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -56.955, 5.6, -109.38)
+radius = 11.0
+
+[node name="Shroom22" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -56.292, 5.6, -100.5)
+radius = 11.0
+
+[node name="Gogo1" parent="Sleepers" instance=ExtResource("k15")]
+transform = Transform3D(0.62932, 0, 0.777146, 0, 1, 0, -0.777146, 0, 0.62932, -38.887, 5.7, -127.881)
+
+[node name="Runt5" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, -41.138, 5.7, -117.027)
+
+[node name="Runt6" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(-0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, -0.997564, -56.737, 5.7, -112.328)
+
+[node name="Acorn1" parent="Sleepers" instance=ExtResource("k16")]
+transform = Transform3D(-0.601815, 0, -0.798636, 0, 1, 0, 0.798636, 0, -0.601815, -61.373, 5.7, -104.877)
+
+[node name="Zone3" type="Node3D" parent="."]
+transform = Transform3D(-0.771625, 0, -0.636078, 0, 1, 0, 0.636078, 0, -0.771625, -43.253, 5.6, -120.47)
+script = ExtResource("k6")
+size = Vector3(62.6829, 18, 15)
+doze_time = 4.0
+
+[node name="Stop0" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.8811, 0, -0.882428)
+
+[node name="Stop1" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9028, 0, -1.73525)
+
+[node name="Stop2" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.611103, 0, 1.99746)
+
+[node name="Stop3" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.90325, 0, -1.73499)
+
+[node name="Stop4" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0492, 0, -1.239)
+
+[node name="Stop5" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.6391, 0, -6.0995)
+
+[node name="Stop6" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1511, 0, 0.341211)
+
+[node name="Stop7" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7276, 0, -2.02185)
+
+[node name="Stop8" type="Marker3D" parent="Zone3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5568, 0, -1.36493)
+
+[node name="Vabo27" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.322, 6.2, -133.623)
+
+[node name="Vabo28" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -32.687, 6.2, -132.152)
+
+[node name="Vabo29" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -39.969, 6.2, -123.013)
+
+[node name="Vabo30" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -51.433, 6.2, -117.668)
+
+[node name="Vabo31" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -57.868, 6.2, -105.58)
+
+[node name="SaveBell" parent="Saves" instance=ExtResource("k2")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, -64.672, 6.4, -89.013)
+checkpoint_id = &"level_06_bell"
+
+[node name="WallOut0" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(-0.104528, 0, -0.994522, 0, 1, 0, 0.994522, 0, -0.104528, -71.804, 11.4, -75.547)
+size = Vector3(9.8, 5.3, 3)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="WallIn0" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(-0.104528, 0, -0.994522, 0, 1, 0, 0.994522, 0, -0.104528, -63.053, 7.4, -74.627)
+size = Vector3(8.6, 1.3, 2)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="WallOut1" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(0.0348995, 0, -0.999391, 0, 1, 0, 0.999391, 0, 0.0348995, -72.156, 11.4, -65.48)
+size = Vector3(9.8, 5.3, 3)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="WallIn1" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(0.0348995, 0, -0.999391, 0, 1, 0, 0.999391, 0, 0.0348995, -63.361, 7.4, -65.787)
+size = Vector3(8.6, 1.3, 2)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="WallOut2" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, 0.173648, -71.103, 11.4, -55.463)
+size = Vector3(9.8, 5.3, 3)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="WallIn2" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, 0.173648, -62.437, 7.4, -56.991)
+size = Vector3(8.6, 1.3, 2)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="WallOut3" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, 0.309017, -68.666, 11.4, -45.689)
+size = Vector3(9.8, 5.3, 3)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="WallIn3" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, 0.309017, -60.297, 7.4, -48.408)
+size = Vector3(8.6, 1.3, 2)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock11" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.233445, 0, -0.97237, 0, 1, 0, 0.97237, 0, -0.233445, -65.149, 8.8, -83.641)
+size = Vector3(6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="BellRock" parent="BellPass" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -54.96, 7.6, -75.724)
+size = Vector3(4, 9, 4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+form = "cylinder"
+
+[node name="Bell" type="Node3D" parent="BellPass"]
+transform = Transform3D(-0.139173, 0, -0.990268, 0, 1, 0, 0.990268, 0, -0.139173, -54.96, 7.6, -75.724)
+script = ExtResource("k17")
+
+[node name="Note5" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -54.96, 11.6, -75.724)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Клубком в колокольчик"
+font_size = 40
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Zone4" type="Node3D" parent="."]
+transform = Transform3D(0.121869, 0, -0.992546, 0, 1, 0, 0.992546, 0, 0.121869, -67.493, 6.4, -59.713)
+script = ExtResource("k6")
+size = Vector3(37.1994, 18, 15)
+look_time = 0.0
+doze_time = 0.0
+speed = 7.0
+
+[node name="Stop0" type="Marker3D" parent="Zone4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.16515, 0, -1.49926)
+
+[node name="Stop1" type="Marker3D" parent="Zone4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.00376, 0, -1.36664)
+
+[node name="Vabo32" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -67.959, 7, -70.373)
+
+[node name="Vabo33" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -67.627, 7, -60.892)
+
+[node name="Vabo34" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -65.98, 7, -51.549)
+
+[node name="Vabo35" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -62.594, 7, -41.43)
+
+[node name="Mushroom8Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -59.881, 12.4, -29.113)
+size = Vector3(1.7, 5.6, 1.7)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom8Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -59.881, 13.3, -29.113)
+size = Vector3(5, 0.9, 5)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Mushroom9Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.024, 10.8, -13.151)
+size = Vector3(1.36, 4, 1.36)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom9Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.024, 11.7, -13.151)
+size = Vector3(4, 0.9, 4)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Crate4" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -56.579, 6.8, -23.796)
+
+[node name="Crate5" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, -55.641, 6.8, -22.62)
+
+[node name="Crate6" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, -54.445, 6.8, -21.5)
+
+[node name="Note6" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -45.153, 10.2, -21.243)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Наверх, ближе к грибу"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Step1" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38.14, 7.4, -25.641)
+size = Vector3(4.6, 9, 4.6)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+form = "cylinder"
+
+[node name="Vabo36" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38.14, 8, -25.641)
+
+[node name="Step2" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.68, 8, -26.963)
+size = Vector3(4.6, 9, 4.6)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+form = "cylinder"
+
+[node name="Vabo37" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.68, 8.6, -26.963)
+
+[node name="SaveRing2" parent="Saves" instance=ExtResource("k2")]
+transform = Transform3D(0.325568, 0, 0.945519, 0, 1, 0, -0.945519, 0, 0.325568, -13.023, 8.6, -30.179)
+checkpoint_id = &"level_06_ring2"
+
+[node name="Shmyakalaec1" parent="Sleepers" instance=ExtResource("k18")]
+transform = Transform3D(0.743145, 0, -0.669131, 0, 1, 0, 0.669131, 0, 0.743145, -4.338, 8.7, -26.727)
+
+[node name="Armored1" parent="Sleepers" instance=ExtResource("k19")]
+transform = Transform3D(0.992546, 0, 0.121869, 0, 1, 0, -0.121869, 0, 0.992546, 0.663, 8.7, -30.006)
+
+[node name="Runt7" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(0.93358, 0, -0.358368, 0, 1, 0, 0.358368, 0, 0.93358, -1.936, 8.7, -31.051)
+
+[node name="Runt8" parent="Sleepers" instance=ExtResource("k9")]
+transform = Transform3D(0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, 0.743145, 4.432, 8.7, -25.832)
+
+[node name="Shroom23" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.023, 8.6, -29.974)
+radius = 11.0
+
+[node name="Shroom24" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.501, 8.6, -25.026)
+radius = 11.0
+
+[node name="Shroom25" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.479, 8.6, -27.476)
+radius = 11.0
+
+[node name="Shroom26" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.882, 8.6, -30.863)
+radius = 11.0
+
+[node name="Mushroom10Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.718, 13.2, -25.907)
+size = Vector3(1.36, 4.6, 1.36)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom10Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.718, 14.1, -25.907)
+size = Vector3(4, 0.9, 4)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Vabo38" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.632, 9.2, -28.735)
+
+[node name="Vabo39" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.748, 9.2, -28.696)
+
+[node name="Vabo40" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.567, 9.2, -28.389)
+
+[node name="Rock12" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, 0.882948, 19.014, 12, -32.241)
+size = Vector3(3.6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock13" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.777146, 0, 0.62932, 0, 1, 0, -0.62932, 0, 0.777146, 24.229, 12, -38.08)
+size = Vector3(3.6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock14" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.62932, 0, 0.777146, 0, 1, 0, -0.777146, 0, 0.62932, 32.252, 12, -41.883)
+size = Vector3(3.6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock15" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, 35.346, 12, -51.518)
+size = Vector3(3.6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock16" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 40.377, 12, -60.88)
+size = Vector3(3.6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Bush8" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31.717, 9.6, -48.181)
+script = ExtResource("k5")
+
+[node name="Bush9" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40.547, 9.6, -55.603)
+script = ExtResource("k5")
+
+[node name="Zone5" type="Node3D" parent="."]
+transform = Transform3D(0.580703, 0, 0.814116, 0, 1, 0, -0.814116, 0, 0.580703, 32.565, 9.6, -44.772)
+script = ExtResource("k6")
+size = Vector3(43.7999, 18, 13)
+look_time = 0.6
+doze_time = 2.5
+speed = 5.0
+
+[node name="Stop0" type="Marker3D" parent="Zone5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0868, 0, -4.84729)
+
+[node name="Stop1" type="Marker3D" parent="Zone5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6968, 0, -5.18599)
+
+[node name="Vabo41" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.953, 10.2, -30.475)
+
+[node name="Vabo42" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.487, 10.2, -36.526)
+
+[node name="Vabo43" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 33.806, 10.2, -40.625)
+
+[node name="Vabo44" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.159, 10.2, -50.673)
+
+[node name="Vabo45" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42.347, 10.2, -60.533)
+
+[node name="Rock17" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.309017, 0, 0.951057, 0, 1, 0, -0.951057, 0, -0.309017, 38.042, 13.8, -80.361)
+size = Vector3(5, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock18" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.544639, 0, 0.838671, 0, 1, 0, -0.838671, 0, -0.544639, 32.289, 13.8, -88.969)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock19" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.743145, 0, 0.669131, 0, 1, 0, -0.669131, 0, -0.743145, 27.769, 13.8, -98.841)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Rock20" parent="Cover" instance=ExtResource("k3")]
+transform = Transform3D(-0.87462, 0, 0.48481, 0, 1, 0, -0.48481, 0, -0.87462, 18.908, 13.8, -102.11)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Bush10" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.109, 11.4, -86.587)
+script = ExtResource("k5")
+
+[node name="Bush11" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.089, 11.4, -95.407)
+script = ExtResource("k5")
+
+[node name="Bush12" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.101, 11.4, -98.419)
+script = ExtResource("k5")
+
+[node name="Spikes1" parent="Traps" instance=ExtResource("k20")]
+transform = Transform3D(0.870356, 0, 0.492424, 0, 1, 0, -0.492424, 0, 0.870356, 34.814, 11.4, -87.697)
+size = Vector2(9, 2.4)
+period = 3.4
+up_time = 1.2
+
+[node name="Spikes2" parent="Traps" instance=ExtResource("k20")]
+transform = Transform3D(0.5373, 0, 0.843391, 0, 1, 0, -0.843391, 0, 0.5373, 21.492, 11.4, -101.736)
+size = Vector2(9, 2.4)
+period = 3.4
+up_time = 1.2
+
+[node name="Shroom27" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34.677, 11.4, -82.01)
+radius = 11.0
+
+[node name="Shroom28" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34.022, 11.4, -93.637)
+radius = 11.0
+
+[node name="Shroom29" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27.499, 11.4, -93.643)
+radius = 11.0
+
+[node name="Shroom30" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26.35, 11.4, -101.727)
+radius = 11.0
+
+[node name="Shroom31" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.675, 11.4, -106.289)
+radius = 11.0
+
+[node name="Zone6" type="Node3D" parent="."]
+transform = Transform3D(-0.669131, 0, 0.743145, 0, 1, 0, -0.743145, 0, -0.669131, 29.726, 11.4, -94.765)
+script = ExtResource("k6")
+size = Vector3(39.5577, 18, 13)
+look_time = 0.6
+doze_time = 3.5
+speed = 4.6
+
+[node name="Stop0" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3582, 0, -1.98564)
+
+[node name="Stop1" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.10826, 0, -1.85224)
+
+[node name="Stop2" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.43091, 0, 0.974957)
+
+[node name="Stop3" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.42806, 0, -1.37916)
+
+[node name="Stop4" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0235, 0, -1.47276)
+
+[node name="Stop5" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.70673, 0, 0.600889)
+
+[node name="Stop6" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.71977, 0, -1.09518)
+
+[node name="Stop7" type="Marker3D" parent="Zone6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.91884, 0, -0.217992)
+
+[node name="Vabo46" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39.944, 12, -80.979)
+
+[node name="Vabo47" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34.385, 12, -90.33)
+
+[node name="Vabo48" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.773, 12, -99.955)
+
+[node name="Vabo49" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.877, 12, -103.859)
+
+[node name="AltarSummit" parent="Saves" instance=ExtResource("k11")]
+transform = Transform3D(0.829038, 0, 0.559193, 0, 1, 0, -0.559193, 0, 0.829038, -23.71, 12.4, -103.151)
+checkpoint_id = &"level_06_summit"
+
+[node name="Mushroom11Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 18, -110.6)
+size = Vector3(1.7, 5.6, 1.7)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom11Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 18.9, -110.6)
+size = Vector3(5, 0.9, 5)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Mushroom12Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.254, 16.8, -103.759)
+size = Vector3(1.36, 4.4, 1.36)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom12Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.254, 17.7, -103.759)
+size = Vector3(4, 0.9, 4)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Mushroom13Stem" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33.569, 17.4, -94.227)
+size = Vector3(1.496, 5, 1.496)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Mushroom13Cap" parent="Trees" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33.569, 18.3, -94.227)
+size = Vector3(4.4, 0.9, 4.4)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Crate7" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -3.868, 12.4, -104.797)
+
+[node name="Crate8" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, -5.149, 12.4, -104.64)
+
+[node name="Crate9" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, -17.49, 12.4, -107.282)
+
+[node name="Crate10" parent="LogPlace" instance=ExtResource("k12")]
+transform = Transform3D(0.997564, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.997564, -18.85, 12.4, -106.648)
+
+[node name="Note7" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25.427, 16.8, -96.24)
+billboard = 1
+modulate = Color(1, 0.8784, 0.4784, 1)
+text = "Старый Гриб. Сверху он мягкий:\nпо шляпкам наверх и удар о землю. Три раза"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Vabo50" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.875, 13, -107.702)
+
+[node name="Vabo51" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.698, 13, -107.994)
+
+[node name="Vabo52" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.946, 13, -107.392)
+
+[node name="Vabo53" parent="Vabo" instance=ExtResource("k4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.984, 13, -105.087)
+
+[node name="StepGlade" parent="Caps" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.92, 13.6, -89.92)
+size = Vector3(4.4, 9, 4.4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+form = "cylinder"
+
+[node name="Glade" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 15, -68)
+size = Vector3(52, 2, 52)
+color = Color(0.4353, 0.6824, 0.5882, 1)
+form = "cylinder"
+
+[node name="GladeRoot" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 13, -68)
+size = Vector3(34, 6, 34)
+color = Color(0.302, 0.3216, 0.502, 1)
+form = "cylinder"
+
+[node name="Trunk" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 7, -68)
+size = Vector3(11, 30, 11)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Shelf1" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.927, 17.4, -54.977)
+size = Vector3(4.4, 0.8, 4.4)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Shelf1Leg" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.927, 16.6, -54.977)
+size = Vector3(1.3, 1.6, 1.3)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Shelf2" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.113, 20, -51.505)
+size = Vector3(4.4, 0.8, 4.4)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Shelf2Leg" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.113, 19.2, -51.505)
+size = Vector3(1.3, 4.2, 1.3)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Shelf3" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.534, 22.6, -51.371)
+size = Vector3(4.4, 0.8, 4.4)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Shelf3Leg" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.534, 21.8, -51.371)
+size = Vector3(1.3, 6.8, 1.3)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Shelf4" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.158, 25.2, -54.998)
+size = Vector3(4.4, 0.8, 4.4)
+color = Color(0.7765, 0.3725, 0.6275, 1)
+form = "cylinder"
+
+[node name="Shelf4Leg" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.158, 24.4, -54.998)
+size = Vector3(1.3, 9.4, 1.3)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Shelf5" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.021, 27.8, -61.161)
+size = Vector3(4.4, 0.8, 4.4)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+form = "cylinder"
+
+[node name="Shelf5Leg" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.021, 27, -61.161)
+size = Vector3(1.3, 12, 1.3)
+color = Color(0.9098, 0.8627, 0.7686, 1)
+form = "cylinder"
+
+[node name="Stone1" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(-0.0348995, 0, -0.999391, 0, 1, 0, 0.999391, 0, -0.0348995, -20.987, 17.4, -68.733)
+size = Vector3(4.5, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone2" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(0.374607, 0, -0.927184, 0, 1, 0, 0.927184, 0, 0.374607, -15.762, 17.4, -61.632)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone3" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(0.587785, 0, -0.809017, 0, 1, 0, 0.809017, 0, 0.587785, -18.203, 17.4, -54.775)
+size = Vector3(3.6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone4" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -6.156, 17.4, -84.914)
+size = Vector3(4.5, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone5" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, 10.5, 17.4, -86.187)
+size = Vector3(4.5, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone6" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(-0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, -0.469472, 15.01, 17.4, -75.981)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone7" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(0.0348995, 0, 0.999391, 0, 1, 0, -0.999391, 0, 0.0348995, 21.487, 17.4, -67.25)
+size = Vector3(4.5, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone8" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(-0.615661, 0, -0.788011, 0, 1, 0, 0.788011, 0, -0.615661, -16.942, 17.4, -81.237)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone9" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(-0.996195, 0, 0.0871557, 0, 1, 0, -0.0871557, 0, -0.996195, 1.22, 17.4, -81.947)
+size = Vector3(3.6, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Stone10" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, -5.443, 17.4, -46.168)
+size = Vector3(4, 2.7, 1.5)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+
+[node name="Bush13" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.28, 15, -65.482)
+script = ExtResource("k5")
+
+[node name="Bush14" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.03, 15, -79.468)
+script = ExtResource("k5")
+
+[node name="Bush15" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.15, 15, -78.767)
+script = ExtResource("k5")
+
+[node name="Bush16" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.519, 15, -72.574)
+script = ExtResource("k5")
+
+[node name="Bush17" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.076, 15, -52.485)
+script = ExtResource("k5")
+
+[node name="Bush18" type="Node3D" parent="Cover"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.961, 15, -90.414)
+script = ExtResource("k5")
+
+[node name="Shroom32" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.814, 15, -83.975)
+radius = 11.0
+
+[node name="Shroom33" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.892, 15, -82.172)
+radius = 11.0
+
+[node name="Shroom34" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.859, 15, -86.542)
+radius = 11.0
+
+[node name="Shroom35" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.324, 15, -74.669)
+radius = 11.0
+
+[node name="Shroom36" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19.319, 15, -62.824)
+radius = 11.0
+
+[node name="Shroom37" parent="Shrooms" instance=ExtResource("k8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.436, 15, -63.403)
+radius = 11.0
+
+[node name="Start2" type="Marker3D" parent="Summit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.082, 15.1, -90.699)
+
+[node name="Start3" type="Marker3D" parent="Summit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.768, 15.1, -82.143)
+
+[node name="Eye" type="Node3D" parent="Phase1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 15, -68)
+script = ExtResource("k6")
+size = Vector3(54, 34, 54)
+look_time = 0.8
+doze_time = 5.0
+speed = 4.0
+back = Vector3(-21.468, 15.1, -77.558)
+
+[node name="Stop0" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.32, 0, -2.575)
+
+[node name="Stop1" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.87, 0, 4.788)
+
+[node name="Stop2" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.154, 0, 10.611)
+
+[node name="Stop3" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.892, 0, 14.172)
+
+[node name="Stop4" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.927, 2.4, 13.023)
+
+[node name="Stop5" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.892, 0, 14.172)
+
+[node name="Stop6" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.021, 0, 9.25)
+
+[node name="Stop7" type="Marker3D" parent="Phase1/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.43, 0, 1.612)
+
+[node name="Eye" type="Node3D" parent="Phase2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 15, -68)
+script = ExtResource("k6")
+size = Vector3(54, 34, 54)
+look_time = 0.6
+doze_time = 3.0
+speed = 6.5
+back = Vector3(6.082, 15.1, -90.699)
+
+[node name="Stop0" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.212, 0, -18.219)
+
+[node name="Stop1" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.818, 0, -16.767)
+
+[node name="Stop2" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.021, 0, -9.25)
+
+[node name="Stop3" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.43, 0, 1.612)
+
+[node name="Stop4" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.172, 0, 11.892)
+
+[node name="Stop5" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.927, 2.4, 13.023)
+
+[node name="Stop6" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.113, 5, 16.495)
+
+[node name="Stop7" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.534, 7.6, 16.629)
+
+[node name="Stop8" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 0, 16.021)
+
+[node name="Stop9" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.384, 0, 6.327)
+
+[node name="Stop10" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.384, 0, -6.327)
+
+[node name="Stop11" type="Marker3D" parent="Phase2/Eye"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 0, -16.021)
+
+[node name="EyeA" type="Node3D" parent="Phase3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 15, -68)
+script = ExtResource("k6")
+size = Vector3(54, 34, 54)
+look_time = 0.5
+doze_time = 2.5
+speed = 6.5
+back = Vector3(18.768, 15.1, -82.143)
+
+[node name="Stop0" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.892, 0, -14.172)
+
+[node name="Stop1" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.612, 0, -18.43)
+
+[node name="Stop2" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.172, 0, -11.892)
+
+[node name="Stop3" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.43, 0, 1.612)
+
+[node name="Stop4" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.379, 0, 13.748)
+
+[node name="Stop5" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.927, 2.4, 13.023)
+
+[node name="Stop6" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.113, 5, 16.495)
+
+[node name="Stop7" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.534, 7.6, 16.629)
+
+[node name="Stop8" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.379, 0, 13.748)
+
+[node name="Stop9" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.43, 0, 1.612)
+
+[node name="Stop10" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.172, 0, -11.892)
+
+[node name="Stop11" type="Marker3D" parent="Phase3/EyeA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.612, 0, -18.43)
+
+[node name="EyeB" type="Node3D" parent="Phase3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 15, -68)
+script = ExtResource("k6")
+size = Vector3(54, 34, 54)
+zone_group = &"gaze_zones_b"
+look_time = 0.5
+doze_time = 2.5
+speed = 6.5
+back = Vector3(18.768, 15.1, -82.143)
+
+[node name="Stop0" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.113, 5, 16.495)
+
+[node name="Stop1" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.892, 0, 14.172)
+
+[node name="Stop2" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.43, 0, 1.612)
+
+[node name="Stop3" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.172, 0, -11.892)
+
+[node name="Stop4" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.612, 0, -18.43)
+
+[node name="Stop5" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.892, 0, -14.172)
+
+[node name="Stop6" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.612, 0, -18.43)
+
+[node name="Stop7" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.172, 0, -11.892)
+
+[node name="Stop8" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.43, 0, 1.612)
+
+[node name="Stop9" type="Marker3D" parent="Phase3/EyeB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.892, 0, 14.172)
+
+[node name="OldMushroom" type="Node3D" parent="Summit" node_paths=PackedStringArray("phases", "starts", "gazes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 15, -68)
+script = ExtResource("k21")
+phases = [NodePath("../../Phase1"), NodePath("../../Phase2"), NodePath("../../Phase3")]
+starts = [NodePath("../Start2"), NodePath("../Start3")]
+gazes = [NodePath("../../Gaze"), NodePath("../../GazeB")]
+
+[node name="Gaze" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 24.4, -68)
+script = ExtResource("k22")
+orbit = 6.2
+eye_size = 1.5
+radius = 3.6
+
+[node name="GazeB" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 22, -68)
+script = ExtResource("k22")
+orbit = 6.0
+eye_size = 1.3
+radius = 3.6
+zone_group = &"gaze_zones_b"
+only_inside = true
+eye_places = Array[float]([0.0])
+
+[node name="BellPost" parent="Summit" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30.91, 16, -59.718)
+size = Vector3(4, 12, 4)
+color = Color(0.4784, 0.4706, 0.6431, 1)
+form = "cylinder"
+
+[node name="Bell" type="Node3D" parent="Summit"]
+transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 30.91, 16, -59.718)
+script = ExtResource("k17")
+
+[node name="Crate11" parent="Summit" instance=ExtResource("k12")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -23.476, 15, -72.99)
+
+[node name="Crate12" parent="Summit" instance=ExtResource("k12")]
+transform = Transform3D(0.999391, 0, 0.0348995, 0, 1, 0, -0.0348995, 0, 0.999391, -23.182, 15, -74.212)
+
+[node name="Crate13" parent="Summit" instance=ExtResource("k12")]
+transform = Transform3D(0.945519, 0, 0.325568, 0, 1, 0, -0.325568, 0, 0.945519, 16.672, 15, -85.264)
+
+[node name="FindSlipper" parent="Finds" instance=ExtResource("k7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.037, 15.4, -45.917)
+find_id = &"find_slipper"
+
+[node name="Note8" type="Label3D" parent="Notes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 33, -68)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Здесь: искажение вылетает облаком спор,\nна месте гриба — маленький сонный"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Post1" parent="WayOut" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.542, -40.4, -54.763)
+size = Vector3(0.8, 4.6, 0.8)
+color = Color(0.6471, 0.502, 0.4157, 1)
+
+[node name="Post2" parent="WayOut" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.342, -40.4, -54.763)
+size = Vector3(0.8, 4.6, 0.8)
+color = Color(0.6471, 0.502, 0.4157, 1)
+
+[node name="Beam" parent="WayOut" instance=ExtResource("k3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.942, -39.7, -54.763)
+size = Vector3(6.4, 0.8, 1)
+color = Color(0.9098, 0.5725, 0.3608, 1)
+
+[node name="Note9" type="Label3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.942, -38.6, -54.763)
+billboard = 1
+modulate = Color(1, 1, 1, 1)
+text = "Выход"
+font_size = 60
+outline_size = 14
+pixel_size = 0.009
+autowrap_mode = 2
+width = 760.0
+visibility_range_begin = 5.0
+visibility_range_end = 60.0
+
+[node name="Exit" parent="WayOut" instance=ExtResource("k23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.942, -45, -54.763)
+persistent_id = &"level_06_complete"
+next_level_path = "res://levels/Hub.tscn"
+
+[node name="WayOpens" type="Node" parent="." node_paths=PackedStringArray("source", "target")]
+script = ExtResource("k24")
+source = NodePath("../Summit/OldMushroom")
+target = NodePath("../WayOut")
+event = &"calmed"
+shift = Vector3(0, 60, 0)
+time = 2.0
+
+[node name="DebugOverlay" parent="." instance=ExtResource("67_h2kpe")]
+
+[node name="PlayerHUD" parent="." instance=ExtResource("68_v7o4x")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+cull_mask = 983039
+current = true
+fov = 50.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("74_wbh4p")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="PhantomCamera3D" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9612614, 0.27563727, 0, -0.27563727, 0.9612614, 0, 6, 9)
+script = ExtResource("75_s6shr")
+follow_mode = 6
+tween_resource = SubResource("Resource_wnpoo")
+follow_offset = Vector3(0, 2, 0)
+follow_damping = true
+follow_damping_value = Vector3(0.01, 0.05, 0.01)
+follow_distance = 8.0
+dead_zone_width = 0.1
+dead_zone_height = 0.05
+vertical_rotation_offset = -1.0471975511965976
+horizontal_rotation_offset = -0.17453292519943295
+spring_length = 8.0
+collision_mask = 136
+noise = SubResource("Resource_amyr0")
+_preview_noise = false
+noise_emitter_layer = 32
+metadata/_custom_type_script = "uid://csjccrhj5wnx7"
+
+[node name="CameraShaker" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("78_qpll7")
+trauma_decay = 1.5
+
+[node name="CameraInput" type="Node" parent="PhantomCamera3D"]
+script = ExtResource("79_b8b25")
+mouse_sensitivity = 0.05
+min_pitch = -60.0

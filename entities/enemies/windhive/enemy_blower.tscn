@@ -10,8 +10,19 @@
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower_attack.gd" id="s_attack"]
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower_deflated.gd" id="s_deflated"]
 [ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower_popped.gd" id="s_popped"]
+[ext_resource type="Script" path="res://entities/enemies/windhive/enemy_blower_retreat.gd" id="s_retreat"]
 [ext_resource type="Script" path="res://entities/enemies/states/enemy_dead.gd" id="s_dead"]
 [ext_resource type="Shader" path="res://entities/enemies/windhive/enemy_blower_wind.gdshader" id="wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/hurt_01.wav" id="v_blower_hurt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/hurt_02.wav" id="v_blower_hurt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/hurt_03.wav" id="v_blower_hurt_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/death_01.wav" id="v_blower_death_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/death_02.wav" id="v_blower_death_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/taunt_01.wav" id="v_blower_taunt_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/taunt_02.wav" id="v_blower_taunt_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/hit_01.wav" id="v_blower_hit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/hit_02.wav" id="v_blower_hit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/blower/hit_03.wav" id="v_blower_hit_03"]
 
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.62
@@ -53,12 +64,12 @@ chase_speed = 3.2
 anim_tree = NodePath("../../Monstr/AnimationTree")
 
 [node name="HealthComponent" parent="Components" index="0"]
-max_health = 4.0
+max_health = 7.0
 
 [node name="EnemyAttackComponent" parent="Components" index="4"]
 attack_damage = 0.0
-attack_range = 7.0
-attack_cooldown = 4.0
+attack_range = 9.0
+attack_cooldown = 1.8
 press_weight = -50.0
 
 [node name="VisionComponent" parent="Components" index="5"]
@@ -78,9 +89,16 @@ script = ExtResource("s_chase")
 
 [node name="CombatStance" type="Node" parent="StateMachine"]
 script = ExtResource("s_stance")
+orbit_radius = 6.0
+first_delay = 0.3
+lose_distance = 11.0
+over_floor = true
 
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("s_attack")
+
+[node name="Retreat" type="Node" parent="StateMachine"]
+script = ExtResource("s_retreat")
 
 [node name="Deflated" type="Node" parent="StateMachine"]
 script = ExtResource("s_deflated")
@@ -126,3 +144,15 @@ transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0.5, 0)
 material_override = SubResource("WindInner")
 cast_shadow = 0
 mesh = SubResource("Cone")
+
+[node name="SfxHurtVoice" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_blower_hurt_01"), ExtResource("v_blower_hurt_02"), ExtResource("v_blower_hurt_03")])
+
+[node name="SfxDeathImpact" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_blower_death_01"), ExtResource("v_blower_death_02")])
+
+[node name="SfxTaunt" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_blower_taunt_01"), ExtResource("v_blower_taunt_02")])
+
+[node name="SfxFleshHit" parent="SoundBank"]
+streams = Array[AudioStream]([ExtResource("v_blower_hit_01"), ExtResource("v_blower_hit_02"), ExtResource("v_blower_hit_03")])

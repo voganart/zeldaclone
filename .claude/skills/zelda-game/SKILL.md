@@ -12,6 +12,7 @@ description: Как работать над игрой «Квантубикея:
 | --- | --- |
 | План, что готово, что впереди | `.codex/ROADMAP.md` (единственный план) |
 | Сценарий, сцены, находки | `docs/design/STORY.md` |
+| Надписи и шутки | [TEXTS_PROMPT.md](TEXTS_PROMPT.md) |
 | Бой, оружие, роли врагов и боссов | `docs/design/COMBAT.md` |
 | Мир, термины, экономика, ночь | `docs/design/GDD.md` |
 | Вид и звук уровней | `docs/design/BIOMES.md` |
@@ -43,6 +44,7 @@ $S/import.sh                # после новых картинок, модел
 $S/runp.sh check 60         # все скрипты и сцены: "checked N bad 0"
 $S/runp.sh example 50       # образец съёмки: scripts/play/example.gd
 python $S/sheet.py лист 2 800 кадр1 кадр2
+# прыжок в любое место через панель F10: extends "go_lib.gd", await begin(), await go(уровень, место, эхо, герой, "кадр")
 ```
 
 - Перед каждым запуском Godot: `tasklist | grep -i godot`. Открыт редактор автора — не запускать. Чужие процессы не закрывать.
